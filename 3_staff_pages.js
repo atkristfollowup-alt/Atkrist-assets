@@ -326,22 +326,25 @@ function closePhotoModal() {
 
 function buildPhotoCell(rawStr, assetLabel) {
   const tdPic = document.createElement('td');
+  tdPic.style.whiteSpace = 'nowrap';
   if (rawStr) {
     const urls = String(rawStr).split(',').map(function(u) { return u.trim(); }).filter(Boolean);
-    urls.forEach(function(u, idx) {
+    if (urls.length > 0) {
       const a = document.createElement('a');
       a.className = 'photo-link';
       a.href = 'javascript:void(0)';
-      a.innerText = urls.length > 1 ? 'รูปที่ ' + (idx + 1) : 'ดูรูปภาพ';
-      a.style.marginRight = '6px';
-      a.onclick = function() { openPhotoModal(urls, idx, assetLabel); };
+      a.innerText = 'ดูรูป (' + urls.length + ')';
+      a.onclick = function() { openPhotoModal(urls, 0, assetLabel); };
       tdPic.appendChild(a);
-    });
+    } else {
+      tdPic.innerText = '-';
+    }
   } else {
     tdPic.innerText = '-';
   }
   return tdPic;
 }
+
 
 function renderAssets(list) {
   const tb = document.getElementById('tb-assets');
