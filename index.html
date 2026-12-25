@@ -139,13 +139,19 @@
               <option value="ตัดจำหน่าย">ตัดจำหน่าย (เลิกใช้งานถาวร)</option>
             </select>
           </div>
-          <div class="form-row">
-            <span class="form-label">Serial / Barcode <span class="req-star">*</span> :</span>
-            <input type="text" id="reg-serial" placeholder='พิมพ์เลข หรือ "-" หากไม่มี' oninput="this.value = this.value.toUpperCase()" style="width:190px; text-transform:uppercase;">
-            <button type="button" class="btn btn-scan" onclick="toggleScanner('reg-serial', false)">สแกนบาร์โค้ด / QR</button>
+          <div class="form-row" style="align-items:flex-start;">
+            <span class="form-label" style="padding-top:6px;">Serial / Barcode <span class="req-star">*</span> :</span>
+            <div style="flex:1; min-width:0;">
+              <div id="serial-rows-container">
+                <div class="serial-item-row" style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                  <input type="text" class="sn-label-inp" value="" style="display:none; width:130px; background:#f3f4f6;">
+                  <input type="text" id="reg-serial-0" class="sn-val-inp" placeholder='พิมพ์เลข หรือ "-" หากไม่มี' oninput="this.value = this.value.toUpperCase()" style="width:190px; text-transform:uppercase;">
+                  <button type="button" class="btn btn-scan" onclick="toggleScanner('reg-serial-0', false)">สแกนบาร์โค้ด / QR</button>
+                  <button type="button" onclick="addSerialRow('')" style="height:31px; padding:0 10px; border:1px solid #9ca3af; background:#e5e7eb; color:#374151; border-radius:3px; cursor:pointer; font-weight:bold; font-size:12px;">+ เพิ่ม S/N</button>
+                </div>
+              </div>
+            </div>
           </div>
-
-
           <div id="scanner-reg-wrapper" class="scanner-modal">
             <div class="scanner-modal-card">
               <div class="scanner-modal-header">
@@ -153,10 +159,11 @@
                 <button type="button" class="btn-close-scan" onclick="stopScanner()">ปิดกล้อง [X]</button>
               </div>
               <div id="qr-reader-reg" style="width:100%;"></div>
-              <input type="file" id="qr-file-reg" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(this, 'reg-serial', false)">
+              <input type="file" id="qr-file-reg" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(this, activeRegScanTarget, false)">
               <button type="button" class="btn btn-scan btn-capture-scan" onclick="document.getElementById('qr-file-reg').click()">📷 เปิดกล้องถ่ายรูปบาร์โค้ดเพื่อสแกน</button>
             </div>
           </div>
+
           <div class="form-row" style="margin-top:8px;">
             <span class="form-label">ถ่ายรูป / แนบรูป <span class="req-star">*</span> :</span>
             <input type="file" id="reg-photo" accept="image/*" multiple onchange="previewSelectedFiles(this)" style="display:none;">
