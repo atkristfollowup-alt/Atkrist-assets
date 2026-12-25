@@ -44,3 +44,18 @@ table.erp-table tr:nth-child(even) { background: #f9fafb; }
 .scanner-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 20px; color: #d95d14; }
 .btn-close-scan { background: #dc2626; color: #fff; border: none; padding: 10px 20px; font-size: 20px; font-weight: bold; border-radius: 5px; cursor: pointer; }
 .btn-capture-scan { width: 100%; padding: 16px; font-size: 22px; margin-top: 14px; }
+
+/* ล็อกการแสดงผลเฉพาะโหมดมือถือ (หน้าจอกว้างไม่เกิน 1024px) โดยไม่กระทบ PC */
+@media (max-width: 1024px) {
+  * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { width: 980px; min-width: 980px; }
+  .right-col { min-width: 765px; }
+  .main { padding: 16px 18px; overflow-x: hidden; }
+  .form-row { gap: 8px; flex-wrap: nowrap; }
+  .form-label { min-width: 135px; white-space: nowrap; }
+  .serial-item-row { flex-wrap: nowrap !important; gap: 6px !important; }
+  .serial-item-row .sn-label-inp { width: 120px !important; flex-shrink: 0; }
+  .serial-item-row .sn-val-inp { width: 165px !important; flex-shrink: 0; }
+  .serial-item-row button { flex-shrink: 0; white-space: nowrap; }
+}
+
