@@ -11,10 +11,13 @@ function previewSelectedFiles(input) {
   });
   input.value = '';
 }
+const previewSelectedFile = previewSelectedFiles;
 
 function renderPhotoPreviews() {
   const box = document.getElementById('photo-preview-box');
   const list = document.getElementById('photo-preview-list');
+  const lbl = document.getElementById('photo-count-label');
+  if (lbl) lbl.innerText = capturedPhotos.length ? 'เลือกแล้ว ' + capturedPhotos.length + ' รูป' : 'ยังไม่ได้เลือกรูป';
   if (!capturedPhotos.length) { box.style.display = 'none'; list.innerHTML = ''; return; }
   box.style.display = 'block';
   list.innerHTML = '';
@@ -44,6 +47,8 @@ function submitStaffReg() {
     alert('กรณีสถานะ "ใช้งานอยู่" กรุณากรอก รหัสพนักงาน และ ชื่อ-สกุล ผู้ถือครองให้ครบถ้วน');
     return;
   }
+  if (!capturedPhotos.length) { alert('กรุณากดปุ่ม ถ่ายรูป / แนบรูป เพื่อเลือกรูปภาพอุปกรณ์อย่างน้อย 1 รูปก่อนบันทึก'); return; }
+
 
   const btn = document.getElementById('btn-staff-reg');
   btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
