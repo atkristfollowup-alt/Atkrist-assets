@@ -53,7 +53,13 @@
   .section-page { display: none; }
   .section-page.active { display: block; }
   .photo-link { color: #d95d14; font-weight: bold; text-decoration: underline; cursor: pointer; }
+  .scanner-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 9999; align-items: center; justify-content: center; padding: 20px; }
+  .scanner-modal-card { width: 94%; max-width: 820px; background: #fff; border: 3px solid #f7941d; border-radius: 8px; padding: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+  .scanner-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 20px; color: #d95d14; }
+  .btn-close-scan { background: #dc2626; color: #fff; border: none; padding: 10px 20px; font-size: 20px; font-weight: bold; border-radius: 5px; cursor: pointer; }
+  .btn-capture-scan { width: 100%; padding: 16px; font-size: 22px; margin-top: 14px; }
 </style>
+
 </head>
 <body>
 <div class="top-banner">
@@ -107,15 +113,15 @@
           <button class="btn" onclick="searchAssets()">ค้นหา</button>
           <button class="btn btn-scan" onclick="toggleScanner('s-id', true)">สแกน QR / Barcode</button>
         </div>
-        <div id="scanner-wrapper" class="scanner-box">
-          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-            <b>ส่องกล้องไปที่บาร์โค้ด หรือ QR Code</b>
-            <button type="button" onclick="stopScanner()" style="cursor:pointer;">ปิดกล้อง [X]</button>
-          </div>
-          <div id="qr-reader" style="width:100%;"></div>
-          <div style="margin-top:8px; text-align:center;">
-            <input type="file" id="qr-file-search" accept="image/*" style="display:none;" onchange="scanFromFile(this, 's-id', true)">
-            <button type="button" class="btn btn-scan" style="width:100%;" onclick="document.getElementById('qr-file-search').click()">📷 ถ่ายรูปบาร์โค้ด / เลือกรูปเพื่อสแกน</button>
+        <div id="scanner-wrapper" class="scanner-modal">
+          <div class="scanner-modal-card">
+            <div class="scanner-modal-header">
+              <b>เล็งกรอบสีส้มให้ตรงเฉพาะแท่งบาร์โค้ด S/N</b>
+              <button type="button" class="btn-close-scan" onclick="stopScanner()">ปิดกล้อง [X]</button>
+            </div>
+            <div id="qr-reader" style="width:100%;"></div>
+            <input type="file" id="qr-file-search" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(this, 's-id', true)">
+            <button type="button" class="btn btn-scan btn-capture-scan" onclick="document.getElementById('qr-file-search').click()">📷 เปิดกล้องถ่ายรูปบาร์โค้ดเพื่อสแกน</button>
           </div>
         </div>
 
@@ -157,17 +163,18 @@
             <input type="text" id="reg-serial" placeholder="พิมพ์เลข หรือกดปุ่มสแกน" style="width:190px;">
             <button type="button" class="btn btn-scan" onclick="toggleScanner('reg-serial', false)">สแกนบาร์โค้ด / QR</button>
           </div>
-          <div id="scanner-reg-wrapper" class="scanner-box">
-            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-              <b>ส่องกล้องไปที่บาร์โค้ดข้างกล่อง/ตัวเครื่อง</b>
-              <button type="button" onclick="stopScanner()" style="cursor:pointer;">ปิดกล้อง [X]</button>
-            </div>
-            <div id="qr-reader-reg" style="width:100%;"></div>
-            <div style="margin-top:8px; text-align:center;">
-              <input type="file" id="qr-file-reg" accept="image/*" style="display:none;" onchange="scanFromFile(this, 'reg-serial', false)">
-              <button type="button" class="btn btn-scan" style="width:100%;" onclick="document.getElementById('qr-file-reg').click()">📷 ถ่ายรูปบาร์โค้ด / เลือกรูปเพื่อสแกน</button>
+          <div id="scanner-reg-wrapper" class="scanner-modal">
+            <div class="scanner-modal-card">
+              <div class="scanner-modal-header">
+                <b>เล็งกรอบสีส้มให้ตรงเฉพาะแท่งบาร์โค้ด S/N</b>
+                <button type="button" class="btn-close-scan" onclick="stopScanner()">ปิดกล้อง [X]</button>
+              </div>
+              <div id="qr-reader-reg" style="width:100%;"></div>
+              <input type="file" id="qr-file-reg" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(this, 'reg-serial', false)">
+              <button type="button" class="btn btn-scan btn-capture-scan" onclick="document.getElementById('qr-file-reg').click()">📷 เปิดกล้องถ่ายรูปบาร์โค้ดเพื่อสแกน</button>
             </div>
           </div>
+
 
           <div class="form-row" style="margin-top:8px;">
             <span class="form-label">ถ่ายรูป / แนบรูป <span class="req-star">*</span> :</span>
@@ -354,22 +361,33 @@
     if (pageId === 'page-status') loadRequests();
   }
 
+  function handleScanSuccess(decodedText, targetInputId, autoSearch) {
+    stopScanner();
+    if (autoSearch) {
+      document.getElementById(targetInputId).value = decodedText;
+      searchAssets();
+    } else {
+      const verified = prompt("ตรวจสอบความถูกต้องของรหัส S/N ที่สแกนได้ (แก้ไขได้หากมีตัวอักษรนำหน้าเกิน):", decodedText);
+      if (verified !== null && verified.trim() !== "") {
+        document.getElementById(targetInputId).value = verified.trim();
+      }
+    }
+  }
+
   function toggleScanner(targetInputId, autoSearch) {
     stopScanner();
     const isSearch = targetInputId === 's-id';
     const wrapId = isSearch ? 'scanner-wrapper' : 'scanner-reg-wrapper';
     const readerId = isSearch ? 'qr-reader' : 'qr-reader-reg';
-    document.getElementById(wrapId).style.display = 'block';
+    document.getElementById(wrapId).style.display = 'flex';
     document.getElementById(readerId).style.display = 'block';
 
     html5QrScanner = new Html5Qrcode(readerId);
     html5QrScanner.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 250, height: 150 } },
+      { fps: 10, qrbox: { width: 650, height: 160 } },
       function(decodedText) {
-        document.getElementById(targetInputId).value = decodedText;
-        stopScanner();
-        if (autoSearch) searchAssets();
+        handleScanSuccess(decodedText, targetInputId, autoSearch);
       }
     ).catch(function() {
       document.getElementById(readerId).style.display = 'none';
@@ -384,14 +402,12 @@
     const fileScanner = new Html5Qrcode(readerId);
     fileScanner.scanFile(file, true)
       .then(function(decodedText) {
-        document.getElementById(targetInputId).value = decodedText;
         input.value = '';
-        stopScanner();
-        if (autoSearch) searchAssets();
+        handleScanSuccess(decodedText, targetInputId, autoSearch);
       })
       .catch(function() {
         input.value = '';
-        alert('ไม่พบบาร์โค้ดหรือ QR Code ในภาพ กรุณาถ่ายให้ชัดเจนขึ้นแล้วลองใหม่');
+        alert('ไม่พบบาร์โค้ดในภาพ กรุณาถ่ายใกล้ๆ ให้เห็นแท่งบาร์โค้ดชัดเจนแล้วลองใหม่');
       });
   }
 
@@ -402,6 +418,7 @@
       html5QrScanner.stop().then(function() { html5QrScanner.clear(); html5QrScanner = null; }).catch(function() { html5QrScanner = null; });
     }
   }
+
 
 
   function compressImage(file, callback) {
