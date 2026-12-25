@@ -74,6 +74,7 @@ function handleScanSuccess(decodedText, targetInputId, autoSearch) {
 
 function toggleScanner(targetInputId, autoSearch) {
   stopScanner();
+  if (!autoSearch) activeRegScanTarget = targetInputId;
   const isSearch = targetInputId === 's-id';
   const wrapId = isSearch ? 'scanner-wrapper' : 'scanner-reg-wrapper';
   const readerId = isSearch ? 'qr-reader' : 'qr-reader-reg';
@@ -124,12 +125,12 @@ function compressImage(file, callback) {
     const img = new Image();
     img.onload = function() {
       const canvas = document.createElement('canvas');
-      const maxW = 1024;
+      const maxW = 800;
       let w = img.width, h = img.height;
       if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      callback(canvas.toDataURL('image/jpeg', 0.8), file.name.replace(/\.[^/.]+$/, "") + ".jpg");
+      callback(canvas.toDataURL('image/jpeg', 0.75), file.name.replace(/\.[^/.]+$/, "") + ".jpg");
     };
     img.src = e.target.result;
   };
