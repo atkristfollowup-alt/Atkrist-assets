@@ -123,12 +123,12 @@
               <option value="อุปกรณ์เสริม IT">อุปกรณ์เสริม IT</option>
               <option value="__CUSTOM__">อื่นๆ (ระบุชื่อเอง)...</option>
             </select>
+            <div id="reg-custom-name-box" style="display:none; align-items:center; gap:4px; width:220px;">
+              <input type="text" id="reg-name" placeholder="พิมพ์ชื่ออุปกรณ์ที่ต้องการ" style="width:186px;">
+              <button type="button" id="btn-back-select" onclick="resetToNameSelect()" title="กลับไปเลือกจากรายการ" style="height:31px; padding:0 8px; border:1px solid #9ca3af; background:#e5e7eb; border-radius:3px; cursor:pointer; font-weight:bold;">&#9662;</button>
+            </div>
+          </div>
 
-          </div>
-          <div class="form-row" id="reg-custom-name-row" style="display:none;">
-            <span class="form-label">ระบุชื่ออุปกรณ์ <span class="req-star">*</span> :</span>
-            <input type="text" id="reg-name" placeholder="พิมพ์ชื่ออุปกรณ์ที่ต้องการ" style="width:240px;">
-          </div>
 
           <div class="form-row">
             <span class="form-label">สถานะอุปกรณ์ <span class="req-star">*</span> :</span>
