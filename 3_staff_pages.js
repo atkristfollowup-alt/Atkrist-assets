@@ -1,9 +1,7 @@
 function previewSelectedFiles(input) {
   const files = Array.from(input.files || []);
   if (!files.length) return;
-  const remain = 4 - capturedPhotos.length;
-  if (remain <= 0) { alert('แนบได้สูงสุด 4 รูปต่อรายการ'); input.value = ''; return; }
-  files.slice(0, remain).forEach(function(file) {
+  files.forEach(function(file) {
     compressImage(file, function(b64, fname) {
       capturedPhotos.push({ base64: b64, name: fname });
       renderPhotoPreviews();
@@ -11,6 +9,7 @@ function previewSelectedFiles(input) {
   });
   input.value = '';
 }
+
 const previewSelectedFile = previewSelectedFiles;
 
 function renderPhotoPreviews() {
@@ -247,6 +246,8 @@ function submitStaffReg() {
   const btn = document.getElementById('btn-staff-reg');
   btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
 
+  const firstBatch = capturedPhotos.slice(0, 2);
+  const extraBatch = capturedPhotos.slice(2);
   const form = {
     empId: empId || '-',
     holderName: holder || 'คลังพัสดุ',
@@ -256,12 +257,16 @@ function submitStaffReg() {
     assetName: name,
     serialNo: serial,
     status: selectedStatus,
-    photos: capturedPhotos
+    photos: firstBatch
   };
   apiPost({ action: "registerStaff", form: form })
-    .then(function(res) {
+    .then(async function(res) {
+      for (let i = 0; i < extraBatch.length; i++) {
+        btn.innerText = 'กำลังอัปโหลดรูปเพิ่มเติม (' + (i + 3) + '/' + capturedPhotos.length + ')...';
+        await apiPost({ action: "appendAssetPhoto", assetId: res.assetId, photoBase64: extraBatch[i].base64, photoName: extraBatch[i].name });
+      }
       btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
-      alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(สถานะ: ' + selectedStatus + ')');
+      alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(แนบรูปทั้งหมด ' + capturedPhotos.length + ' รูป)');
       updateAssetNameOptions();
       document.getElementById('reg-photo').value = '';
       capturedPhotos = [];
@@ -269,7 +274,7 @@ function submitStaffReg() {
       loadAssets();
     })
     .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ'; alert(err.message); });
-}
+
 
 
 
