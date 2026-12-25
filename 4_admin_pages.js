@@ -113,7 +113,8 @@ function runBackupDrive() {
     .then(function(res) {
       const blob = new Blob([res.content], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = res.fileName; a.click();
-      alert('สำรองโค้ดเรียบร้อยแล้ว!');
+      alert('สำรองโค้ดทับไฟล์ล่าสุด (' + res.fileName + ') ลง Google Drive และดาวน์โหลดลงเครื่องเรียบร้อยแล้ว!');
     })
     .catch(function(err) { alert(err.message); });
 }
+
