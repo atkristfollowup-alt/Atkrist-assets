@@ -106,25 +106,15 @@
           <b>2. ข้อมูลอุปกรณ์ &amp; สแกนบาร์โค้ด / ถ่ายรูป</b>
           <div class="form-row" style="margin-top:10px;">
             <span class="form-label">หมวดหมู่ <span class="req-star">*</span> :</span>
-            <select id="reg-cat" style="width:190px;"><option value="IT">IT (คอมพิวเตอร์/มือถือ)</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
+            <select id="reg-cat" onchange="updateAssetNameOptions()" style="width:190px;"><option value="IT">IT (คอมพิวเตอร์/มือถือ)</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
             <span class="form-label" style="min-width:96px; width:96px; margin-left:12px;">ชื่ออุปกรณ์ <span class="req-star">*</span> :</span>
-            <input type="text" id="reg-name" list="asset-name-list" placeholder="เลือกหรือพิมพ์ชื่ออุปกรณ์" style="width:220px;">
-            <datalist id="asset-name-list">
-              <option value="Notebook">
-              <option value="คอมพิวเตอร์ตั้งโต๊ะ (PC)">
-              <option value="จอภาพ (Monitor)">
-              <option value="คีย์บอร์ด (Keyboard)">
-              <option value="เมาส์ (Mouse)">
-              <option value="โทรศัพท์มือถือ / แท็บเล็ต">
-              <option value="เครื่องพิมพ์ (Printer)">
-              <option value="เครื่องสแกนบาร์โค้ด (Scanner)">
-              <option value="เราเตอร์ / อุปกรณ์เครือข่าย">
-              <option value="เครื่องสำรองไฟ (UPS)">
-              <option value="โต๊ะทำงาน">
-              <option value="เก้าอี้สำนักงาน">
-              <option value="ตู้เก็บเอกสาร">
-            </datalist>
+            <select id="reg-name-select" onchange="toggleCustomAssetName()" style="width:220px;"></select>
           </div>
+          <div class="form-row" id="reg-custom-name-row" style="display:none;">
+            <span class="form-label">ระบุชื่ออุปกรณ์ <span class="req-star">*</span> :</span>
+            <input type="text" id="reg-name" placeholder="พิมพ์ชื่ออุปกรณ์ที่ต้องการ" style="width:240px;">
+          </div>
+
           <div class="form-row">
             <span class="form-label">สถานะอุปกรณ์ <span class="req-star">*</span> :</span>
             <select id="reg-status" style="width:240px;">
