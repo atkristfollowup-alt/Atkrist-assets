@@ -7,7 +7,7 @@ const API_URL = host + "/macros/s/AKfycbxBSBH9Vpmx0E-fb8ryW0CJQtfV7uotDi3ukC3obr
 let allAssets = [];
 let adminToken = "";
 let html5QrScanner = null;
-let activeRegScanTarget = "reg-serial-0";
+let capturedPhotos = [];
 
 
 function apiGet(params) {
