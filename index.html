@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=980">
   <title>ระบบทะเบียนทรัพย์สินบริษัท - ATKRIST</title>
   <script>
     (function(){
@@ -29,23 +29,23 @@
   .clock-box { padding: 12px; text-align: center; color: #ffbe6b; font-weight: bold; font-size: 13px; border-top: 1px solid #686d76; background: #3c3f46; }
   .right-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .welcome-bar { background: linear-gradient(90deg, #eceef1 0%, #f7f8fa 100%); border-bottom: 1px solid #d1d5db; padding: 6px 24px; text-align: right; font-size: 12px; color: #4b4f56; font-weight: bold; }
-  .main { flex: 1; padding: 18px 28px; overflow-y: auto; overflow-x: hidden; }
+  .main { flex: 1; padding: 18px 28px; overflow-y: auto; overflow-x: auto; }
   .page-title { color: #d95d14; font-size: 19px; font-weight: bold; border-bottom: 2px solid #f7941d; padding-bottom: 7px; margin-bottom: 16px; }
   .announce-box { background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); border: 1px solid #f7941d; box-shadow: 0 1px 6px rgba(247, 148, 29, 0.16); padding: 12px 18px; margin-bottom: 18px; border-radius: 4px; }
   .urgent-tag { color: #dc2626; font-weight: bold; }
   .urgent-note { color: #dc2626; font-weight: bold; font-size: 14px; margin-top: 8px; }
-  .form-row { margin-bottom: 11px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .top-banner, .wrapper { min-width: 980px; }
+  .form-row { margin-bottom: 11px; display: flex; align-items: center; flex-wrap: nowrap; gap: 10px; }
   .form-label { width: 125px; font-weight: bold; flex-shrink: 0; color: #4b4f56; }
-  input[type="text"], input[type="number"], input[type="password"], input[type="date"], select, textarea { border: 1px solid #9ca3af; padding: 6px 9px; font-family: Tahoma, sans-serif; font-size: 13px; border-radius: 3px; background: #fff; }
+  input[type="text"], input[type="number"], input[type="password"], select, textarea { border: 1px solid #9ca3af; padding: 6px 9px; font-family: Tahoma, sans-serif; font-size: 13px; border-radius: 3px; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: #f7941d; box-shadow: 0 0 3px rgba(247,148,29,0.4); }
   button.btn { background: linear-gradient(180deg, #686d76 0%, #4b4f56 100%); color: #ffffff; border: 1px solid #f7941d; padding: 6px 16px; cursor: pointer; font-family: Tahoma, sans-serif; font-weight: bold; border-radius: 3px; white-space: nowrap; }
   button.btn:hover { background: linear-gradient(180deg, #f7941d 0%, #e06516 100%); }
   button.btn-scan { background: linear-gradient(180deg, #f7941d 0%, #d95d14 100%); color: #fff; border: 1px solid #b45309; }
   .scanner-box { display: none; max-width: 420px; margin: 10px 0; padding: 10px; border: 2px solid #f7941d; background: #f8f9fa; border-radius: 4px; }
   .reg-card { background: #f8f9fa; border: 1px solid #d1d5db; border-left: 4px solid #f7941d; padding: 14px 18px; margin-bottom: 14px; border-radius: 4px; }
-  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 14px; border: 1px solid #d1d5db; border-radius: 4px; }
-  table.erp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
-  table.erp-table th { background: linear-gradient(180deg, #4b4f56 0%, #686d76 100%); color: #ffffff; padding: 8px 10px; border: 1px solid #7c818c; border-bottom: 2px solid #f7941d; text-align: left; white-space: nowrap; }
+  table.erp-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  table.erp-table th { background: linear-gradient(180deg, #4b4f56 0%, #686d76 100%); color: #ffffff; padding: 8px 10px; border: 1px solid #7c818c; border-bottom: 2px solid #f7941d; text-align: left; }
   table.erp-table td { padding: 7px 10px; border: 1px solid #d1d5db; }
   table.erp-table tr:nth-child(even) { background: #f9fafb; }
   .guide-box { margin-top: 14px; padding: 4px 0 4px 12px; border-left: 3px solid #f7941d; font-size: 13px; color: #4b4f56; }
@@ -53,27 +53,6 @@
   .section-page { display: none; }
   .section-page.active { display: block; }
   .photo-link { color: #d95d14; font-weight: bold; text-decoration: underline; cursor: pointer; }
-
-  /* Mobile-First Responsive (< 768px) */
-  @media (max-width: 767px) {
-    .top-banner { padding: 10px 14px; gap: 12px; }
-    .logo-box img { height: 54px; max-width: 120px; }
-    .banner-title { font-size: 16px; }
-    .banner-sub { font-size: 11px; }
-    .wrapper { flex-direction: column; }
-    .sidebar { width: 100%; border-right: none; border-bottom: 2px solid #f7941d; }
-    .menu-header, .clock-box, .welcome-bar { display: none; }
-    .sidebar > div:first-child { display: flex; flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-    .sidebar > div:first-child::-webkit-scrollbar { display: none; }
-    .menu-item { border-bottom: none; border-right: 1px solid #686d76; padding: 12px 14px; font-size: 14px; flex-shrink: 0; white-space: nowrap; }
-    .menu-item.active { border-left: none; border-bottom: 4px solid #fff; }
-    .main { padding: 14px; }
-    .page-title { font-size: 17px; }
-    .form-row { flex-direction: column; align-items: stretch; gap: 6px; }
-    .form-label { width: 100% !important; margin-top: 4px; }
-    input[type="text"], input[type="number"], input[type="password"], input[type="date"], select, textarea { width: 100% !important; min-height: 44px; font-size: 16px; }
-    button.btn { width: 100%; min-height: 44px; font-size: 16px; margin-top: 4px; }
-  }
 </style>
 </head>
 <body>
@@ -136,12 +115,10 @@
           <div id="qr-reader" style="width:100%;"></div>
         </div>
 
-        <div class="table-wrap">
-          <table class="erp-table">
-            <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>รหัสพนักงาน</th><th>สถานที่</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
-            <tbody id="tb-assets"><tr><td colspan="9" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
-          </table>
-        </div>
+        <table class="erp-table">
+          <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>รหัสพนักงาน</th><th>สถานที่</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
+          <tbody id="tb-assets"><tr><td colspan="9" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+        </table>
       </div>
 
       <div id="page-register" class="section-page">
@@ -201,12 +178,10 @@
           <span>จำนวนไม่เกิน</span><select id="h-limit"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
           <button class="btn" onclick="searchByHolder()">ค้นหา</button>
         </div>
-        <div class="table-wrap">
-          <table class="erp-table">
-            <thead><tr><th>รหัสพนักงาน</th><th>ผู้ถือครอง</th><th>แผนก</th><th>รหัสทรัพย์สิน</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
-            <tbody id="tb-holder"><tr><td colspan="8" align="center">กรุณาระบุชื่อหรือรหัสพนักงานแล้วกดค้นหา</td></tr></tbody>
-          </table>
-        </div>
+        <table class="erp-table">
+          <thead><tr><th>รหัสพนักงาน</th><th>ผู้ถือครอง</th><th>แผนก</th><th>รหัสทรัพย์สิน</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
+          <tbody id="tb-holder"><tr><td colspan="8" align="center">กรุณาระบุชื่อหรือรหัสพนักงานแล้วกดค้นหา</td></tr></tbody>
+        </table>
       </div>
 
       <div id="page-request" class="section-page">
@@ -234,12 +209,10 @@
       <div id="page-status" class="section-page">
         <div class="page-title">ติดตามสถานะคำร้อง</div>
         <button class="btn" onclick="loadRequests()">รีเฟรชข้อมูลล่าสุด</button>
-        <div class="table-wrap">
-          <table class="erp-table">
-            <thead><tr><th>เลขที่คำร้อง</th><th>วันที่/เวลา</th><th>ประเภท</th><th>รหัส/ชื่อทรัพย์สิน</th><th>จำนวน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th></tr></thead>
-            <tbody id="tb-requests"><tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
-          </table>
-        </div>
+        <table class="erp-table">
+          <thead><tr><th>เลขที่คำร้อง</th><th>วันที่/เวลา</th><th>ประเภท</th><th>รหัส/ชื่อทรัพย์สิน</th><th>จำนวน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th></tr></thead>
+          <tbody id="tb-requests"><tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+        </table>
       </div>
 
       <div id="page-audit" class="section-page">
@@ -305,12 +278,10 @@
           </div>
 
           <b>2. อนุมัติ / อัปเดตสถานะคำร้องพนักงาน</b>
-          <div class="table-wrap">
-            <table class="erp-table">
-              <thead><tr><th>เลขที่คำร้อง</th><th>ประเภท</th><th>ทรัพย์สิน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
-              <tbody id="tb-admin-req"></tbody>
-            </table>
-          </div>
+          <table class="erp-table">
+            <thead><tr><th>เลขที่คำร้อง</th><th>ประเภท</th><th>ทรัพย์สิน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody id="tb-admin-req"></tbody>
+          </table>
         </div>
       </div>
     </div>
