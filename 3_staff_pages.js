@@ -73,18 +73,30 @@ function updateAssetNameOptions() {
 
 function toggleCustomAssetName() {
   const selEl = document.getElementById('reg-name-select');
-  const rowEl = document.getElementById('reg-custom-name-row');
+  const boxEl = document.getElementById('reg-custom-name-box');
   const inputEl = document.getElementById('reg-name');
-  if (!selEl || !rowEl || !inputEl) return;
+  const backBtn = document.getElementById('btn-back-select');
+  if (!selEl || !boxEl || !inputEl) return;
   if (selEl.value === '__CUSTOM__') {
-    rowEl.style.display = 'flex';
+    selEl.style.display = 'none';
+    boxEl.style.display = 'inline-flex';
+    if (backBtn) backBtn.style.display = selEl.options.length > 1 ? 'inline-block' : 'none';
     inputEl.value = '';
     inputEl.focus();
   } else {
-    rowEl.style.display = 'none';
+    selEl.style.display = 'inline-block';
+    boxEl.style.display = 'none';
     inputEl.value = selEl.value;
   }
 }
+
+function resetToNameSelect() {
+  const selEl = document.getElementById('reg-name-select');
+  if (!selEl) return;
+  selEl.value = '';
+  toggleCustomAssetName();
+}
+
 
 document.addEventListener('DOMContentLoaded', updateAssetNameOptions);
 
