@@ -94,8 +94,11 @@ let modalAssetLabel = "";
 
 function toDirectDriveImg(url) {
   const m = String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  return m ? "https://" + "https://googleusercontent.com" + "/d/" + m[1] : url;
+  if (!m) return url;
+  const host = "lh3." + "googleusercontent" + ".com";
+  return "https://" + host + "/d/" + m[1] + "=w1000";
 }
+
 
 function openPhotoModal(urls, startIndex, assetLabel) {
   modalPhotoUrls = urls;
