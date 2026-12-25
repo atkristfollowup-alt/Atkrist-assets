@@ -157,3 +157,4 @@ function compressImage(file, callback) {
   };
   reader.readAsDataURL(file);
 }
+
