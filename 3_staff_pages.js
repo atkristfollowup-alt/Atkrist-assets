@@ -90,13 +90,138 @@ function toggleCustomAssetName() {
   }
 }
 
+const BUNDLE_SERIAL_PRESETS = {
+  "คอมพิวเตอร์ตั้งโต๊ะ (PC)": ["เคส (CPU)", "จอภาพ (Monitor)", "คีย์บอร์ด", "เมาส์"],
+  "เครื่องวัดระดับเสียง (Sound Level Meter)": ["ตัวเครื่อง (Meter)", "ไมโครโฟน (Mic)", "ตัวสอบเทียบ (Calibrator)"],
+  "เราเตอร์ / อุปกรณ์เครือข่าย": ["ตัวเครื่อง (Main Unit)", "อะแดปเตอร์ (Adapter)"],
+  "โต๊ะประชุม": ["โต๊ะ", "เก้าอี้"],
+  "โซฟา / ชุดรับแขก": ["โซฟาตัวหลัก", "โต๊ะกลาง / เก้าอี้เสริม"]
+};
+
+let serialRowSeq = 1;
+
+function resetSerialRows(labels) {
+  const container = document.getElementById('serial-rows-container');
+  if (!container) return;
+  container.innerHTML = '';
+  const list = Array.isArray(labels) && labels.length > 0 ? labels : [""];
+  list.forEach(function(lbl, idx) {
+    addSerialRow(lbl, idx === 0);
+  });
+}
+
+function addSerialRow(defaultLabel, isFirstRow) {
+  const container = document.getElementById('serial-rows-container');
+  if (!container) return;
+  const rowId = 'reg-serial-' + (serialRowSeq++);
+  const hasMultiple = container.children.length > 0 || Boolean(defaultLabel);
+
+  if (hasMultiple && container.children.length === 1) {
+    const firstLbl = container.children[0].querySelector('.sn-label-inp');
+    if (firstLbl && firstLbl.style.display === 'none') {
+      firstLbl.style.display = 'inline-block';
+      firstLbl.placeholder = 'ชิ้นส่วนที่ 1';
+    }
+  }
+
+  const row = document.createElement('div');
+  row.className = 'serial-item-row';
+  row.style.cssText = 'display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;';
+
+  const lblInp = document.createElement('input');
+  lblInp.type = 'text';
+  lblInp.className = 'sn-label-inp';
+  lblInp.value = defaultLabel || '';
+  lblInp.placeholder = 'ชื่อชิ้นส่วน (เช่น จอภาพ)';
+  lblInp.style.cssText = 'width:140px; background:#f8f9fa; font-weight:bold; color:#4b4f56; display:' + (hasMultiple ? 'inline-block' : 'none') + ';';
+
+  const valInp = document.createElement('input');
+  valInp.type = 'text';
+  valInp.id = rowId;
+  valInp.className = 'sn-val-inp';
+  valInp.placeholder = 'พิมพ์เลข หรือ "-" หากไม่มี';
+  valInp.style.cssText = 'width:190px; text-transform:uppercase;';
+  valInp.oninput = function() { this.value = this.value.toUpperCase(); };
+
+  const scanBtn = document.createElement('button');
+  scanBtn.type = 'button';
+  scanBtn.className = 'btn btn-scan';
+  scanBtn.innerText = 'สแกนบาร์โค้ด / QR';
+  scanBtn.onclick = function() { toggleScanner(rowId, false); };
+
+  row.appendChild(lblInp);
+  row.appendChild(valInp);
+  row.appendChild(scanBtn);
+
+  if (isFirstRow || container.children.length === 0) {
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.innerText = '+ เพิ่ม S/N';
+    addBtn.style.cssText = 'height:31px; padding:0 10px; border:1px solid #9ca3af; background:#e5e7eb; color:#374151; border-radius:3px; cursor:pointer; font-weight:bold; font-size:12px;';
+    addBtn.onclick = function() { addSerialRow('', false); };
+    row.appendChild(addBtn);
+  } else {
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.innerText = 'ลบ';
+    delBtn.style.cssText = 'height:31px; padding:0 9px; border:1px solid #dc2626; background:#fee2e2; color:#b91c1c; border-radius:3px; cursor:pointer; font-weight:bold; font-size:12px;';
+    delBtn.onclick = function() {
+      row.remove();
+      if (container.children.length === 1) {
+        const onlyLbl = container.children[0].querySelector('.sn-label-inp');
+        if (onlyLbl && !onlyLbl.value.trim()) onlyLbl.style.display = 'none';
+      }
+    };
+    row.appendChild(delBtn);
+  }
+
+  container.appendChild(row);
+}
+
+function getCombinedSerialValue() {
+  const rows = Array.from(document.querySelectorAll('#serial-rows-container .serial-item-row'));
+  if (!rows.length) return "";
+  const parts = [];
+  for (let i = 0; i < rows.length; i++) {
+    const lbl = (rows[i].querySelector('.sn-label-inp').value || "").trim();
+    const val = (rows[i].querySelector('.sn-val-inp').value || "").trim();
+    if (!val) return "";
+    if (rows.length === 1 && !lbl) {
+      parts.push(val);
+    } else {
+      parts.push((lbl || ('ชิ้นที่ ' + (i + 1))) + ': ' + val);
+    }
+  }
+  return parts.join(' | ');
+}
+
+function toggleCustomAssetName() {
+  const selEl = document.getElementById('reg-name-select');
+  const boxEl = document.getElementById('reg-custom-name-box');
+  const inputEl = document.getElementById('reg-name');
+  const backBtn = document.getElementById('btn-back-select');
+  if (!selEl || !boxEl || !inputEl) return;
+  if (selEl.value === '__CUSTOM__') {
+    selEl.style.display = 'none';
+    boxEl.style.display = 'inline-flex';
+    if (backBtn) backBtn.style.display = selEl.options.length > 1 ? 'inline-block' : 'none';
+    inputEl.value = '';
+    inputEl.focus();
+    resetSerialRows([]);
+  } else {
+    selEl.style.display = 'inline-block';
+    boxEl.style.display = 'none';
+    inputEl.value = selEl.value;
+    resetSerialRows(BUNDLE_SERIAL_PRESETS[selEl.value] || []);
+  }
+}
+
 function resetToNameSelect() {
   const selEl = document.getElementById('reg-name-select');
   if (!selEl) return;
   selEl.value = '';
   toggleCustomAssetName();
 }
-
 
 document.addEventListener('DOMContentLoaded', updateAssetNameOptions);
 
@@ -106,11 +231,11 @@ function submitStaffReg() {
   const dept = document.getElementById('reg-dept').value.trim();
   const loc = document.getElementById('reg-loc').value.trim();
   const name = document.getElementById('reg-name').value.trim();
-  const serial = document.getElementById('reg-serial').value.trim();
+  const serial = getCombinedSerialValue();
   const selectedStatus = document.getElementById('reg-status').value;
 
   if (!dept || !loc || !name || !serial) {
-    alert('กรุณากรอกข้อมูลในช่องที่มีเครื่องหมาย * ให้ครบถ้วน (หากไม่มี Serial ให้ใส่เครื่องหมาย -)');
+    alert('กรุณากรอกข้อมูลในช่องที่มีเครื่องหมาย * ให้ครบทุกช่อง (หากชิ้นส่วนใดไม่มี Serial ให้ใส่เครื่องหมาย -)');
     return;
   }
   if (selectedStatus === 'ใช้งานอยู่' && (!empId || !holder)) {
@@ -138,7 +263,6 @@ function submitStaffReg() {
       btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
       alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(สถานะ: ' + selectedStatus + ')');
       updateAssetNameOptions();
-      document.getElementById('reg-serial').value = '';
       document.getElementById('reg-photo').value = '';
       capturedPhotos = [];
       renderPhotoPreviews();
@@ -146,6 +270,7 @@ function submitStaffReg() {
     })
     .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ'; alert(err.message); });
 }
+
 
 
 
