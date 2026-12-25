@@ -37,6 +37,57 @@ function removeCapturedPhoto(idx) {
   renderPhotoPreviews();
 }
 
+const ASSET_PRESETS = {
+  "IT": ["Notebook", "คอมพิวเตอร์ตั้งโต๊ะ (PC)", "จอภาพ (Monitor)", "คีย์บอร์ด (Keyboard)", "เมาส์ (Mouse)", "โทรศัพท์มือถือ / แท็บเล็ต", "เครื่องพิมพ์ (Printer)", "เครื่องสแกนบาร์โค้ด (Scanner)", "เราเตอร์ / อุปกรณ์เครือข่าย", "เครื่องสำรองไฟ (UPS)", "อุปกรณ์เสริม IT"],
+  "เฟอร์นิเจอร์": ["โต๊ะทำงาน", "เก้าอี้สำนักงาน", "ตู้เก็บเอกสาร", "ชั้นวางของ", "โต๊ะประชุม", "โซฟา / ชุดรับแขก"],
+  "เครื่องมือ/อุปกรณ์": ["เครื่องวัดระดับเสียง (Sound Level Meter)", "ไมโครโฟนวัดเสียง (Microphone)", "เครื่องสอบเทียบเสียง (Calibrator)", "ขาตั้งกล้อง / ขาตั้งไมโครโฟน", "ตลับเมตร / เครื่องวัดระยะเลเซอร์", "สว่านไฟฟ้า / ชุดเครื่องมือช่าง", "กล้องถ่ายรูป / กล้องวิดีโอ"],
+  "ยานพาหนะ": ["รถยนต์บริษัท", "รถกระบะ", "รถจักรยานยนต์"],
+  "อื่นๆ": []
+};
+
+function updateAssetNameOptions() {
+  const catEl = document.getElementById('reg-cat');
+  const selEl = document.getElementById('reg-name-select');
+  if (!catEl || !selEl) return;
+  const items = ASSET_PRESETS[catEl.value] || [];
+  selEl.innerHTML = '';
+  if (items.length > 0) {
+    const defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.innerText = '-- เลือกชื่ออุปกรณ์ --';
+    selEl.appendChild(defOpt);
+    items.forEach(function(item) {
+      const opt = document.createElement('option');
+      opt.value = item;
+      opt.innerText = item;
+      selEl.appendChild(opt);
+    });
+  }
+  const customOpt = document.createElement('option');
+  customOpt.value = '__CUSTOM__';
+  customOpt.innerText = 'อื่นๆ (ระบุชื่อเอง)...';
+  selEl.appendChild(customOpt);
+  if (items.length === 0) selEl.value = '__CUSTOM__';
+  toggleCustomAssetName();
+}
+
+function toggleCustomAssetName() {
+  const selEl = document.getElementById('reg-name-select');
+  const rowEl = document.getElementById('reg-custom-name-row');
+  const inputEl = document.getElementById('reg-name');
+  if (!selEl || !rowEl || !inputEl) return;
+  if (selEl.value === '__CUSTOM__') {
+    rowEl.style.display = 'flex';
+    inputEl.value = '';
+    inputEl.focus();
+  } else {
+    rowEl.style.display = 'none';
+    inputEl.value = selEl.value;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', updateAssetNameOptions);
+
 function submitStaffReg() {
   const empId = document.getElementById('reg-empid').value.trim();
   const holder = document.getElementById('reg-holder').value.trim();
@@ -56,18 +107,17 @@ function submitStaffReg() {
   }
   if (!capturedPhotos.length) { alert('กรุณากดปุ่ม ถ่ายรูป / แนบรูป เพื่อเลือกรูปภาพอุปกรณ์อย่างน้อย 1 รูปก่อนบันทึก'); return; }
 
-
   const btn = document.getElementById('btn-staff-reg');
   btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
 
   const form = {
     empId: empId || '-',
     holderName: holder || 'คลังพัสดุ',
-    department: document.getElementById('reg-dept').value.trim(),
-    location: document.getElementById('reg-loc').value.trim(),
+    department: dept,
+    location: loc,
     category: document.getElementById('reg-cat').value,
     assetName: name,
-    serialNo: document.getElementById('reg-serial').value.trim(),
+    serialNo: serial,
     status: selectedStatus,
     photos: capturedPhotos
   };
@@ -75,7 +125,7 @@ function submitStaffReg() {
     .then(function(res) {
       btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
       alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(สถานะ: ' + selectedStatus + ')');
-      document.getElementById('reg-name').value = '';
+      updateAssetNameOptions();
       document.getElementById('reg-serial').value = '';
       document.getElementById('reg-photo').value = '';
       capturedPhotos = [];
@@ -84,6 +134,7 @@ function submitStaffReg() {
     })
     .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ'; alert(err.message); });
 }
+
 
 
 
