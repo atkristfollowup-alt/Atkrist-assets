@@ -135,8 +135,10 @@
             </div>
           </div>
           <div class="form-row" style="margin-top:8px;">
-            <span class="form-label">ถ่ายรูป / แนบรูป :</span>
-            <input type="file" id="reg-photo" accept="image/*" multiple onchange="previewSelectedFiles(this)" style="font-size:13px;">
+            <span class="form-label">ถ่ายรูป / แนบรูป <span class="req-star">*</span> :</span>
+            <input type="file" id="reg-photo" accept="image/*" multiple onchange="previewSelectedFiles(this)" style="display:none;">
+            <button type="button" class="btn btn-scan" onclick="document.getElementById('reg-photo').click()">ถ่ายรูป / แนบรูป</button>
+            <span id="photo-count-label" style="font-size:13px; color:#4b4f56;">ยังไม่ได้เลือกรูป</span>
           </div>
           <div id="photo-preview-box" style="display:none; margin:8px 0;">
             <div id="photo-preview-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
