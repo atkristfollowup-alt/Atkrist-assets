@@ -8,6 +8,7 @@ let allAssets = [];
 let adminToken = "";
 let html5QrScanner = null;
 let capturedPhotos = [];
+let activeRegScanTarget = "reg-serial-0";
 
 
 function apiGet(params) {
