@@ -305,6 +305,9 @@
   </div>
 </div>
 <script>
+  if (/Line\//i.test(navigator.userAgent) && !window.location.search.includes('openExternalBrowser=1')) {
+    window.location.href = window.location.href + (window.location.search ? '&' : '?') + 'openExternalBrowser=1';
+  }
   const host = "https://" + "script" + ".google.com";
   const API_URL = host + "/macros/s/AKfycbxBSBH9Vpmx0E-fb8ryW0CJQtfV7uotDi3ukC3obrKHXYnBIZ_FYW_JzzTCjrGkTqJYpQ/exec";
   let allAssets = [];
