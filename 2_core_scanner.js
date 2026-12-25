@@ -74,7 +74,6 @@ function handleScanSuccess(decodedText, targetInputId, autoSearch) {
 
 function toggleScanner(targetInputId, autoSearch) {
   stopScanner();
-  if (!autoSearch) activeRegScanTarget = targetInputId;
   const isSearch = targetInputId === 's-id';
   const wrapId = isSearch ? 'scanner-wrapper' : 'scanner-reg-wrapper';
   const readerId = isSearch ? 'qr-reader' : 'qr-reader-reg';
