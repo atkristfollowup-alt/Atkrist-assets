@@ -40,10 +40,16 @@ function removeCapturedPhoto(idx) {
 function submitStaffReg() {
   const empId = document.getElementById('reg-empid').value.trim();
   const holder = document.getElementById('reg-holder').value.trim();
+  const dept = document.getElementById('reg-dept').value.trim();
+  const loc = document.getElementById('reg-loc').value.trim();
   const name = document.getElementById('reg-name').value.trim();
+  const serial = document.getElementById('reg-serial').value.trim();
   const selectedStatus = document.getElementById('reg-status').value;
 
-  if (!name) { alert('กรุณากรอกชื่ออุปกรณ์ให้ครบถ้วน'); return; }
+  if (!dept || !loc || !name || !serial) {
+    alert('กรุณากรอกข้อมูลในช่องที่มีเครื่องหมาย * ให้ครบถ้วน (หากไม่มี Serial ให้ใส่เครื่องหมาย -)');
+    return;
+  }
   if (selectedStatus === 'ใช้งานอยู่' && (!empId || !holder)) {
     alert('กรณีสถานะ "ใช้งานอยู่" กรุณากรอก รหัสพนักงาน และ ชื่อ-สกุล ผู้ถือครองให้ครบถ้วน');
     return;
