@@ -108,7 +108,7 @@
             <span class="form-label">หมวดหมู่ <span class="req-star">*</span> :</span>
             <select id="reg-cat" onchange="updateAssetNameOptions()" style="width:190px;"><option value="IT">IT (คอมพิวเตอร์/มือถือ)</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
             <span class="form-label" style="min-width:96px; width:96px; margin-left:12px;">ชื่ออุปกรณ์ <span class="req-star">*</span> :</span>
-            <select id="reg-name-select" onchange="toggleCustomAssetName()" style="width:220px;">
+            <select id="reg-name-select" onchange="if(this.value==='__CUSTOM__'){this.style.display='none';document.getElementById('reg-custom-name-box').style.display='inline-flex';var inp=document.getElementById('reg-name');inp.value='';inp.focus();}else{document.getElementById('reg-name').value=this.value;} toggleCustomAssetName();" style="width:220px;">
               <option value="">-- เลือกชื่ออุปกรณ์ --</option>
               <option value="Notebook">Notebook</option>
               <option value="คอมพิวเตอร์ตั้งโต๊ะ (PC)">คอมพิวเตอร์ตั้งโต๊ะ (PC)</option>
