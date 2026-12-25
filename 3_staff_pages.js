@@ -12,17 +12,22 @@ function submitStaffReg() {
   const empId = document.getElementById('reg-empid').value.trim();
   const holder = document.getElementById('reg-holder').value.trim();
   const name = document.getElementById('reg-name').value.trim();
+  const selectedStatus = document.getElementById('reg-status').value;
 
-  if (!empId || !holder || !name) { alert('กรุณากรอก รหัสพนักงาน, ชื่อ-สกุล และชื่ออุปกรณ์ ให้ครบถ้วน'); return; }
+  if (!name) { alert('กรุณากรอกชื่ออุปกรณ์ให้ครบถ้วน'); return; }
+  if (selectedStatus === 'ใช้งานอยู่' && (!empId || !holder)) {
+    alert('กรณีสถานะ "ใช้งานอยู่" กรุณากรอก รหัสพนักงาน และ ชื่อ-สกุล ผู้ถือครองให้ครบถ้วน');
+    return;
+  }
   if (!capturedPhotoB64) { alert('กรุณากดปุ่ม Choose File เพื่อถ่ายรูปหรือเลือกรูปภาพอุปกรณ์ก่อนบันทึก'); return; }
 
   const btn = document.getElementById('btn-staff-reg');
   btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
 
-  const selectedStatus = document.getElementById('reg-status').value;
   const form = {
-    empId: empId,
-    holderName: holder,
+    empId: empId || '-',
+    holderName: holder || 'คลังพัสดุ',
+    
     department: document.getElementById('reg-dept').value.trim(),
     location: document.getElementById('reg-loc').value.trim(),
     category: document.getElementById('reg-cat').value,
