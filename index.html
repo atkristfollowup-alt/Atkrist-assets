@@ -57,14 +57,15 @@
           <span class="form-label" style="width:65px;">สถานะ :</span>
           <select id="s-status" style="width:140px;"><option value="">ทั้งหมด</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option></select>
         </div>
-        <div class="form-row">
-          <span class="form-label">รหัสทรัพย์สิน :</span>
-          <input type="text" id="s-id" placeholder="เช่น IT-001" style="width:130px;">
-          <span class="form-label" style="width:85px;">ชื่อ/Serial :</span>
-          <input type="text" id="s-name" placeholder="เช่น Dell" style="width:150px;">
-          <button class="btn" onclick="searchAssets()">ค้นหา</button>
-          <button class="btn btn-scan" onclick="toggleScanner('s-id', true)">สแกน QR / Barcode</button>
-        </div>
+          <div class="form-row">
+            <span class="form-label">รหัสทรัพย์สิน :</span>
+            <input type="text" id="s-id" placeholder="เช่น IT-001" oninput="this.value = this.value.toUpperCase()" style="width:170px; text-transform:uppercase;">
+            <span class="form-label" style="min-width:95px;">ชื่อ/Serial :</span>
+            <input type="text" id="s-kw" placeholder="เช่น Dell" style="width:170px;">
+            <button class="btn" onclick="filterAssets()">ค้นหา</button>
+            <button class="btn btn-scan" onclick="toggleScanner('s-id', true)">สแกน QR / บาร์โค้ด</button>
+          </div>
+
         <div id="scanner-wrapper" class="scanner-modal">
           <div class="scanner-modal-card">
             <div class="scanner-modal-header">
