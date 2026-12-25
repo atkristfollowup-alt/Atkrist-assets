@@ -255,7 +255,7 @@
         <div class="page-title">จัดการทะเบียนทรัพย์สินและคำร้อง (Admin Only)</div>
         <div id="admin-lock" class="form-row">
           <span class="form-label">รหัสผ่านแอดมิน :</span>
-          <input type="password" id="admin-pin" placeholder="กรอกรหัสผ่านแอดมิน" style="width:170px;">
+          <input type="password" id="admin-pin" placeholder="กรอกรหัสผ่านแอดมิน" onkeydown="if(event.key==='Enter') unlockAdmin()" style="width:170px;">
           <button class="btn" onclick="unlockAdmin()">ยืนยันสิทธิ์</button>
         </div>
 
