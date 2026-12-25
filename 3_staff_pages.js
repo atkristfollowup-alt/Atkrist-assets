@@ -17,8 +17,9 @@ function renderPhotoPreviews() {
   const box = document.getElementById('photo-preview-box');
   const list = document.getElementById('photo-preview-list');
   const lbl = document.getElementById('photo-count-label');
-  if (lbl) lbl.innerText = capturedPhotos.length ? 'เลือกแล้ว ' + capturedPhotos.length + ' รูป' : 'ยังไม่ได้เลือกรูป';
+  if (lbl) lbl.innerText = capturedPhotos.length ? 'เลือกแล้ว ' + capturedPhotos.length + ' รูป' : '';
   if (!capturedPhotos.length) { box.style.display = 'none'; list.innerHTML = ''; return; }
+
   box.style.display = 'block';
   list.innerHTML = '';
   capturedPhotos.forEach(function(p, idx) {
