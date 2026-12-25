@@ -292,8 +292,27 @@
     </div>
   </div>
 </div>
+<div id="photo-modal" onclick="if(event.target===this) closePhotoModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:9999; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
+  <div style="background:#ffffff; border:2px solid #f7941d; border-radius:6px; max-width:820px; width:100%; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+    <div style="background:#2c2e33; color:#ffffff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f7941d;">
+      <b id="photo-modal-title" style="color:#f7941d; font-size:14px;">รูปภาพทรัพย์สิน</b>
+      <button type="button" onclick="closePhotoModal()" style="background:#dc2626; color:#fff; border:none; border-radius:3px; padding:4px 10px; font-weight:bold; cursor:pointer;">ปิด [X]</button>
+    </div>
+    <div style="padding:14px; text-align:center; background:#1f2937; position:relative; min-height:260px; display:flex; align-items:center; justify-content:center;">
+      <button type="button" id="btn-prev-photo" onclick="stepPhotoModal(-1)" style="position:absolute; left:10px; background:rgba(247,148,29,0.9); color:#fff; border:none; border-radius:4px; padding:10px 14px; font-size:16px; font-weight:bold; cursor:pointer;">&#10094;</button>
+      <img id="photo-modal-img" src="" alt="Asset Photo" style="max-width:100%; max-height:70vh; border-radius:4px; display:block; margin:0 auto;">
+      <button type="button" id="btn-next-photo" onclick="stepPhotoModal(1)" style="position:absolute; right:10px; background:rgba(247,148,29,0.9); color:#fff; border:none; border-radius:4px; padding:10px 14px; font-size:16px; font-weight:bold; cursor:pointer;">&#10095;</button>
+    </div>
+    <div style="padding:8px 14px; background:#f8f9fa; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+      <span id="photo-modal-counter" style="font-weight:bold; color:#4b4f56;"></span>
+      <a id="photo-modal-raw" href="#" target="_blank" style="color:#d95d14; font-weight:bold; text-decoration:underline;">เปิดรูปขนาดเต็มในแท็บใหม่</a>
+    </div>
+  </div>
+</div>
+
 <script src="2_core_scanner.js"></script>
 <script src="3_staff_pages.js"></script>
 <script src="4_admin_pages.js"></script>
 </body>
+
 </html>
