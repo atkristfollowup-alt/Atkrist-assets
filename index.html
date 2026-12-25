@@ -107,7 +107,22 @@
             <span class="form-label">หมวดหมู่ <span class="req-star">*</span> :</span>
             <select id="reg-cat" style="width:180px;"><option value="IT">IT (คอมพิวเตอร์/มือถือ)</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
             <span class="form-label" style="min-width:95px;">ชื่ออุปกรณ์ <span class="req-star">*</span> :</span>
-            <input type="text" id="reg-name" placeholder="เช่น Notebook Dell Latitude" style="width:220px;">
+            <input type="text" id="reg-name" list="asset-name-list" placeholder="เลือกหรือพิมพ์ชื่ออุปกรณ์" style="width:220px;">
+            <datalist id="asset-name-list">
+              <option value="Notebook">
+              <option value="คอมพิวเตอร์ตั้งโต๊ะ (PC)">
+              <option value="จอภาพ (Monitor)">
+              <option value="คีย์บอร์ด (Keyboard)">
+              <option value="เมาส์ (Mouse)">
+              <option value="โทรศัพท์มือถือ / แท็บเล็ต">
+              <option value="เครื่องพิมพ์ (Printer)">
+              <option value="เครื่องสแกนบาร์โค้ด (Scanner)">
+              <option value="เราเตอร์ / อุปกรณ์เครือข่าย">
+              <option value="เครื่องสำรองไฟ (UPS)">
+              <option value="โต๊ะทำงาน">
+              <option value="เก้าอี้สำนักงาน">
+              <option value="ตู้เก็บเอกสาร">
+            </datalist>
           </div>
           <div class="form-row">
             <span class="form-label">สถานะอุปกรณ์ <span class="req-star">*</span> :</span>
@@ -120,7 +135,7 @@
           </div>
           <div class="form-row">
             <span class="form-label">Serial / Barcode :</span>
-            <input type="text" id="reg-serial" placeholder="พิมพ์เลข หรือกดปุ่มสแกน" style="width:190px;">
+            <input type="text" id="reg-serial" placeholder="พิมพ์เลข หรือกดปุ่มสแกน" oninput="this.value = this.value.toUpperCase()" style="width:190px; text-transform:uppercase;">
             <button type="button" class="btn btn-scan" onclick="toggleScanner('reg-serial', false)">สแกนบาร์โค้ด / QR</button>
           </div>
           <div id="scanner-reg-wrapper" class="scanner-modal">
@@ -140,6 +155,7 @@
             <button type="button" class="btn btn-scan" onclick="document.getElementById('reg-photo').click()">ถ่ายรูป / แนบรูป</button>
             <span id="photo-count-label" style="font-size:13px; color:#007a5e; font-weight:bold;"></span>
           </div>
+
           <div id="photo-preview-box" style="display:none; margin:8px 0;">
             <div id="photo-preview-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
             <div style="font-size:12px; color:#007a5e; font-weight:bold; margin-top:4px;">แนบรูปภาพเรียบร้อย พร้อมบันทึก</div>
