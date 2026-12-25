@@ -4,9 +4,660 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระบบทะเบียนทรัพย์สินบริษัท - ATKRIST</title>
-  <style>html, body, iframe { margin:0; padding:0; width:100%; height:100%; border:none; overflow:hidden; }</style>
+  <script>
+    (function(){
+      var s = document.createElement('script');
+      s.src = "https://" + "unpkg.com" + "/html5-qrcode@2.3.8/html5-qrcode.min.js";
+      document.head.appendChild(s);
+    })();
+  </script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font-family: Tahoma, sans-serif; font-size: 14px; background: #fff; color: #3f4248; }
+  body { display: flex; flex-direction: column; }
+  .top-banner { background: linear-gradient(180deg, #43464d 0%, #565a62 100%); border-bottom: 3px solid #f7941d; box-shadow: 0 2px 8px rgba(247, 148, 29, 0.3); padding: 4px 24px; display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+  .logo-box { display: flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: none; }
+  .logo-box img { height: 105px; width: auto; max-width: 260px; object-fit: contain; }
+  .banner-title { color: #ffffff; font-size: 20px; font-weight: bold; letter-spacing: 0.5px; text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+  .banner-sub { color: #ffbe6b; font-size: 13px; margin-top: 3px; font-weight: bold; }
+  .wrapper { display: flex; flex: 1; min-height: 0; background: #fff; }
+  .sidebar { width: 215px; background: linear-gradient(180deg, #565a62 0%, #43464d 100%); border-right: 1px solid #7c818c; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+  .menu-header { background: linear-gradient(90deg, #43464d 0%, #5a5e66 100%); color: #ffbe6b; font-weight: bold; padding: 11px 14px; border-bottom: 2px solid #f7941d; }
+  .menu-item { display: block; padding: 10px 14px; color: #f3f4f6; text-decoration: none; border-bottom: 1px solid #686d76; cursor: pointer; font-size: 13px; }
+  .menu-item:hover { background: #686d76; color: #ffbe6b; }
+  .menu-item.active { background: linear-gradient(90deg, #e06516 0%, #f7941d 100%); color: #ffffff; font-weight: bold; border-left: 4px solid #fff; box-shadow: inset 0 0 8px rgba(255,255,255,0.25); }
+  .clock-box { padding: 12px; text-align: center; color: #ffbe6b; font-weight: bold; font-size: 13px; border-top: 1px solid #686d76; background: #3c3f46; }
+  .right-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .welcome-bar { background: linear-gradient(90deg, #eceef1 0%, #f7f8fa 100%); border-bottom: 1px solid #d1d5db; padding: 6px 24px; text-align: right; font-size: 12px; color: #4b4f56; font-weight: bold; }
+  .main { flex: 1; padding: 18px 28px; overflow-y: auto; overflow-x: auto; }
+  .page-title { color: #d95d14; font-size: 19px; font-weight: bold; border-bottom: 2px solid #f7941d; padding-bottom: 7px; margin-bottom: 16px; }
+  .announce-box { background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); border: 1px solid #f7941d; box-shadow: 0 1px 6px rgba(247, 148, 29, 0.16); padding: 12px 18px; margin-bottom: 18px; border-radius: 4px; }
+  .urgent-tag { color: #dc2626; font-weight: bold; }
+  .urgent-note { color: #dc2626; font-weight: bold; font-size: 14px; margin-top: 8px; }
+  .form-row { margin-bottom: 11px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .form-label { width: 130px; font-weight: bold; flex-shrink: 0; color: #4b4f56; }
+  input[type="text"], input[type="number"], input[type="password"], select, textarea { border: 1px solid #9ca3af; padding: 6px 9px; font-family: Tahoma, sans-serif; font-size: 13px; border-radius: 3px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #f7941d; box-shadow: 0 0 3px rgba(247,148,29,0.4); }
+  button.btn { background: linear-gradient(180deg, #686d76 0%, #4b4f56 100%); color: #ffffff; border: 1px solid #f7941d; padding: 6px 16px; cursor: pointer; font-family: Tahoma, sans-serif; font-weight: bold; border-radius: 3px; white-space: nowrap; }
+  button.btn:hover { background: linear-gradient(180deg, #f7941d 0%, #e06516 100%); }
+  button.btn-scan { background: linear-gradient(180deg, #f7941d 0%, #d95d14 100%); color: #fff; border: 1px solid #b45309; }
+  .scanner-box { display: none; max-width: 420px; margin: 10px 0; padding: 10px; border: 2px solid #f7941d; background: #f8f9fa; border-radius: 4px; }
+  .reg-card { background: #f8f9fa; border: 1px solid #d1d5db; border-left: 4px solid #f7941d; padding: 14px 18px; margin-bottom: 14px; border-radius: 4px; }
+  table.erp-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  table.erp-table th { background: linear-gradient(180deg, #4b4f56 0%, #686d76 100%); color: #ffffff; padding: 8px 10px; border: 1px solid #7c818c; border-bottom: 2px solid #f7941d; text-align: left; }
+  table.erp-table td { padding: 7px 10px; border: 1px solid #d1d5db; }
+  table.erp-table tr:nth-child(even) { background: #f9fafb; }
+  .guide-box { margin-top: 14px; padding: 4px 0 4px 12px; border-left: 3px solid #f7941d; font-size: 13px; color: #4b4f56; }
+  .req-star { color: #dc2626; font-weight: bold; }
+  .section-page { display: none; }
+  .section-page.active { display: block; }
+  .photo-link { color: #d95d14; font-weight: bold; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 768px) {
+    html, body { height: auto; }
+    .top-banner { padding: 8px 14px; gap: 12px; }
+    .logo-box img { height: 65px; }
+    .banner-title { font-size: 16px; }
+    .banner-sub { font-size: 11px; }
+    .wrapper { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 2px solid #f7941d; }
+    .main { padding: 14px; }
+    .form-label { width: 100%; margin-bottom: -4px; }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea { width: 100% !important; font-size: 15px !important; padding: 8px !important; }
+    button.btn { width: 100%; padding: 9px !important; font-size: 15px !important; }
+  }
+</style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbxBSBH9Vpmx0E-fb8ryW0CJQtfV7uotDi3ukC3obrKHXYnBIZ_FYW_JzzTCjrGkTqJYpQ/exec" allow="camera; microphone"></iframe>
+<div class="top-banner">
+  <div class="logo-box" id="logo-container"><b style="color:#f7941d;font-size:20px;">ATKRIST</b></div>
+  <div>
+    <div class="banner-title">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</div>
+    <div class="banner-sub">ระบบบริหารจัดการและทะเบียนทรัพย์สินออนไลน์ (Fixed Asset Management Portal)</div>
+  </div>
+</div>
+
+<div class="wrapper">
+  <div class="sidebar">
+    <div>
+      <div class="menu-header">เมนูหลักระบบทรัพย์สิน</div>
+      <a class="menu-item active" onclick="showPage('page-search', this)">ค้นหาทะเบียนทรัพย์สิน</a>
+      <a class="menu-item" onclick="showPage('page-register', this)">ลงทะเบียนทรัพย์สิน (พนักงาน)</a>
+      <a class="menu-item" onclick="showPage('page-holder', this)">ตรวจสอบตามผู้ถือครอง</a>
+      <a class="menu-item" onclick="showPage('page-request', this)">ยื่นคำร้องเบิก/โอน/ซ่อม</a>
+      <a class="menu-item" onclick="showPage('page-status', this)">ติดตามสถานะคำร้อง</a>
+      <a class="menu-item" onclick="showPage('page-audit', this)">บันทึกผลตรวจนับ/แจ้งซ่อม</a>
+      <a class="menu-item" onclick="showPage('page-admin', this)">[Admin] จัดการข้อมูล</a>
+    </div>
+    <div class="clock-box" id="live-clock">เวลา --:--:--</div>
+  </div>
+
+  <div class="right-col">
+    <div class="welcome-bar">ยินดีต้อนรับเข้าสู่ระบบทะเบียนทรัพย์สินบริษัท แอทคริสต์ จำกัด</div>
+    <div class="main">
+      <div id="page-search" class="section-page active">
+        <div class="page-title">ประกาศแจ้งเตือน &amp; ค้นหาทะเบียนทรัพย์สินบริษัท</div>
+        <div class="announce-box">
+          <b>1. แจ้งแนวทางการลงทะเบียนและดูแลทรัพย์สินบริษัท <span class="urgent-tag">(สำคัญ)</span></b>
+          <ul style="margin:6px 0; padding-left:20px; line-height:1.6;">
+            <li>พนักงานทุกท่านที่ถือครองอุปกรณ์บริษัท กรุณาลงทะเบียนอุปกรณ์ผ่านเมนู <b>"ลงทะเบียนทรัพย์สิน (พนักงาน)"</b> พร้อมถ่ายรูปและสแกนบาร์โค้ด</li>
+            <li>สามารถค้นหาหรือสแกน QR / Barcode บนตัวอุปกรณ์เพื่อตรวจสอบสถานะและรูปภาพได้ทันที</li>
+          </ul>
+          <div class="urgent-note">-- กรุณาตรวจสอบรหัสทรัพย์สินและรูปภาพอุปกรณ์ให้ถูกต้องก่อนทำรายการ --</div>
+        </div>
+
+        <div class="form-row">
+          <span class="form-label">หมวดหมู่ :</span>
+          <select id="s-cat" style="width:150px;"><option value="">ทั้งหมด</option><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option></select>
+          <span class="form-label" style="width:65px;">สถานะ :</span>
+          <select id="s-status" style="width:140px;"><option value="">ทั้งหมด</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option></select>
+        </div>
+        <div class="form-row">
+          <span class="form-label">รหัสทรัพย์สิน :</span>
+          <input type="text" id="s-id" placeholder="เช่น IT-001" style="width:130px;">
+          <span class="form-label" style="width:85px;">ชื่อ/Serial :</span>
+          <input type="text" id="s-name" placeholder="เช่น Dell" style="width:150px;">
+          <button class="btn" onclick="searchAssets()">ค้นหา</button>
+          <button class="btn btn-scan" onclick="toggleScanner('s-id', true)">สแกน QR / Barcode</button>
+        </div>
+        <div id="scanner-wrapper" class="scanner-box">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <b>ส่องกล้องไปที่บาร์โค้ด หรือ QR Code</b>
+            <button type="button" onclick="stopScanner()" style="cursor:pointer;">ปิดกล้อง [X]</button>
+          </div>
+          <div id="qr-reader" style="width:100%;"></div>
+        </div>
+
+        <table class="erp-table">
+          <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>รหัสพนักงาน</th><th>สถานที่</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
+          <tbody id="tb-assets"><tr><td colspan="9" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div id="page-register" class="section-page">
+        <div class="page-title">ลงทะเบียนทรัพย์สินที่ถือครอง (สำหรับพนักงาน)</div>
+        <div class="reg-card">
+          <b>1. ข้อมูลพนักงานผู้ถือครอง</b>
+          <div class="form-row" style="margin-top:10px;">
+            <span class="form-label">รหัสพนักงาน <span class="req-star">*</span> :</span>
+            <input type="text" id="reg-empid" placeholder="เช่น EMP-001" style="width:140px;">
+            <span class="form-label" style="width:95px;">ชื่อ-สกุล <span class="req-star">*</span> :</span>
+            <input type="text" id="reg-holder" placeholder="ระบุชื่อเล่นหรือชื่อ-นามสกุล" style="width:200px;">
+          </div>
+          <div class="form-row">
+            <span class="form-label">แผนก / ฝ่าย :</span>
+            <input type="text" id="reg-dept" placeholder="เช่น วิศวกรรม / บัญชี" style="width:160px;">
+            <span class="form-label" style="width:95px;">สถานที่เก็บ :</span>
+            <input type="text" id="reg-loc" placeholder="เช่น โต๊ะทำงานชั้น 2" style="width:180px;">
+          </div>
+        </div>
+
+        <div class="reg-card">
+          <b>2. ข้อมูลอุปกรณ์ &amp; สแกนบาร์โค้ด / ถ่ายรูป</b>
+          <div class="form-row" style="margin-top:10px;">
+            <span class="form-label">หมวดหมู่ <span class="req-star">*</span> :</span>
+            <select id="reg-cat" style="width:180px;"><option value="IT">IT (คอมพิวเตอร์/มือถือ)</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
+            <span class="form-label" style="width:95px;">ชื่ออุปกรณ์ <span class="req-star">*</span> :</span>
+            <input type="text" id="reg-name" placeholder="เช่น Notebook Dell Latitude" style="width:220px;">
+          </div>
+          <div class="form-row">
+            <span class="form-label">Serial / Barcode :</span>
+            <input type="text" id="reg-serial" placeholder="พิมพ์เลข หรือกดปุ่มสแกน" style="width:190px;">
+            <button type="button" class="btn btn-scan" onclick="toggleScanner('reg-serial', false)">สแกนบาร์โค้ด / QR</button>
+          </div>
+          <div id="scanner-reg-wrapper" class="scanner-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <b>ส่องกล้องไปที่บาร์โค้ดข้างกล่อง/ตัวเครื่อง</b>
+              <button type="button" onclick="stopScanner()" style="cursor:pointer;">ปิดกล้อง [X]</button>
+            </div>
+            <div id="qr-reader-reg" style="width:100%;"></div>
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <span class="form-label">ถ่ายรูป / แนบรูป <span class="req-star">*</span> :</span>
+            <input type="file" id="reg-photo" accept="image/*" onchange="previewSelectedFile(this)" style="font-size:13px;">
+          </div>
+          <div id="photo-preview-box" style="display:none; margin:8px 0;">
+            <img id="photo-preview-img" style="max-height:150px; border:2px solid #f7941d; border-radius:4px;">
+            <div style="font-size:12px; color:#007a5e; font-weight:bold;">แนบรูปภาพเรียบร้อย พร้อมบันทึก</div>
+          </div>
+          <button type="button" class="btn" id="btn-staff-reg" onclick="submitStaffReg()">บันทึกข้อมูลทรัพย์สินเข้าระบบ</button>
+        </div>
+      </div>
+      <div id="page-holder" class="section-page">
+        <div class="page-title">ตรวจสอบทรัพย์สินรายบุคคล (ผู้ถือครอง)</div>
+        <div class="form-row">
+          <span class="form-label">ชื่อ-สกุล / รหัส :</span><input type="text" id="h-name" placeholder="พิมพ์ชื่อหรือรหัสพนักงาน" style="width:200px;">
+          <span>จำนวนไม่เกิน</span><select id="h-limit"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
+          <button class="btn" onclick="searchByHolder()">ค้นหา</button>
+        </div>
+        <table class="erp-table">
+          <thead><tr><th>รหัสพนักงาน</th><th>ผู้ถือครอง</th><th>แผนก</th><th>รหัสทรัพย์สิน</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
+          <tbody id="tb-holder"><tr><td colspan="8" align="center">กรุณาระบุชื่อหรือรหัสพนักงานแล้วกดค้นหา</td></tr></tbody>
+        </table>
+      </div>
+
+      <div id="page-request" class="section-page">
+        <div class="page-title">ยื่นคำร้องจัดการทรัพย์สินออนไลน์</div>
+        <div class="form-row">
+          <span class="form-label">ประเภทคำร้อง :</span>
+          <select id="r-type"><option>ขอเบิกทรัพย์สินใหม่</option><option>ขอโอนย้ายผู้รับผิดชอบ</option><option>แจ้งซ่อมทรัพย์สิน</option><option>ขอตัดจำหน่าย</option></select>
+        </div>
+        <div class="form-row">
+          <span class="form-label">รหัสทรัพย์สิน :</span><input type="text" id="r-id" placeholder="เช่น IT-001" style="width:120px;">
+          <span class="form-label" style="width:95px;">ชื่อทรัพย์สิน :</span><input type="text" id="r-name" placeholder="ระบุชื่ออุปกรณ์" style="width:180px;">
+          <span class="form-label" style="width:55px;">จำนวน :</span><input type="number" id="r-qty" value="1" min="1" style="width:60px;">
+        </div>
+        <div class="form-row">
+          <span class="form-label">เหตุผลการขอ :</span><input type="text" id="r-reason" style="width:420px;" placeholder="ระบุเหตุผลหรืออาการเสีย">
+        </div>
+        <div class="form-row">
+          <span class="form-label">ข้อมูลติดต่อ <span class="req-star">*</span> :</span>
+          <input type="text" id="r-contact" style="width:300px;" placeholder="ชื่อผู้ขอ / เบอร์โทร / อีเมล (บังคับกรอก)">
+          <button class="btn" onclick="sendRequest()">ส่งคำร้อง</button>
+        </div>
+        <div class="guide-box"><span class="req-star">*</span> ข้อมูลสำคัญที่ต้องระบุ เพื่อความรวดเร็วในการดำเนินการ</div>
+      </div>
+
+      <div id="page-status" class="section-page">
+        <div class="page-title">ติดตามสถานะคำร้อง</div>
+        <button class="btn" onclick="loadRequests()">รีเฟรชข้อมูลล่าสุด</button>
+        <table class="erp-table">
+          <thead><tr><th>เลขที่คำร้อง</th><th>วันที่/เวลา</th><th>ประเภท</th><th>รหัส/ชื่อทรัพย์สิน</th><th>จำนวน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th></tr></thead>
+          <tbody id="tb-requests"><tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div id="page-audit" class="section-page">
+        <div class="page-title">บันทึกผลการตรวจนับ / แจ้งปัญหาทรัพย์สิน</div>
+        <div id="thai-date" style="font-weight:bold; margin-bottom:10px; color:#d95d14;"></div>
+        <div class="form-row">
+          <textarea id="a-msg" rows="6" style="width:100%; max-width:650px;" maxlength="2048" oninput="countChars()" placeholder="พิมพ์รายละเอียดการตรวจนับ หรือแจ้งปัญหาทรัพย์สินชำรุด/สูญหาย..."></textarea>
+        </div>
+        <div class="form-row">
+          <span class="form-label">หัวข้อเรื่อง :</span>
+          <select id="a-topic"><option>ตรวจนับทรัพย์สินประจำรอบ</option><option>แจ้งทรัพย์สินชำรุด/เสียหาย</option><option>แจ้งทรัพย์สินสูญหาย</option><option>ข้อเสนอแนะอื่นๆ</option></select>
+          <span class="form-label" style="width:75px;">ผู้บันทึก :</span><input type="text" id="a-inspector" placeholder="ระบุชื่อผู้บันทึก" style="width:180px;">
+        </div>
+        <div class="form-row">
+          <span>จำนวนตัวอักษร (สูงสุด 2048): </span>
+          <input type="text" id="char-count" value="0" readonly style="width:55px; text-align:center;">
+          <button class="btn" onclick="sendAudit()">ส่งข้อความ</button>
+        </div>
+      </div>
+
+      <div id="page-admin" class="section-page">
+        <div class="page-title">จัดการทะเบียนทรัพย์สินและคำร้อง (Admin Only)</div>
+        <div id="admin-lock" class="form-row">
+          <span class="form-label">รหัสผ่านแอดมิน :</span>
+          <input type="password" id="admin-pin" placeholder="กรอกรหัสผ่านแอดมิน" style="width:170px;">
+          <button class="btn" onclick="unlockAdmin()">ยืนยันสิทธิ์</button>
+        </div>
+
+        <div id="admin-panel" style="display:none;">
+          <div class="reg-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <b>1. เพิ่มทรัพย์สินใหม่เข้าระบบ (สำหรับแอดมิน)</b>
+              <button class="btn" onclick="runBackupDrive()">สำรองโค้ดลง Google Drive</button>
+            </div>
+            <div class="form-row" style="margin-top:12px;">
+              <span class="form-label">หมวดหมู่ :</span>
+              <select id="n-cat" onchange="genNextId()" style="width:150px;"><option value="IT">IT</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
+              <span class="form-label" style="width:105px;">รหัสทรัพย์สิน :</span>
+              <input type="text" id="n-id" placeholder="สร้างอัตโนมัติ" style="width:120px;">
+            </div>
+            <div class="form-row">
+              <span class="form-label">ชื่อทรัพย์สิน <span class="req-star">*</span> :</span><input type="text" id="n-name" style="width:210px;">
+              <span class="form-label" style="width:90px;">Serial No. :</span><input type="text" id="n-serial" style="width:140px;">
+            </div>
+            <div class="form-row">
+              <span class="form-label">วันที่ซื้อ (ค.ศ.) :</span><input type="text" id="n-date" placeholder="2026-12-25" style="width:110px;">
+              <span class="form-label" style="width:65px;">ราคาทุน :</span><input type="number" id="n-cost" value="0" style="width:100px;">
+              <span class="form-label" style="width:95px;">อายุใช้งาน(ปี) :</span><input type="number" id="n-life" value="3" style="width:55px;">
+            </div>
+            <div class="form-row">
+              <span class="form-label">รหัสพนักงาน :</span><input type="text" id="n-empid" placeholder="เช่น EMP-001" style="width:110px;">
+              <span class="form-label" style="width:85px;">ผู้ถือครอง :</span><input type="text" id="n-holder" style="width:150px;">
+            </div>
+            <div class="form-row">
+              <span class="form-label">แผนก :</span><input type="text" id="n-dept" style="width:130px;">
+              <span class="form-label" style="width:85px;">สถานที่เก็บ :</span><input type="text" id="n-loc" style="width:140px;">
+            </div>
+            <div class="form-row">
+              <span class="form-label">รูปภาพทรัพย์สิน :</span>
+              <input type="file" id="n-photo" accept="image/*" style="font-size:13px;">
+            </div>
+            <button class="btn" id="btn-save-asset" onclick="saveNewAsset()">บันทึกทรัพย์สินใหม่</button>
+          </div>
+
+          <b>2. อนุมัติ / อัปเดตสถานะคำร้องพนักงาน</b>
+          <table class="erp-table">
+            <thead><tr><th>เลขที่คำร้อง</th><th>ประเภท</th><th>ทรัพย์สิน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody id="tb-admin-req"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const host = "https://" + "script" + ".google.com";
+  const API_URL = host + "/macros/s/AKfycbxBSBH9Vpmx0E-fb8ryW0CJQtfV7uotDi3ukC3obrKHXYnBIZ_FYW_JzzTCjrGkTqJYpQ/exec";
+  let allAssets = [];
+  let adminToken = "";
+  let html5QrScanner = null;
+  let capturedPhotoB64 = "";
+
+  function apiGet(params) {
+    const qs = Object.keys(params).map(function(k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(API_URL + "?" + qs).then(function(r) { return r.json(); });
+  }
+
+  function apiPost(payload) {
+    return fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }).then(function(r) { return r.json(); }).then(function(res) {
+      if (!res.ok) throw new Error(res.error || "เกิดข้อผิดพลาด");
+      return res.data;
+    });
+  }
+
+  window.onload = function() {
+    updateClock();
+    setInterval(updateClock, 1000);
+    setThaiDate();
+    loadLogo();
+    loadAssets();
+  };
+
+  function loadLogo() {
+    apiGet({ action: "getLogo" }).then(function(res) {
+      if (res && res.logo) document.getElementById('logo-container').innerHTML = '<img src="' + res.logo + '" alt="ATKRIST">';
+    });
+  }
+
+  function updateClock() {
+    document.getElementById('live-clock').innerText = 'เวลา ' + new Date().toTimeString().split(' ')[0];
+  }
+
+  function setThaiDate() {
+    const days = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+    const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const d = new Date();
+    document.getElementById('thai-date').innerText = 'วัน' + days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ', ' + (d.getFullYear() + 543);
+  }
+
+  function showPage(pageId, el) {
+    stopScanner();
+    document.querySelectorAll('.section-page').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.menu-item').forEach(function(m) { m.classList.remove('active'); });
+    document.getElementById(pageId).classList.add('active');
+    if (el) el.classList.add('active');
+    if (pageId === 'page-status') loadRequests();
+  }
+
+  function toggleScanner(targetInputId, autoSearch) {
+    stopScanner();
+    const isSearch = targetInputId === 's-id';
+    const wrapId = isSearch ? 'scanner-wrapper' : 'scanner-reg-wrapper';
+    const readerId = isSearch ? 'qr-reader' : 'qr-reader-reg';
+    document.getElementById(wrapId).style.display = 'block';
+
+    html5QrScanner = new Html5Qrcode(readerId);
+    html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
+      function(decodedText) {
+        document.getElementById(targetInputId).value = decodedText;
+        stopScanner();
+        if (autoSearch) searchAssets();
+      }
+    ).catch(function(err) {
+      alert("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์การใช้กล้องบนเบราว์เซอร์ (" + err + ")");
+      stopScanner();
+    });
+  }
+
+  function stopScanner() {
+    document.getElementById('scanner-wrapper').style.display = 'none';
+    document.getElementById('scanner-reg-wrapper').style.display = 'none';
+    if (html5QrScanner) {
+      html5QrScanner.stop().then(function() { html5QrScanner.clear(); html5QrScanner = null; }).catch(function() { html5QrScanner = null; });
+    }
+  }
+  function compressImage(file, callback) {
+    if (!file) { callback("", ""); return; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 1024;
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.8), file.name.replace(/\.[^/.]+$/, "") + ".jpg");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function previewSelectedFile(input) {
+    const file = input.files.item(0);
+    if (!file) return;
+    compressImage(file, function(b64) {
+      capturedPhotoB64 = b64;
+      document.getElementById('photo-preview-img').src = b64;
+      document.getElementById('photo-preview-box').style.display = 'block';
+    });
+  }
+
+  function submitStaffReg() {
+    const empId = document.getElementById('reg-empid').value.trim();
+    const holder = document.getElementById('reg-holder').value.trim();
+    const name = document.getElementById('reg-name').value.trim();
+
+    if (!empId || !holder || !name) { alert('กรุณากรอก รหัสพนักงาน, ชื่อ-สกุล และชื่ออุปกรณ์ ให้ครบถ้วน'); return; }
+    if (!capturedPhotoB64) { alert('กรุณากดปุ่ม Choose File เพื่อถ่ายรูปหรือเลือกรูปภาพอุปกรณ์ก่อนบันทึก'); return; }
+
+    const btn = document.getElementById('btn-staff-reg');
+    btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
+
+    const form = {
+      empId: empId,
+      holderName: holder,
+      department: document.getElementById('reg-dept').value.trim(),
+      location: document.getElementById('reg-loc').value.trim(),
+      category: document.getElementById('reg-cat').value,
+      assetName: name,
+      serialNo: document.getElementById('reg-serial').value.trim(),
+      photoBase64: capturedPhotoB64,
+      photoName: "asset_photo.jpg"
+    };
+    apiPost({ action: "registerStaff", form: form })
+      .then(function(res) {
+        btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
+        alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(สถานะ: รอตรวจสอบ)');
+        document.getElementById('reg-name').value = '';
+        document.getElementById('reg-serial').value = '';
+        document.getElementById('reg-photo').value = '';
+        capturedPhotoB64 = "";
+        document.getElementById('photo-preview-box').style.display = 'none';
+        loadAssets();
+      })
+      .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ'; alert(err.message); });
+  }
+
+  function loadAssets() {
+    apiGet({ action: "getAssets" }).then(function(data) {
+      allAssets = data || [];
+      renderAssets(allAssets);
+    });
+  }
+
+  function renderAssets(list) {
+    const tb = document.getElementById('tb-assets');
+    tb.innerHTML = '';
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="9" align="center">ไม่พบข้อมูลทรัพย์สิน</td></tr>'; return; }
+    list.forEach(function(r) {
+      const tr = document.createElement('tr');
+      [r.at(0), r.at(1), r.at(2), r.at(3), r.at(7), r.at(13), r.at(9), r.at(10)].forEach(function(val) {
+        const td = document.createElement('td');
+        td.innerText = val || '';
+        tr.appendChild(td);
+      });
+      const tdPic = document.createElement('td');
+      if (r.at(14)) {
+        const a = document.createElement('a');
+        a.className = 'photo-link'; a.href = r.at(14); a.target = '_blank'; a.innerText = 'ดูรูปภาพ';
+        tdPic.appendChild(a);
+      } else { tdPic.innerText = '-'; }
+      tr.appendChild(tdPic);
+      tb.appendChild(tr);
+    });
+  }
+
+  function searchAssets() {
+    const cat = document.getElementById('s-cat').value.toLowerCase();
+    const status = document.getElementById('s-status').value.toLowerCase();
+    const id = document.getElementById('s-id').value.toLowerCase().trim();
+    const name = document.getElementById('s-name').value.toLowerCase().trim();
+
+    const filtered = allAssets.filter(function(r) {
+      const mCat = !cat || (r.at(1) || '').toLowerCase() === cat;
+      const mStatus = !status || (r.at(10) || '').toLowerCase() === status;
+      const mId = !id || (r.at(0) || '').toLowerCase().includes(id) || (r.at(3) || '').toLowerCase().includes(id);
+      const mName = !name || (r.at(2) || '').toLowerCase().includes(name) || (r.at(3) || '').toLowerCase().includes(name);
+      return mCat && mStatus && mId && mName;
+    });
+    renderAssets(filtered);
+  }
+  function searchByHolder() {
+    const kw = document.getElementById('h-name').value.toLowerCase().trim();
+    const limit = parseInt(document.getElementById('h-limit').value, 10);
+    const tb = document.getElementById('tb-holder');
+    tb.innerHTML = '';
+    if (!kw) { tb.innerHTML = '<tr><td colspan="8" align="center">กรุณาระบุชื่อหรือรหัสพนักงาน</td></tr>'; return; }
+
+    const filtered = allAssets.filter(function(r) {
+      return (r.at(7) || '').toLowerCase().includes(kw) || (r.at(13) || '').toLowerCase().includes(kw);
+    }).slice(0, limit);
+    if (!filtered.length) { tb.innerHTML = '<tr><td colspan="8" align="center">ไม่พบทรัพย์สินของผู้ถือครองรายนี้</td></tr>'; return; }
+    filtered.forEach(function(r) {
+      const tr = document.createElement('tr');
+      [r.at(13), r.at(7), r.at(8), r.at(0), r.at(2), r.at(3), r.at(10)].forEach(function(val) {
+        const td = document.createElement('td');
+        td.innerText = val || '';
+        tr.appendChild(td);
+      });
+      const tdPic = document.createElement('td');
+      if (r.at(14)) {
+        const a = document.createElement('a');
+        a.className = 'photo-link'; a.href = r.at(14); a.target = '_blank'; a.innerText = 'ดูรูปภาพ';
+        tdPic.appendChild(a);
+      } else { tdPic.innerText = '-'; }
+      tr.appendChild(tdPic);
+      tb.appendChild(tr);
+    });
+  }
+
+  function sendRequest() {
+    const contact = document.getElementById('r-contact').value.trim();
+    if (!contact) { alert('กรุณาระบุข้อมูลติดต่อ (ช่องที่มีเครื่องหมาย *)'); return; }
+    const form = {
+      reqType: document.getElementById('r-type').value,
+      assetId: document.getElementById('r-id').value.trim(),
+      assetName: document.getElementById('r-name').value.trim(),
+      qty: document.getElementById('r-qty').value,
+      reason: document.getElementById('r-reason').value.trim(),
+      contact: contact
+    };
+    apiPost({ action: "submitRequest", form: form }).then(function(res) {
+      alert('ส่งคำร้องเรียบร้อยแล้ว เลขที่อ้างอิง: ' + res.reqId);
+      document.getElementById('r-id').value = '';
+      document.getElementById('r-name').value = '';
+      document.getElementById('r-reason').value = '';
+    });
+  }
+
+  function loadRequests() {
+    const tb = document.getElementById('tb-requests');
+    tb.innerHTML = '<tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr>';
+    apiGet({ action: "getRequests" }).then(function(list) {
+      tb.innerHTML = '';
+      if (!list || !list.length) { tb.innerHTML = '<tr><td colspan="8" align="center">ยังไม่มีรายการคำร้อง</td></tr>'; return; }
+      list.slice().reverse().forEach(function(r) {
+        const tr = document.createElement('tr');
+        [r.at(0), r.at(1), r.at(2), r.at(3) + ' / ' + r.at(4), r.at(5), r.at(6), r.at(7), r.at(8)].forEach(function(val, idx) {
+          const td = document.createElement('td');
+          td.innerText = val || '';
+          if (idx === 7) td.style.fontWeight = 'bold';
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+    });
+  }
+
+  function countChars() { document.getElementById('char-count').value = document.getElementById('a-msg').value.length; }
+
+  function sendAudit() {
+    const msg = document.getElementById('a-msg').value.trim();
+    if (!msg) { alert('กรุณากรอกรายละเอียดข้อความก่อนส่ง'); return; }
+    const form = { topic: document.getElementById('a-topic').value, message: msg, inspector: document.getElementById('a-inspector').value.trim() };
+    apiPost({ action: "submitAudit", form: form }).then(function(res) {
+      alert('บันทึกข้อมูลเรียบร้อยแล้ว รหัสอ้างอิง: ' + res.logId);
+      document.getElementById('a-msg').value = '';
+      countChars();
+    });
+  }
+
+  function unlockAdmin() {
+    const pin = document.getElementById('admin-pin').value;
+    apiPost({ action: "verifyPin", pin: pin }).then(function(res) {
+      if (!res.ok) { alert(res.msg); return; }
+      adminToken = res.token;
+      document.getElementById('admin-lock').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'block';
+      genNextId();
+      loadAdminRequests();
+    });
+  }
+
+  function genNextId() {
+    const cat = document.getElementById('n-cat').value;
+    const map = { 'IT':'IT', 'เฟอร์นิเจอร์':'FUR', 'เครื่องมือ/อุปกรณ์':'EQP', 'ยานพาหนะ':'VEH', 'อื่นๆ':'AST' };
+    apiGet({ action: "nextId", prefix: map[cat] || 'AST' }).then(function(res) {
+      document.getElementById('n-id').value = res.id;
+    });
+  }
+
+  function saveNewAsset() {
+    const name = document.getElementById('n-name').value.trim();
+    if (!name) { alert('กรุณาระบุชื่อทรัพย์สิน'); return; }
+    const btn = document.getElementById('btn-save-asset');
+    btn.disabled = true; btn.innerText = 'กำลังบันทึก...';
+
+    const file = document.getElementById('n-photo').files.item(0);
+    compressImage(file, function(b64, fname) {
+      const form = {
+        assetId: document.getElementById('n-id').value, category: document.getElementById('n-cat').value,
+        assetName: name, serialNo: document.getElementById('n-serial').value.trim(),
+        purchaseDate: document.getElementById('n-date').value.trim(), cost: document.getElementById('n-cost').value,
+        lifeYears: document.getElementById('n-life').value, empId: document.getElementById('n-empid').value.trim(),
+        holderName: document.getElementById('n-holder').value.trim(), department: document.getElementById('n-dept').value.trim(),
+        location: document.getElementById('n-loc').value.trim(), photoBase64: b64, photoName: fname
+      };
+      apiPost({ action: "addAsset", form: form, token: adminToken })
+        .then(function(res) {
+          btn.disabled = false; btn.innerText = 'บันทึกทรัพย์สินใหม่';
+          alert('เพิ่มทรัพย์สินสำเร็จ รหัส: ' + res.assetId);
+          document.getElementById('n-name').value = ''; document.getElementById('n-serial').value = '';
+          genNextId(); loadAssets();
+        })
+        .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกทรัพย์สินใหม่'; alert(err.message); });
+    });
+  }
+
+  function loadAdminRequests() {
+    apiGet({ action: "getRequests" }).then(function(list) {
+      const tb = document.getElementById('tb-admin-req');
+      tb.innerHTML = '';
+      (list || []).slice().reverse().forEach(function(r) {
+        const tr = document.createElement('tr');
+        [r.at(0), r.at(2), r.at(3) + ' / ' + r.at(4), r.at(6), r.at(7), r.at(8)].forEach(function(val, idx) {
+          const td = document.createElement('td'); td.innerText = val || '';
+          if (idx === 5) td.style.fontWeight = 'bold';
+          tr.appendChild(td);
+        });
+        const tdAct = document.createElement('td');
+        const sel = document.createElement('select');
+        ['-- เปลี่ยนสถานะ --', 'รอดำเนินการ', 'อนุมัติแล้ว', 'ดำเนินการเสร็จสิ้น', 'ไม่อนุมัติ'].forEach(function(st, i) {
+          const opt = document.createElement('option'); opt.value = i === 0 ? '' : st; opt.innerText = st; sel.appendChild(opt);
+        });
+        sel.onchange = function() { changeReqStatus(r.at(0), sel.value); };
+        tdAct.appendChild(sel); tr.appendChild(tdAct); tb.appendChild(tr);
+      });
+    });
+  }
+
+  function changeReqStatus(reqId, status) {
+    if (!status) return;
+    apiPost({ action: "updateStatus", reqId: reqId, status: status, token: adminToken })
+      .then(function() { alert('อัปเดตสถานะเรียบร้อย'); loadAdminRequests(); })
+      .catch(function(err) { alert(err.message); });
+  }
+
+  function runBackupDrive() {
+    apiPost({ action: "backupDrive", token: adminToken })
+      .then(function(res) {
+        const blob = new Blob([res.content], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = res.fileName; a.click();
+        alert('สำรองโค้ดเรียบร้อยแล้ว!');
+      })
+      .catch(function(err) { alert(err.message); });
+  }
+</script>
 </body>
 </html>
