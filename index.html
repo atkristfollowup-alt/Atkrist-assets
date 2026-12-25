@@ -330,9 +330,15 @@
   </div>
 </div>
 
-<script src="2_core_scanner.js"></script>
-<script src="3_staff_pages.js"></script>
-<script src="4_admin_pages.js"></script>
+<script>
+  ['2_core_scanner.js', '3_staff_pages.js', '4_admin_pages.js'].forEach(function(file) {
+    var sc = document.createElement('script');
+    sc.src = file + '?v=' + (window._APP_V || Date.now());
+    sc.async = false;
+    document.body.appendChild(sc);
+  });
+</script>
 </body>
 
 </html>
+
