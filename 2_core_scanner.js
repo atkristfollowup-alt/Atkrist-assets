@@ -100,16 +100,36 @@ function scanFromFile(input, targetInputId, autoSearch) {
   const isSearch = targetInputId === 's-id';
   const readerId = isSearch ? 'qr-reader' : 'qr-reader-reg';
   const fileScanner = new Html5Qrcode(readerId);
-  fileScanner.scanFile(file, true)
-    .then(function(decodedText) {
-      input.value = '';
-      handleScanSuccess(decodedText, targetInputId, autoSearch);
-    })
-    .catch(function() {
-      input.value = '';
-      alert('ไม่พบบาร์โค้ดในภาพ กรุณาถ่ายใกล้ๆ ให้เห็นแท่งบาร์โค้ดชัดเจนแล้วลองใหม่');
-    });
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxW = 1200;
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+      canvas.toBlob(function(blob) {
+        const resizedFile = new File([blob || file], "scan.jpg", { type: "image/jpeg" });
+        fileScanner.scanFile(resizedFile, true)
+          .then(function(decodedText) {
+            input.value = '';
+            handleScanSuccess(decodedText, targetInputId, autoSearch);
+          })
+          .catch(function() {
+            input.value = '';
+            alert('ไม่พบบาร์โค้ดในภาพ กรุณาถ่ายใกล้ๆ ให้เห็นแท่งบาร์โค้ดชัดเจนแล้วลองใหม่');
+          });
+      }, 'image/jpeg', 0.9);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
+
 
 function stopScanner() {
   document.getElementById('scanner-wrapper').style.display = 'none';
