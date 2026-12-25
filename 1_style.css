@@ -29,10 +29,10 @@ button.btn { background: linear-gradient(180deg, #686d76 0%, #4b4f56 100%); colo
 button.btn:hover { background: linear-gradient(180deg, #f7941d 0%, #e06516 100%); }
 button.btn-scan { background: linear-gradient(180deg, #f7941d 0%, #d95d14 100%); color: #fff; border: 1px solid #b45309; }
 .scanner-box { display: none; max-width: 420px; margin: 10px 0; padding: 10px; border: 2px solid #f7941d; background: #f8f9fa; border-radius: 4px; }
-.reg-card { background: #f8f9fa; border: 1px solid #d1d5db; border-left: 4px solid #f7941d; padding: 14px 18px; margin-bottom: 14px; border-radius: 4px; }
-table.erp-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
-table.erp-table th { background: linear-gradient(180deg, #4b4f56 0%, #686d76 100%); color: #ffffff; padding: 8px 10px; border: 1px solid #7c818c; border-bottom: 2px solid #f7941d; text-align: left; }
-table.erp-table td { padding: 7px 10px; border: 1px solid #d1d5db; }
+.reg-card { background: #f8f9fa; border: 1px solid #d1d5db; border-left: 4px solid #f7941d; padding: 16px 20px; margin-bottom: 16px; border-radius: 4px; max-width: 920px; }
+table.erp-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+table.erp-table th { background: linear-gradient(180deg, #4b4f56 0%, #686d76 100%); color: #ffffff; padding: 9px 12px; border: 1px solid #7c818c; border-bottom: 2px solid #f7941d; text-align: left; white-space: nowrap; }
+table.erp-table td { padding: 8px 12px; border: 1px solid #d1d5db; }
 table.erp-table tr:nth-child(even) { background: #f9fafb; }
 .guide-box { margin-top: 14px; padding: 4px 0 4px 12px; border-left: 3px solid #f7941d; font-size: 13px; color: #4b4f56; }
 .req-star { color: #dc2626; font-weight: bold; }
