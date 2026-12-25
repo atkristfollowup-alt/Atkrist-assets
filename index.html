@@ -191,10 +191,11 @@
 
         <div class="page-title">ตรวจสอบทรัพย์สินรายบุคคล (ผู้ถือครอง)</div>
         <div class="form-row">
-          <span class="form-label">ชื่อ-สกุล / รหัส :</span><input type="text" id="h-name" placeholder="พิมพ์ชื่อหรือรหัสพนักงาน" style="width:200px;">
+          <span class="form-label">ชื่อ-สกุล / รหัส :</span><input type="text" id="h-name" placeholder="พิมพ์ชื่อหรือรหัสพนักงาน" onkeydown="if(event.key==='Enter') searchByHolder()" style="width:200px;">
           <span>จำนวนไม่เกิน</span><select id="h-limit"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
           <button class="btn" onclick="searchByHolder()">ค้นหา</button>
         </div>
+
         <table class="erp-table">
           <thead><tr><th>รหัสพนักงาน</th><th>ผู้ถือครอง</th><th>แผนก</th><th>รหัสทรัพย์สิน</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
           <tbody id="tb-holder"><tr><td colspan="8" align="center">กรุณาระบุชื่อหรือรหัสพนักงานแล้วกดค้นหา</td></tr></tbody>
