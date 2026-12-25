@@ -88,6 +88,64 @@ function loadAssets() {
   });
 }
 
+let modalPhotoUrls = [];
+let modalPhotoIndex = 0;
+let modalAssetLabel = "";
+
+function toDirectDriveImg(url) {
+  const m = String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? "https://" + "https://googleusercontent.com" + "/d/" + m[1] : url;
+}
+
+function openPhotoModal(urls, startIndex, assetLabel) {
+  modalPhotoUrls = urls;
+  modalPhotoIndex = startIndex || 0;
+  modalAssetLabel = assetLabel || "";
+  updatePhotoModalView();
+  document.getElementById('photo-modal').style.display = 'flex';
+}
+
+function stepPhotoModal(delta) {
+  if (!modalPhotoUrls.length) return;
+  modalPhotoIndex = (modalPhotoIndex + delta + modalPhotoUrls.length) % modalPhotoUrls.length;
+  updatePhotoModalView();
+}
+
+function updatePhotoModalView() {
+  const rawUrl = modalPhotoUrls[modalPhotoIndex];
+  document.getElementById('photo-modal-title').innerText = 'รูปภาพทรัพย์สิน : ' + modalAssetLabel;
+  document.getElementById('photo-modal-img').src = toDirectDriveImg(rawUrl);
+  document.getElementById('photo-modal-raw').href = rawUrl;
+  document.getElementById('photo-modal-counter').innerText = 'รูปที่ ' + (modalPhotoIndex + 1) + ' จาก ' + modalPhotoUrls.length;
+  const showNav = modalPhotoUrls.length > 1 ? 'block' : 'none';
+  document.getElementById('btn-prev-photo').style.display = showNav;
+  document.getElementById('btn-next-photo').style.display = showNav;
+}
+
+function closePhotoModal() {
+  document.getElementById('photo-modal').style.display = 'none';
+  document.getElementById('photo-modal-img').src = '';
+}
+
+function buildPhotoCell(rawStr, assetLabel) {
+  const tdPic = document.createElement('td');
+  if (rawStr) {
+    const urls = String(rawStr).split(',').map(function(u) { return u.trim(); }).filter(Boolean);
+    urls.forEach(function(u, idx) {
+      const a = document.createElement('a');
+      a.className = 'photo-link';
+      a.href = 'javascript:void(0)';
+      a.innerText = urls.length > 1 ? 'รูปที่ ' + (idx + 1) : 'ดูรูปภาพ';
+      a.style.marginRight = '6px';
+      a.onclick = function() { openPhotoModal(urls, idx, assetLabel); };
+      tdPic.appendChild(a);
+    });
+  } else {
+    tdPic.innerText = '-';
+  }
+  return tdPic;
+}
+
 function renderAssets(list) {
   const tb = document.getElementById('tb-assets');
   tb.innerHTML = '';
@@ -99,37 +157,27 @@ function renderAssets(list) {
       td.innerText = val || '';
       tr.appendChild(td);
     });
-    const tdPic = document.createElement('td');
-    if (r.at(14)) {
-      const urls = String(r.at(14)).split(',').map(function(u) { return u.trim(); }).filter(Boolean);
-      urls.forEach(function(u, idx) {
-        const a = document.createElement('a');
-        a.className = 'photo-link'; a.href = u; a.target = '_blank';
-        a.innerText = urls.length > 1 ? 'รูปที่ ' + (idx + 1) : 'ดูรูปภาพ';
-        a.style.marginRight = '6px';
-        tdPic.appendChild(a);
-      });
-    } else { tdPic.innerText = '-'; }
-    tr.appendChild(tdPic);
+    tr.appendChild(buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || '')));
     tb.appendChild(tr);
   });
 }
 
-function searchAssets() {
+function filterAssets() {
   const cat = document.getElementById('s-cat').value.toLowerCase();
   const status = document.getElementById('s-status').value.toLowerCase();
   const id = document.getElementById('s-id').value.toLowerCase().trim();
-  const name = document.getElementById('s-name').value.toLowerCase().trim();
+  const kw = document.getElementById('s-kw').value.toLowerCase().trim();
 
   const filtered = allAssets.filter(function(r) {
     const mCat = !cat || (r.at(1) || '').toLowerCase() === cat;
     const mStatus = !status || (r.at(10) || '').toLowerCase() === status;
     const mId = !id || (r.at(0) || '').toLowerCase().includes(id) || (r.at(3) || '').toLowerCase().includes(id);
-    const mName = !name || (r.at(2) || '').toLowerCase().includes(name) || (r.at(3) || '').toLowerCase().includes(name);
-    return mCat && mStatus && mId && mName;
+    const mKw = !kw || (r.at(2) || '').toLowerCase().includes(kw) || (r.at(3) || '').toLowerCase().includes(kw);
+    return mCat && mStatus && mId && mKw;
   });
   renderAssets(filtered);
 }
+const searchAssets = filterAssets;
 
 function searchByHolder() {
   const kw = document.getElementById('h-name').value.toLowerCase().trim();
@@ -149,16 +197,11 @@ function searchByHolder() {
       td.innerText = val || '';
       tr.appendChild(td);
     });
-    const tdPic = document.createElement('td');
-    if (r.at(14)) {
-      const a = document.createElement('a');
-      a.className = 'photo-link'; a.href = r.at(14); a.target = '_blank'; a.innerText = 'ดูรูปภาพ';
-      tdPic.appendChild(a);
-    } else { tdPic.innerText = '-'; }
-    tr.appendChild(tdPic);
+    tr.appendChild(buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || '')));
     tb.appendChild(tr);
   });
 }
+
 
 function sendRequest() {
   const contact = document.getElementById('r-contact').value.trim();
