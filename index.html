@@ -159,6 +159,16 @@
             <input type="text" id="reg-name" placeholder="เช่น Notebook Dell Latitude" style="width:220px;">
           </div>
           <div class="form-row">
+            <span class="form-label">สถานะอุปกรณ์ <span class="req-star">*</span> :</span>
+            <select id="reg-status" style="width:260px;">
+              <option value="ใช้งานอยู่">ใช้งานอยู่ (พนักงานถือครองอยู่)</option>
+              <option value="ว่าง">ว่าง (เก็บเข้าคลังส่วนกลาง)</option>
+              <option value="รอซ่อม">รอซ่อม (อุปกรณ์ชำรุด/พัง)</option>
+              <option value="ตัดจำหน่าย">ตัดจำหน่าย (เลิกใช้งานถาวร)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
             <span class="form-label">Serial / Barcode :</span>
             <input type="text" id="reg-serial" placeholder="พิมพ์เลข หรือกดปุ่มสแกน" style="width:190px;">
             <button type="button" class="btn btn-scan" onclick="toggleScanner('reg-serial', false)">สแกนบาร์โค้ด / QR</button>
@@ -274,6 +284,16 @@
               <span class="form-label">ชื่อทรัพย์สิน <span class="req-star">*</span> :</span><input type="text" id="n-name" style="width:210px;">
               <span class="form-label" style="width:90px;">Serial No. :</span><input type="text" id="n-serial" style="width:140px;">
             </div>
+            <div class="form-row">
+              <span class="form-label">สถานะอุปกรณ์ :</span>
+              <select id="n-status" style="width:240px;">
+                <option value="ใช้งานอยู่">ใช้งานอยู่ (พนักงานถือครองอยู่)</option>
+                <option value="ว่าง">ว่าง (เก็บเข้าคลังส่วนกลาง)</option>
+                <option value="รอซ่อม">รอซ่อม (อุปกรณ์ชำรุด/พัง)</option>
+                <option value="ตัดจำหน่าย">ตัดจำหน่าย (เลิกใช้งานถาวร)</option>
+              </select>
+            </div>
+
             <div class="form-row">
               <span class="form-label">วันที่ซื้อ (ค.ศ.) :</span><input type="text" id="n-date" placeholder="2026-12-25" style="width:110px;">
               <span class="form-label" style="width:65px;">ราคาทุน :</span><input type="number" id="n-cost" value="0" style="width:100px;">
@@ -464,6 +484,7 @@
     const btn = document.getElementById('btn-staff-reg');
     btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
 
+    const selectedStatus = document.getElementById('reg-status').value;
     const form = {
       empId: empId,
       holderName: holder,
@@ -472,13 +493,14 @@
       category: document.getElementById('reg-cat').value,
       assetName: name,
       serialNo: document.getElementById('reg-serial').value.trim(),
+      status: selectedStatus,
       photoBase64: capturedPhotoB64,
       photoName: "asset_photo.jpg"
     };
     apiPost({ action: "registerStaff", form: form })
       .then(function(res) {
         btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
-        alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(สถานะ: รอตรวจสอบ)');
+        alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(สถานะ: ' + selectedStatus + ')');
         document.getElementById('reg-name').value = '';
         document.getElementById('reg-serial').value = '';
         document.getElementById('reg-photo').value = '';
@@ -645,11 +667,13 @@
       const form = {
         assetId: document.getElementById('n-id').value, category: document.getElementById('n-cat').value,
         assetName: name, serialNo: document.getElementById('n-serial').value.trim(),
+        status: document.getElementById('n-status').value,
         purchaseDate: document.getElementById('n-date').value.trim(), cost: document.getElementById('n-cost').value,
         lifeYears: document.getElementById('n-life').value, empId: document.getElementById('n-empid').value.trim(),
         holderName: document.getElementById('n-holder').value.trim(), department: document.getElementById('n-dept').value.trim(),
         location: document.getElementById('n-loc').value.trim(), photoBase64: b64, photoName: fname
       };
+
       apiPost({ action: "addAsset", form: form, token: adminToken })
         .then(function(res) {
           btn.disabled = false; btn.innerText = 'บันทึกทรัพย์สินใหม่';
