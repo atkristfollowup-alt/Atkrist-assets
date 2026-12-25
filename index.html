@@ -113,7 +113,12 @@
             <button type="button" onclick="stopScanner()" style="cursor:pointer;">ปิดกล้อง [X]</button>
           </div>
           <div id="qr-reader" style="width:100%;"></div>
+          <div style="margin-top:8px; text-align:center;">
+            <input type="file" id="qr-file-search" accept="image/*" style="display:none;" onchange="scanFromFile(this, 's-id', true)">
+            <button type="button" class="btn btn-scan" style="width:100%;" onclick="document.getElementById('qr-file-search').click()">📷 ถ่ายรูปบาร์โค้ด / เลือกรูปเพื่อสแกน</button>
+          </div>
         </div>
+
 
         <table class="erp-table">
           <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>รหัสพนักงาน</th><th>สถานที่</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
@@ -158,7 +163,12 @@
               <button type="button" onclick="stopScanner()" style="cursor:pointer;">ปิดกล้อง [X]</button>
             </div>
             <div id="qr-reader-reg" style="width:100%;"></div>
+            <div style="margin-top:8px; text-align:center;">
+              <input type="file" id="qr-file-reg" accept="image/*" style="display:none;" onchange="scanFromFile(this, 'reg-serial', false)">
+              <button type="button" class="btn btn-scan" style="width:100%;" onclick="document.getElementById('qr-file-reg').click()">📷 ถ่ายรูปบาร์โค้ด / เลือกรูปเพื่อสแกน</button>
+            </div>
           </div>
+
           <div class="form-row" style="margin-top:8px;">
             <span class="form-label">ถ่ายรูป / แนบรูป <span class="req-star">*</span> :</span>
             <input type="file" id="reg-photo" accept="image/*" onchange="previewSelectedFile(this)" style="font-size:13px;">
@@ -350,6 +360,7 @@
     const wrapId = isSearch ? 'scanner-wrapper' : 'scanner-reg-wrapper';
     const readerId = isSearch ? 'qr-reader' : 'qr-reader-reg';
     document.getElementById(wrapId).style.display = 'block';
+    document.getElementById(readerId).style.display = 'block';
 
     html5QrScanner = new Html5Qrcode(readerId);
     html5QrScanner.start(
@@ -360,10 +371,28 @@
         stopScanner();
         if (autoSearch) searchAssets();
       }
-    ).catch(function(err) {
-      alert("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์การใช้กล้องบนเบราว์เซอร์ (" + err + ")");
-      stopScanner();
+    ).catch(function() {
+      document.getElementById(readerId).style.display = 'none';
     });
+  }
+
+  function scanFromFile(input, targetInputId, autoSearch) {
+    const file = input.files.item(0);
+    if (!file) return;
+    const isSearch = targetInputId === 's-id';
+    const readerId = isSearch ? 'qr-reader' : 'qr-reader-reg';
+    const fileScanner = new Html5Qrcode(readerId);
+    fileScanner.scanFile(file, true)
+      .then(function(decodedText) {
+        document.getElementById(targetInputId).value = decodedText;
+        input.value = '';
+        stopScanner();
+        if (autoSearch) searchAssets();
+      })
+      .catch(function() {
+        input.value = '';
+        alert('ไม่พบบาร์โค้ดหรือ QR Code ในภาพ กรุณาถ่ายให้ชัดเจนขึ้นแล้วลองใหม่');
+      });
   }
 
   function stopScanner() {
@@ -373,6 +402,7 @@
       html5QrScanner.stop().then(function() { html5QrScanner.clear(); html5QrScanner = null; }).catch(function() { html5QrScanner = null; });
     }
   }
+
 
   function compressImage(file, callback) {
     if (!file) { callback("", ""); return; }
