@@ -65,12 +65,13 @@
         </div>
           <div class="form-row">
             <span class="form-label">รหัสทรัพย์สิน :</span>
-            <input type="text" id="s-id" placeholder="เช่น IT-001" oninput="this.value = this.value.toUpperCase()" style="width:170px; text-transform:uppercase;">
+            <input type="text" id="s-id" placeholder="เช่น IT-001" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') filterAssets()" style="width:170px; text-transform:uppercase;">
             <span class="form-label" style="min-width:95px;">ชื่อ/Serial :</span>
-            <input type="text" id="s-kw" placeholder="เช่น Dell" style="width:170px;">
+            <input type="text" id="s-kw" placeholder="เช่น Dell" onkeydown="if(event.key==='Enter') filterAssets()" style="width:170px;">
             <button class="btn" onclick="filterAssets()">ค้นหา</button>
             <button class="btn btn-scan" onclick="toggleScanner('s-id', true)">สแกน QR / บาร์โค้ด</button>
           </div>
+
 
         <div id="scanner-wrapper" class="scanner-modal">
           <div class="scanner-modal-card">
