@@ -4,15 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=980">
   <title>ระบบทะเบียนทรัพย์สินบริษัท - ATKRIST</title>
-  <link rel="stylesheet" href="1_style.css">
   <script>
+    window._APP_V = Date.now();
     (function(){
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = '1_style.css?v=' + window._APP_V;
+      document.head.appendChild(l);
+
       var s = document.createElement('script');
       s.src = "https://" + "unpkg.com" + "/html5-qrcode@2.3.8/html5-qrcode.min.js";
       document.head.appendChild(s);
     })();
   </script>
 </head>
+
 <body>
 <div class="top-banner">
   <div class="logo-box" id="logo-container"><b style="color:#f7941d;font-size:20px;">ATKRIST</b></div>
