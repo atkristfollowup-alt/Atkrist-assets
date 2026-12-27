@@ -362,6 +362,31 @@ table.adm-assets-table td.col-cost {
 .st-repair { color: #c2410c; }
 .st-dispose{ color: #b91c1c; }
 
+/* =========================================================================
+   INTERACTIVE E-BOOK USER MANUAL (ORTHOGONAL 0-DEG CALLOUT SYSTEM)
+   ========================================================================= */
+.ebook-shell { width: 100%; max-width: 1040px; background: #fff; border: 1px solid #d1d5db; border-top: 4px solid #f7941d; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
+.ebook-toc-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; background: #f3f4f6; border-bottom: 1px solid #d1d5db; }
+.ebook-toc-btn { padding: 6px 11px; font-size: 12px; font-weight: bold; border: 1px solid #9ca3af; background: #fff; color: #374151; border-radius: 4px; cursor: pointer; font-family: Tahoma, sans-serif; }
+.ebook-toc-btn.active { background: #43464d; color: #ffbe6b; border-color: #f7941d; }
+.ebook-body { padding: 20px 24px; min-height: 540px; }
+.ebook-cover { background: linear-gradient(135deg, #2c2e33 0%, #43464d 100%); color: #fff; padding: 36px 28px; border-radius: 6px; border-left: 6px solid #f7941d; text-align: center; }
+.ebook-purpose { background: #fff7ed; border: 1px solid #fdba74; border-left: 4px solid #f7941d; padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 13.5px; color: #7c2d12; line-height: 1.5; }
+.ebook-callout-list { display: flex; flex-direction: column; gap: 10px; background: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; padding: 16px; }
+.ebook-callout-row { display: grid; grid-template-columns: 54% 46%; align-items: center; min-height: 40px; }
+.ebook-ui-mock { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1.5px solid #9ca3af; border-radius: 4px; padding: 7px 10px; position: relative; font-size: 12.5px; color: #1f2937; }
+.ebook-ui-mock.is-btn { background: #43464d; color: #fff; border-color: #f7941d; font-weight: bold; justify-content: center; }
+.ebook-dot { width: 10px; height: 10px; border-radius: 50%; background: #f7941d; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #d95d14; flex-shrink: 0; margin-right: -15px; z-index: 2; }
+.ebook-rail { display: flex; align-items: center; width: 100%; }
+.ebook-line { flex: 1; height: 2px; background: #f7941d; min-width: 24px; }
+.ebook-badge { display: inline-flex; align-items: center; gap: 7px; background: #2c2e33; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; line-height: 1.35; border: 1px solid #4b5563; max-width: 82%; }
+.ebook-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #f7941d; color: #fff; font-weight: bold; font-size: 11px; flex-shrink: 0; }
+.ebook-steps { margin-top: 16px; background: #f0fdf4; border: 1px solid #86efac; border-left: 4px solid #16a34a; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #14532d; line-height: 1.55; }
+.ebook-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #f8f9fa; border-top: 1px solid #d1d5db; }
+.ebook-nav-btn { height: 42px; padding: 0 18px; font-size: 13.5px; font-weight: bold; background: #43464d; color: #fff; border: 1px solid #f7941d; border-radius: 4px; cursor: pointer; font-family: Tahoma, sans-serif; }
+.ebook-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+
 
 
 
