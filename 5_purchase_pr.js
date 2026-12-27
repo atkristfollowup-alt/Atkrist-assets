@@ -36,6 +36,9 @@ function initPurchasePRPage() {
   if (viewPrId || approvePrId) {
     document.documentElement.classList.add('standalone-mode');
     const targetId = viewPrId || approvePrId;
+    if (approvePrId) {
+      openPRApproveModal({ prId: targetId, requesterName: 'กำลังโหลดข้อมูล...', status: 'รออนุมัติ' });
+    }
     const listMenu = document.querySelector('.menu-item[onclick*="page-pr-list"]');
     window.showPage('page-pr-list', listMenu);
     apiGet({ action: 'getPurchaseRequests' }).then(function(list) {
