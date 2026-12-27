@@ -347,8 +347,9 @@ async function submitPurchaseRequest() {
   }
 
   const totals = recalcPRTotals();
-  const signBase64 = document.getElementById('pr-req-sign-canvas').toDataURL('image/png');
+  const signBase64 = getTrimmedSignBase64('pr-req-sign-canvas');
   const btn = document.getElementById('btn-submit-pr');
+
   btn.disabled = true;
   btn.innerText = 'กำลังบันทึกใบเสนอขอซื้อ...';
 
