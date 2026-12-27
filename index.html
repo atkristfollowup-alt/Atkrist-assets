@@ -695,18 +695,18 @@
               </div>
             </div>
 
-            <div class="form-row" style="flex-wrap:wrap; margin-bottom:10px; gap:8px;">
-              <input type="text" id="adm-search-kw" placeholder="ค้นหารหัส, ชื่อ, S/N, ผู้ถือครอง..." oninput="renderAdminAssets()" style="width:210px;">
-              <select id="adm-search-cat" onchange="renderAdminAssets()" style="width:130px;">
+            <div class="adm-filter-bar">
+              <input type="text" id="adm-search-kw" class="adm-filter-kw" placeholder="ค้นหารหัส, ชื่อ, S/N, ผู้ถือครอง..." oninput="renderAdminAssets()">
+              <select id="adm-search-cat" onchange="renderAdminAssets()">
                 <option value="">ทุกหมวดหมู่</option><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option>
               </select>
-              <select id="adm-search-dept" onchange="renderAdminAssets()" style="width:140px;">
+              <select id="adm-search-dept" onchange="renderAdminAssets()">
                 <option value="">ทุกแผนก/ทีม</option>
               </select>
-              <select id="adm-search-status" onchange="renderAdminAssets()" style="width:125px;">
+              <select id="adm-search-status" onchange="renderAdminAssets()">
                 <option value="">ทุกสถานะ</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option>
               </select>
-              <select id="adm-report-period" onchange="toggleAdminReportYear()" style="width:175px; background:#fff7ed; border-color:#f7941d; font-weight:bold;">
+              <select id="adm-report-period" onchange="toggleAdminReportYear()" class="adm-filter-period">
                 <option value="CURRENT">งวด: ณ ปัจจุบัน</option>
                 <option value="Q1">ไตรมาส 1 (ม.ค.-มี.ค.)</option>
                 <option value="Q2">ไตรมาส 2 (เม.ย.-มิ.ย.)</option>
@@ -714,12 +714,26 @@
                 <option value="Q4">ไตรมาส 4 (ต.ค.-ธ.ค.)</option>
                 <option value="YEAR">รายปี (1 ม.ค.-31 ธ.ค.)</option>
               </select>
-              <select id="adm-report-year" style="width:105px; display:none; background:#fff7ed; border-color:#f7941d; font-weight:bold;"></select>
+              <select id="adm-report-year" class="adm-filter-year" style="display:none;"></select>
             </div>
 
             <div class="table-scroll-wrap">
-              <table class="erp-table">
-                <thead><tr><th style="width:32px; text-align:center;"><input type="checkbox" id="adm-chk-all" title="เลือกทั้งหมด" onchange="toggleAllAdminAssetChecks(this.checked)"></th><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>ราคาทุน</th><th>อายุ(ปี)</th><th>สถานะ</th><th>รูปภาพ</th><th>จัดการ</th></tr></thead>
+              <table class="erp-table adm-assets-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px; text-align:center;"><input type="checkbox" id="adm-chk-all" title="เลือกทั้งหมด" onchange="toggleAllAdminAssetChecks(this.checked)"></th>
+                    <th style="text-align:left;">รหัส</th>
+                    <th style="text-align:center;">หมวดหมู่</th>
+                    <th style="text-align:left;">ชื่อทรัพย์สิน</th>
+                    <th style="text-align:left;">Serial No.</th>
+                    <th style="text-align:left;">ผู้ถือครอง</th>
+                    <th style="text-align:right;">ราคาทุน</th>
+                    <th style="text-align:center;">อายุ(ปี)</th>
+                    <th style="text-align:center;">สถานะ</th>
+                    <th style="text-align:center;">รูปภาพ</th>
+                    <th style="text-align:center;">จัดการ</th>
+                  </tr>
+                </thead>
                 <tbody id="tb-admin-assets"><tr><td colspan="11" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
               </table>
             </div>
