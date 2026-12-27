@@ -287,7 +287,167 @@ function changeReqStatus(reqId, status) {
     .catch(function(err) { alert(err.message); });
 }
 
+function runBackupDrive() {
+  apiPost({ action: "backupDrive", token: adminToken })
+    .then(function(res) {
+      const blob = new Blob([res.content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = res.fileName; a.click();
+      alert('สำรองโค้ดทับไฟล์ล่าสุด (' + res.fileName + ') ลง Google Drive และดาวน์โหลดลงเครื่องเรียบร้อยแล้ว!');
+    })
+    .catch(function(err) { alert(err.message); });
+}
+
+function getAdminReportPeriodMeta() {
+  const period = document.getElementById('adm-report-period')?.value || 'CURRENT';
+  const year = parseInt(document.getElementById('adm-report-year')?.value || new Date().getFullYear(), 10);
+  const beYear = year + 543;
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  if (period === 'Q1') return { code: 'Q1_' + beYear, label: 'ประจำไตรมาสที่ 1/' + beYear + ' (1 ม.ค. - 31 มี.ค. ' + beYear + ')', start: new Date(year, 0, 1), end: new Date(year, 2, 31) };
+  if (period === 'Q2') return { code: 'Q2_' + beYear, label: 'ประจำไตรมาสที่ 2/' + beYear + ' (1 เม.ย. - 30 มิ.ย. ' + beYear + ')', start: new Date(year, 3, 1), end: new Date(year, 5, 30) };
+  if (period === 'Q3') return { code: 'Q3_' + beYear, label: 'ประจำไตรมาสที่ 3/' + beYear + ' (1 ก.ค. - 30 ก.ย. ' + beYear + ')', start: new Date(year, 6, 1), end: new Date(year, 8, 30) };
+  if (period === 'Q4') return { code: 'Q4_' + beYear, label: 'ประจำไตรมาสที่ 4/' + beYear + ' (1 ต.ค. - 31 ธ.ค. ' + beYear + ')', start: new Date(year, 9, 1), end: new Date(year, 11, 31) };
+  if (period === 'YEAR') return { code: 'FY_' + beYear, label: 'ประจำปีบัญชี ' + beYear + ' (1 ม.ค. - 31 ธ.ค. ' + beYear + ')', start: new Date(year, 0, 1), end: new Date(year, 11, 31) };
+
+  const thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const asOfStr = now.getDate() + ' ' + thMonths[now.getMonth()] + ' ' + (now.getFullYear() + 543);
+  return { code: 'ASOF_' + now.toISOString().slice(0, 10), label: 'ณ วันที่ ' + asOfStr, start: new Date(now.getFullYear(), 0, 1), end: todayMidnight };
+}
+
+function parseAssetIsoDate(dateStr) {
+  const m = String(dateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+}
+
+function buildAssetFinancialRows(list, meta) {
+  const msPerDay = 86400000;
+  return list.map(function(r) {
+    const cost = Math.max(0, Number(String(r.at(5) || '0').replace(/,/g, '')) || 0);
+    const lifeYears = Math.max(1, Number(r.at(6) || 3) || 3);
+    const annualDep = cost / lifeYears;
+    const dailyDep = annualDep / 365;
+    const pDate = parseAssetIsoDate(r.at(4));
+
+    let periodDep = 0;
+    let accumDep = 0;
+    let nbv = cost;
+
+    if (pDate && cost > 0) {
+      const usefulEnd = new Date(pDate.getTime() + Math.round(lifeYears * 365) * msPerDay);
+      const effectiveEnd = meta.end < usefulEnd ? meta.end : usefulEnd;
+
+      if (effectiveEnd >= pDate) {
+        const totalDays = Math.max(0, Math.floor((effectiveEnd - pDate) / msPerDay) + 1);
+        accumDep = Math.min(cost, totalDays * dailyDep);
+        nbv = Math.max(0, cost - accumDep);
+
+        const pStart = pDate > meta.start ? pDate : meta.start;
+        if (effectiveEnd >= pStart) {
+          const periodDays = Math.floor((effectiveEnd - pStart) / msPerDay) + 1;
+          periodDep = Math.min(accumDep, Math.max(0, periodDays * dailyDep));
+        }
+      }
+    }
+
+    return {
+      assetId: r.at(0) || '', category: r.at(1) || 'อื่นๆ', assetName: r.at(2) || '',
+      serialNo: r.at(3) || '-', purchaseDate: r.at(4) || '-', cost: cost, lifeYears: lifeYears,
+      holderName: r.at(7) || '-', department: String(r.at(8) || '-').trim() || '-',
+      location: r.at(9) || '-', status: r.at(10) || '-', empId: r.at(13) || '-',
+      annualDep: annualDep, periodDep: periodDep, accumDep: accumDep, nbv: nbv
+    };
+  });
+}
+
+function summarizeAssetRowsByKey(finRows, keyName) {
+  const map = {};
+  finRows.forEach(function(item) {
+    const k = item[keyName] || 'ไม่ระบุ';
+    if (!map[k]) map[k] = { group: k, count: 0, cost: 0, annualDep: 0, periodDep: 0, accumDep: 0, nbv: 0 };
+    map[k].count += 1; map[k].cost += item.cost; map[k].annualDep += item.annualDep;
+    map[k].periodDep += item.periodDep; map[k].accumDep += item.accumDep; map[k].nbv += item.nbv;
+  });
+  return Object.values(map);
+}
+
+function escapeHtmlAsset(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function exportAssetsExcel() {
+  if (typeof XLSX === 'undefined') { alert('กำลังโหลดโมดูลสร้างไฟล์ Excel กรุณารอสักครู่แล้วกดใหม่อีกครั้ง'); return; }
+  const filtered = getAdminFilteredAssets();
+  if (!filtered.length) { alert('ไม่พบข้อมูลทรัพย์สินตามเงื่อนไขที่กรอง'); return; }
+  const meta = getAdminReportPeriodMeta();
+  const finRows = buildAssetFinancialRows(filtered, meta);
+  const catSummary = summarizeAssetRowsByKey(finRows, 'category');
+  const deptSummary = summarizeAssetRowsByKey(finRows, 'department');
+
+  const wb = XLSX.utils.book_new();
+  const r2 = function(n) { return Math.round((Number(n) || 0) * 100) / 100; };
+
+  const catData = [
+    ['บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.) - รายงานสรุปทะเบียนทรัพย์สินและค่าเสื่อมราคาแยกตามหมวดบัญชี'],
+    ['รอบระยะเวลารายงาน: ' + meta.label + ' | รหัสเอกสาร: FM-AST-01 Rev.00'],
+    [],
+    ['หมวดหมู่ทรัพย์สิน', 'จำนวนรายการ', 'ราคาทุนรวม (บาท)', 'ค่าเสื่อมราคา/ปี (บาท)', 'ค่าเสื่อมราคาประจำงวด (บาท)', 'ค่าเสื่อมราคาสะสม (บาท)', 'มูลค่าคงเหลือสุทธิ NBV (บาท)']
+  ];
+  let cTot = { count: 0, cost: 0, annualDep: 0, periodDep: 0, accumDep: 0, nbv: 0 };
+  catSummary.forEach(function(s) {
+    cTot.count += s.count; cTot.cost += s.cost; cTot.annualDep += s.annualDep;
+    cTot.periodDep += s.periodDep; cTot.accumDep += s.accumDep; cTot.nbv += s.nbv;
+    catData.push([s.group, s.count, r2(s.cost), r2(s.annualDep), r2(s.periodDep), r2(s.accumDep), r2(s.nbv)]);
+  });
+  catData.push(['รวมทั้งสิ้น (Grand Total)', cTot.count, r2(cTot.cost), r2(cTot.annualDep), r2(cTot.periodDep), r2(cTot.accumDep), r2(cTot.nbv)]);
+  const wsCat = XLSX.utils.aoa_to_sheet(catData);
+  wsCat['!cols'] = [{ wch: 24 }, { wch: 15 }, { wch: 18 }, { wch: 20 }, { wch: 24 }, { wch: 22 }, { wch: 24 }];
+  XLSX.utils.book_append_sheet(wb, wsCat, 'สรุปตามหมวดบัญชี');
+
+  const deptData = [
+    ['บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.) - รายงานสรุปมูลค่าทรัพย์สินแยกตามแผนก / ทีมผู้รับผิดชอบ'],
+    ['รอบระยะเวลารายงาน: ' + meta.label + ' | มาตรฐาน ISO 55001'],
+    [],
+    ['แผนก / ทีม', 'จำนวนรายการ', 'ราคาทุนรวม (บาท)', 'ค่าเสื่อมราคาประจำงวด (บาท)', 'ค่าเสื่อมราคาสะสม (บาท)', 'มูลค่าคงเหลือสุทธิ NBV (บาท)']
+  ];
+  deptSummary.forEach(function(s) {
+    deptData.push([s.group, s.count, r2(s.cost), r2(s.periodDep), r2(s.accumDep), r2(s.nbv)]);
+  });
+  deptData.push(['รวมทั้งสิ้น (Grand Total)', cTot.count, r2(cTot.cost), r2(cTot.periodDep), r2(cTot.accumDep), r2(cTot.nbv)]);
+  const wsDept = XLSX.utils.aoa_to_sheet(deptData);
+  wsDept['!cols'] = [{ wch: 24 }, { wch: 15 }, { wch: 18 }, { wch: 24 }, { wch: 22 }, { wch: 24 }];
+  XLSX.utils.book_append_sheet(wb, wsDept, 'สรุปตามแผนก-ทีม');
+
+  const detailData = [
+    ['บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.) - ทะเบียนคุมทรัพย์สินรายตัว (Fixed Asset Register)'],
+    ['รอบระยะเวลารายงาน: ' + meta.label + ' | รหัสแบบฟอร์ม: FM-AST-01 Rev.00'],
+    [],
+    ['ลำดับ', 'รหัสทรัพย์สิน', 'หมวดหมู่', 'ชื่อทรัพย์สิน', 'Serial No.', 'วันที่ซื้อ', 'อายุใช้งาน(ปี)', 'ผู้ถือครอง', 'รหัสพนักงาน', 'แผนก/ทีม', 'สถานที่เก็บ', 'สถานะ', 'ราคาทุน (บาท)', 'ค่าเสื่อม/ปี (บาท)', 'ค่าเสื่อมประจำงวด (บาท)', 'ค่าเสื่อมสะสม (บาท)', 'มูลค่าคงเหลือ NBV (บาท)']
+  ];
+  finRows.forEach(function(item, idx) {
+    detailData.push([
+      idx + 1, item.assetId, item.category, item.assetName, item.serialNo, item.purchaseDate, item.lifeYears,
+      item.holderName, item.empId, item.department, item.location, item.status,
+      r2(item.cost), r2(item.annualDep), r2(item.periodDep), r2(item.accumDep), r2(item.nbv)
+    ]);
+  });
+  detailData.push([
+    '', '', '', 'รวมทั้งสิ้น (' + finRows.length + ' รายการ)', '', '', '', '', '', '', '', '',
+    r2(cTot.cost), r2(cTot.annualDep), r2(cTot.periodDep), r2(cTot.accumDep), r2(cTot.nbv)
+  ]);
+  const wsDetail = XLSX.utils.aoa_to_sheet(detailData);
+  wsDetail['!cols'] = [
+    { wch: 7 }, { wch: 14 }, { wch: 16 }, { wch: 28 }, { wch: 20 }, { wch: 13 }, { wch: 12 },
+    { wch: 18 }, { wch: 13 }, { wch: 16 }, { wch: 16 }, { wch: 13 }, { wch: 16 }, { wch: 16 }, { wch: 20 }, { wch: 18 }, { wch: 20 }
+  ];
+  XLSX.utils.book_append_sheet(wb, wsDetail, 'ทะเบียนทรัพย์สินรายตัว');
+
+  XLSX.writeFile(wb, 'ATKRIST_Asset_Report_' + meta.code + '.xlsx');
+}
+
 function exportAssetsPdfA4() {
+
   const filtered = getAdminFilteredAssets();
   if (!filtered.length) {
     alert('ไม่พบข้อมูลทรัพย์สินตามเงื่อนไขที่กรอง');
