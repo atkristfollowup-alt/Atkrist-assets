@@ -46,8 +46,10 @@ function unlockAdmin() {
     genNextId();
     loadAdminRequests();
     renderAdminAssets();
+    if (typeof loadPurchaseRequests === 'function') loadPurchaseRequests();
   });
 }
+
 
 function genNextId() {
   const cat = document.getElementById('n-cat').value;
