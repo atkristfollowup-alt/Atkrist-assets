@@ -995,8 +995,8 @@ function printPurchaseRequestA4(pr) {
         '<td style="text-align:center; vertical-align:top;">' + (idx + 1) + '</td>' +
         '<td style="text-align:left; vertical-align:top;">' + escapeHtmlPR(it.name || '-') + skuTag + snTag + '</td>' +
         '<td style="text-align:center; vertical-align:top;">' + qty + '</td>' +
-        '<td style="text-align:right; vertical-align:top;">฿' + fmtMoney(uPrice) + '</td>' +
-        '<td style="text-align:right; vertical-align:top;">฿' + fmtMoney(lineTotal) + '</td>' +
+        '<td style="text-align:right; vertical-align:top;">' + fmtMoney(uPrice) + '</td>' +
+        '<td style="text-align:right; vertical-align:top;">' + fmtMoney(lineTotal) + '</td>' +
       '</tr>';
   });
 
@@ -1052,13 +1052,14 @@ function printPurchaseRequestA4(pr) {
       'body { font-family: Tahoma, "Sarabun", sans-serif; font-size: 11.5px; color: #111827; margin: 0; padding: 16px; background: #525659; }' +
       '.page-a4 { width: 190mm; min-height: 277mm; margin: 0 auto; background: #fff; padding: 8mm 9mm; box-shadow: 0 4px 16px rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; }' +
       'table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
-      '.hdr-table td { vertical-align: middle; padding: 0; }' +
-      '.company-name { font-size: 14.5px; font-weight: bold; color: #111827; line-height: 1.3; }' +
-      '.company-sub { font-size: 10.5px; color: #374151; line-height: 1.4; }' +
-      '.doc-meta { text-align: right; font-size: 10px; color: #1f2937; line-height: 1.38; margin-bottom: 4px; }' +
-      '.doc-title-box { border: 1.5px solid #111827; background: #f9fafb; padding: 4px 6px; text-align: center; }' +
+      '.hdr-table td { vertical-align: top; padding: 0; }' +
+      '.company-name { font-size: 15px; font-weight: bold; color: #111827; line-height: 1.35; margin-bottom: 2px; }' +
+      '.company-sub { font-size: 10.5px; color: #374151; line-height: 1.48; }' +
+      '.doc-meta { text-align: right; font-size: 10px; color: #1f2937; line-height: 1.42; margin-bottom: 6px; }' +
+      '.doc-title-box { border: 1.5px solid #111827; background: #f9fafb; padding: 5px 6px; text-align: center; }' +
       '.doc-title-th { font-size: 12.5px; font-weight: bold; color: #111827; }' +
       '.doc-title-en { font-size: 10px; color: #4b5563; }' +
+
       '.box-grid { border: 1px solid #374151; margin-top: 7px; }' +
       '.box-grid td { padding: 5px 8px; font-size: 11px; line-height: 1.55; vertical-align: top; }' +
       '.items-table { margin-top: 7px; border: 1px solid #374151; }' +
@@ -1093,14 +1094,15 @@ function printPurchaseRequestA4(pr) {
       '<div>' +
         '<table class="hdr-table">' +
           '<tr>' +
-            '<td style="width:82px;">' + (logoSrc ? '<img src="' + logoSrc + '" style="height:62px; width:auto; object-fit:contain; display:block;">' : '') + '</td>' +
-            '<td style="padding-left:10px;">' +
+            '<td style="width:118px; vertical-align:top;">' + (logoSrc ? '<img src="' + logoSrc + '" style="height:108px; width:114px; object-fit:contain; object-position:left top; display:block;">' : '') + '</td>' +
+            '<td style="padding-left:12px; vertical-align:top;">' +
               '<div class="company-name">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</div>' +
-              '<div class="company-sub">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา เขตวังทองหลาง กรุงเทพมหานคร 10310</div>' +
+              '<div class="company-sub">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา</div>' +
+              '<div class="company-sub">เขตวังทองหลาง กรุงเทพมหานคร 10310</div>' +
               '<div class="company-sub">โทร. 02-731-0019</div>' +
               '<div class="company-sub">เลขประจำตัวผู้เสียภาษี: 0105549034319</div>' +
             '</td>' +
-            '<td style="width:215px; vertical-align:top;">' +
+            '<td style="width:205px; vertical-align:top;">' +
               '<div class="doc-meta">' +
                 'รหัสแบบฟอร์ม: <b>FM-PUR-01 • Rev.00</b><br>' +
                 'วันที่มีผลบังคับใช้: 1 ม.ค. 2569<br>' +
@@ -1134,7 +1136,7 @@ function printPurchaseRequestA4(pr) {
             '</td>' +
 
             '<td style="width:42%;">' +
-              '<b>หน่วยงาน:</b> ' + escapeHtmlPR(pr.department || '-') + '<br>' +
+              '<b>หน่วยงาน:</b> ' + escapeHtmlPR(pr.department) + '<br>' +
               '<b>เงื่อนไขการชำระเงิน:</b> ' + escapeHtmlPR(pr.paymentTerm || '-') + '<br>' +
               '<b>ผู้ขาย/คู่ค้า:</b> ' + escapeHtmlPR(pr.vendorName || '-') +
             '</td>' +
@@ -1146,12 +1148,12 @@ function printPurchaseRequestA4(pr) {
             '<tr>' +
               '<th style="width:44px; text-align:center;">ลำดับ</th>' +
               '<th style="text-align:left;">รายการสินค้าและรหัส SKU</th>' +
-              '<th style="width:56px; text-align:center;">จำนวน</th>' +
-              '<th style="width:92px; text-align:right;">ราคาต่อหน่วย</th>' +
+              '<th style="width:52px; text-align:center;">จำนวน</th>' +
+              '<th style="width:145px; text-align:right;">ราคาต่อหน่วย</th>' +
               '<th style="width:95px; text-align:right;">จำนวนเงิน</th>' +
             '</tr>' +
           '</thead>' +
-          '<tbody>' + itemsRowsHtml + '</tbody>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
         '</table>' +
 
         '<table class="sum-table">' +
@@ -1161,16 +1163,16 @@ function printPurchaseRequestA4(pr) {
               '<div style="font-weight:bold; font-size:12px; margin:3px 0;">(' + escapeHtmlPR(thaiBahtStr) + ')</div>' +
               '<div style="font-size:10.5px; color:#374151;">สถานะเอกสาร: ' + statusDisplay + '</div>' +
             '</td>' +
-            '<td class="sum-lbl" style="width:165px;">รวมราคาสินค้า / SUB TOTAL</td>' +
-            '<td class="sum-val">฿' + fmtMoney(subTotal) + '</td>' +
+            '<td class="sum-lbl" style="width:145px;">รวมราคาสินค้า / SUB TOTAL</td>' +
+            '<td class="sum-val" style="width:95px;">' + fmtMoney(subTotal) + '</td>' +
           '</tr>' +
           '<tr>' +
             '<td class="sum-lbl">ส่วนลดท้ายบิล / DISCOUNT</td>' +
-            '<td class="sum-val">-฿' + fmtMoney(discount) + '</td>' +
+            '<td class="sum-val">-' + fmtMoney(discount) + '</td>' +
           '</tr>' +
           '<tr>' +
             '<td class="sum-lbl">ยอดหลังหักส่วนลด</td>' +
-            '<td class="sum-val">฿' + fmtMoney(afterDiscount) + '</td>' +
+            '<td class="sum-val">' + fmtMoney(afterDiscount) + '</td>' +
           '</tr>' +
           '<tr>' +
             '<td rowspan="3" style="text-align:left; vertical-align:top;">' +
@@ -1178,18 +1180,19 @@ function printPurchaseRequestA4(pr) {
               '<span style="font-size:10.5px; color:#374151; word-break:break-all;">' + refNote + '</span>' +
             '</td>' +
             '<td class="sum-lbl">ภาษีมูลค่าเพิ่ม (' + vatRate + '%)</td>' +
-            '<td class="sum-val">฿' + fmtMoney(vatAmount) + '</td>' +
+            '<td class="sum-val">' + fmtMoney(vatAmount) + '</td>' +
           '</tr>' +
           '<tr>' +
             '<td class="sum-lbl">หัก ภาษี ณ ที่จ่าย (' + whtRate + '%)</td>' +
-            '<td class="sum-val">฿' + fmtMoney(whtAmount) + '</td>' +
+            '<td class="sum-val">' + fmtMoney(whtAmount) + '</td>' +
           '</tr>' +
           '<tr class="sum-net-row">' +
             '<td class="sum-lbl">ยอดจ่ายชำระสุทธิ / NET PAYABLE</td>' +
-            '<td class="sum-val">฿' + fmtMoney(netPayable) + '</td>' +
+            '<td class="sum-val">' + fmtMoney(netPayable) + '</td>' +
           '</tr>' +
         '</table>' +
       '</div>' +
+
 
       '<div>' +
         '<table class="sig-table">' +
