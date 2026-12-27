@@ -751,9 +751,14 @@ function importPRToAssetDB(prId) {
 
   apiPost({ action: 'importPRToAssets', prId: prId, actor: actor.trim(), token: adminToken })
     .then(function(res) {
-      alert('โอนเข้าทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินที่สร้างใหม่: ' + (res.assetIds || []).join(', '));
+      const newIds = res.createdAssetIds || (Array.isArray(res.assetIds) ? res.assetIds.join(', ') : '-');
+      alert('โอนเข้าทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินที่สร้างใหม่: ' + newIds);
       loadPurchaseRequests();
-      if (typeof loadAssets === 'function') loadAssets();
+      apiGet({ action: 'getAssets' }).then(function(data) {
+        allAssets = data || [];
+        if (typeof renderAssets === 'function') renderAssets(allAssets);
+        if (typeof renderAdminAssets === 'function') renderAdminAssets();
+      });
     })
     .catch(function(err) { alert(err.message); });
 }
