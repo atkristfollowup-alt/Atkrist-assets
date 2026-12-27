@@ -6,6 +6,8 @@ let allPurchaseRequests = [];
 let prCapturedPhotos = [];
 const signPadState = {};
 
+let pendingApprovePrId = '';
+
 function initPurchasePRPage() {
   const todayStr = new Date().toISOString().split('T')[0];
   const docDateEl = document.getElementById('pr-doc-date');
@@ -22,6 +24,26 @@ function initPurchasePRPage() {
     if (typeof origShowPage === 'function') origShowPage(pageId, el);
     if (pageId === 'page-pr-list') loadPurchaseRequests();
   };
+
+  // ตรวจสอบพารามิเตอร์ที่ส่งมาจากปุ่มกดใน LINE (ดูเอกสาร A4 หรือ เปิดหน้าอนุมัติ)
+  const urlParams = new URLSearchParams(window.location.search);
+  const viewPrId = urlParams.get('viewPr');
+  const approvePrId = urlParams.get('approvePr');
+
+  if (viewPrId) {
+    const listMenu = document.querySelector('.menu-item[onclick*="page-pr-list"]');
+    window.showPage('page-pr-list', listMenu);
+    apiGet({ action: 'getPurchaseRequests' }).then(function(list) {
+      allPurchaseRequests = Array.isArray(list) ? list : [];
+      renderUserPRTable(allPurchaseRequests);
+      const target = allPurchaseRequests.find(function(x) { return x.prId === viewPrId; });
+      if (target) printPurchaseRequestA4(target);
+    });
+  } else if (approvePrId) {
+    pendingApprovePrId = approvePrId;
+    const admMenu = document.querySelector('.menu-item[onclick*="page-admin"]');
+    window.showPage('page-admin', admMenu);
+  }
 }
 
 if (document.readyState === 'loading') {
@@ -29,6 +51,32 @@ if (document.readyState === 'loading') {
 } else {
   initPurchasePRPage();
 }
+
+function uploadSignImageToCanvas(input, canvasId) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const scale = Math.min((canvas.width - 20) / img.width, (canvas.height - 16) / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      const x = (canvas.width - w) / 2;
+      const y = (canvas.height - h) / 2;
+      ctx.drawImage(img, x, y, w, h);
+      if (signPadState[canvasId]) signPadState[canvasId].hasInk = true;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
 
 
 // --- 1. ระบบกล่องวาดลายเซ็น (Signature Pad รองรับทั้งเมาส์และสัมผัสหน้าจอ) ---
