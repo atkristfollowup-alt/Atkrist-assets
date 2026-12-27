@@ -114,6 +114,148 @@ table.erp-table tr:nth-child(even) { background: #f9fafb; }
   #tb-pr-list td:nth-child(5) { white-space: normal; min-width: 130px; max-width: 170px; }
 }
 
+/* =========================================================================
+   ATKRIST SYMMETRICAL UI & LAYOUT DESIGN SYSTEM (8-Point Grid Lock)
+   มาตรฐานกลางบังคับใช้ทั้งเว็บ: สมมาตร 50:50 | ช่องไฟป้ายชื่อ-กล่องกรอก 12px
+   ========================================================================= */
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --label-w: 155px;
+  --label-w-modal: 145px;
+  --control-h: 36px;
+  --control-h-mobile: 44px;
+}
+
+/* โครงสร้างฟอร์ม 2 คอลัมน์สมมาตรซ้าย-ขวา (50% : 50%) */
+.form-grid-sym {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-6);
+  row-gap: var(--sp-3);
+  align-items: center;
+  margin-top: var(--sp-3);
+}
+
+/* คู่ป้ายชื่อ + ช่องกรอกข้อมูล (ล็อกระยะห่าง 12px เป๊ะทุกบรรทัด) */
+.form-field {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr);
+  column-gap: var(--sp-3);
+  align-items: center;
+  min-width: 0;
+}
+
+/* แถวเต็มความกว้าง (เริ่มตรงขอบซ้ายคอลัมน์ 1 และจบตรงขอบขวาคอลัมน์ 2) */
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-field.align-top {
+  align-items: start;
+}
+
+.form-field.align-top .form-field-label {
+  padding-top: 8px;
+}
+
+.form-field-label {
+  text-align: right;
+  font-weight: bold;
+  color: #4b4f56;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.form-field-control {
+  min-width: 0;
+  width: 100%;
+}
+
+/* ล็อกขนาดและระยะห่างมาตรฐานของ Input / Select / Button ในระบบ Grid */
+.form-grid-sym input[type="text"],
+.form-grid-sym input[type="number"],
+.form-grid-sym input[type="password"],
+.form-grid-sym select,
+.form-grid-modal input[type="text"],
+.form-grid-modal input[type="number"],
+.form-grid-modal select {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 10px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.form-grid-sym textarea,
+.form-grid-modal textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+/* โครงสร้างฟอร์มในหน้าต่าง Pop-up (Modal) */
+.form-grid-modal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-3);
+  align-items: center;
+}
+
+.form-grid-modal .form-field {
+  grid-template-columns: var(--label-w-modal) minmax(0, 1fr);
+}
+
+.form-grid-modal.single-col {
+  grid-template-columns: 1fr;
+}
+
+/* แถบปุ่มดำเนินการท้ายการ์ด (จัดแนวตรงกับขอบซ้ายของกล่องกรอกข้อมูล) */
+.form-actions-aligned {
+  margin-top: var(--sp-4);
+  padding-left: calc(var(--label-w) + var(--sp-3));
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* มาตรฐานหน้าจอมือถือขนาดเล็ก (<= 768px) */
+@media (max-width: 768px) {
+  .form-grid-sym,
+  .form-grid-modal {
+    grid-template-columns: 1fr;
+    row-gap: var(--sp-3);
+  }
+  .form-field,
+  .form-grid-modal .form-field {
+    grid-template-columns: 1fr;
+    row-gap: var(--sp-1);
+  }
+  .form-field-label {
+    text-align: left;
+  }
+  .form-grid-sym input[type="text"],
+  .form-grid-sym input[type="number"],
+  .form-grid-sym select,
+  .form-grid-modal input[type="text"],
+  .form-grid-modal input[type="number"],
+  .form-grid-modal select {
+    height: var(--control-h-mobile);
+    font-size: 16px;
+  }
+  .form-actions-aligned {
+    padding-left: 0;
+  }
+}
+
+
 
 
 
