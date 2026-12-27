@@ -510,14 +510,16 @@ function renderAdminPRTable(list) {
     const tr = document.createElement('tr');
     const netFmt = Number(pr.netTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     tr.innerHTML =
-      '<td><b>' + pr.prId + '</b></td>' +
-      '<td>' + pr.docDate + '</td>' +
+      '<td style="white-space:nowrap;"><b>' + pr.prId + '</b></td>' +
+      '<td style="white-space:nowrap;">' + pr.docDate + '</td>' +
       '<td>' + pr.requesterName + ' (' + pr.department + ')</td>' +
       '<td>' + (pr.vendorName || '-') + '</td>' +
-      '<td align="right"><b>' + netFmt + '</b></td>' +
-      '<td><b>' + pr.status + '</b>' + (pr.importedAssetIds ? '<br><small style="color:#007a5e;">รหัส: ' + pr.importedAssetIds + '</small>' : '') + '</td>';
+      '<td align="right" style="white-space:nowrap;"><b>' + netFmt + '</b></td>' +
+      '<td style="text-align:center; white-space:nowrap;"><b>' + pr.status + '</b>' + (pr.importedAssetIds ? '<br><small style="color:#007a5e;">รหัส: ' + pr.importedAssetIds + '</small>' : '') + '</td>';
 
-    tr.appendChild(buildPhotoCell(pr.attachmentUrls, pr.prId));
+    const tdPic = buildPhotoCell(pr.attachmentUrls, pr.prId);
+    tdPic.style.textAlign = 'center';
+    tr.appendChild(tdPic);
 
     const tdAct = document.createElement('td');
     tdAct.style.whiteSpace = 'nowrap';
@@ -535,7 +537,6 @@ function renderAdminPRTable(list) {
     btnApr.innerText = '✍️ ผู้บริหารอนุมัติ';
     btnApr.onclick = function() { openPRApproveModal(pr, 'approve'); };
     tdAct.appendChild(btnApr);
-
 
     const btnPrt = document.createElement('button');
     btnPrt.className = 'btn btn-scan';
@@ -556,6 +557,7 @@ function renderAdminPRTable(list) {
     tr.appendChild(tdAct);
     tb.appendChild(tr);
   });
+
 
   if (pendingApprovePrId) {
     const targetPr = list.find(function(x) { return x.prId === pendingApprovePrId; });
