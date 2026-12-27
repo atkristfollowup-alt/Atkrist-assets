@@ -293,20 +293,38 @@ table.erp-table tr:nth-child(even) { background: #f9fafb; }
 }
 
 table.adm-assets-table th,
-table.adm-assets-table td {
+table.adm-assets-table td,
+table.adm-pr-table th,
+table.adm-pr-table td {
   white-space: nowrap;
   vertical-align: middle;
-  padding: 7px 6px;
-  font-size: 12.5px;
+  padding: 7px 5px;
+  font-size: 12px;
 }
 
 table.adm-assets-table td.col-name {
   white-space: normal;
-  min-width: 145px;
-  max-width: 210px;
+  min-width: 130px;
+  max-width: 185px;
   line-height: 1.35;
   color: #1f2937;
 }
+
+table.adm-pr-table td.col-vendor {
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #1f2937;
+}
+
+table.adm-pr-table td.col-requester {
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 
 
 table.adm-assets-table td.col-id {
