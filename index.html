@@ -558,10 +558,15 @@
         <input type="file" id="apr-extra-photos" accept="image/*" multiple style="font-size:13px;">
       </div>
       <div style="margin-top:8px;">
-        <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้อนุมัติ (วาดใหม่หากต้องการลงนาม/อัปเดต):</div>
+        <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้อนุมัติ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
         <canvas id="pr-app-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
-        <button type="button" class="btn" style="margin-top:6px; padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-app-sign-canvas')">ล้างลายเซ็น</button>
+        <input type="file" id="pr-app-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-app-sign-canvas')">
+        <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-app-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
+          <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-app-sign-canvas')">ล้างลายเซ็น</button>
+        </div>
       </div>
+
       <div style="margin-top:16px; text-align:right;">
         <button type="button" class="btn" style="background:#6b7280;" onclick="closePRApproveModal()">ยกเลิก</button>
         <button type="button" class="btn" id="btn-save-apr" onclick="submitPRApproval()">บันทึกผลการอนุมัติ</button>
