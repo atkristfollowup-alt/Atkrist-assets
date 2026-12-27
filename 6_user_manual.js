@@ -108,7 +108,7 @@ function toggleEbookFullscreen() {
   renderManualEbook(currentEbookPage);
 }
 
-const AI_AVATAR_URL = "https://googleusercontent.com";
+const AI_AVATAR_URL = "https://google.com";
 let isEbookFullscreen = false;
 
 function toggleEbookFullscreen() {
@@ -121,13 +121,14 @@ function buildAiBannerHtml(speechText) {
     '<div class="ai-banner-wrap">' +
       '<div class="ai-chip">🎧 ATKRIST AI</div>' +
       '<div class="ai-box">' +
-        '<img src="' + AI_AVATAR_URL + '" class="ai-avatar-img" alt="ATKRIST AI">' +
+        '<img src="' + AI_AVATAR_URL + '" class="ai-avatar-img" alt="ATKRIST AI" onerror="this.style.display=\'none\'">' +
         '<div class="ai-speech">' + speechText + '</div>' +
         '<span class="ai-triangle">▼</span>' +
       '</div>' +
     '</div>'
   );
 }
+
 
 function renderManualEbook(pageIdx) {
   const root = document.getElementById('ebook-manual-root');
@@ -202,5 +203,6 @@ if (document.readyState === 'loading') {
 } else {
   renderManualEbook(0);
 }
+
 
 
