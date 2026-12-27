@@ -347,19 +347,21 @@ table.adm-assets-table td.col-cost {
 
 .st-badge {
   display: inline-block;
-  padding: 3px 9px;
-  border-radius: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
   font-size: 12px;
   font-weight: bold;
-  line-height: 1.2;
+  line-height: 1.3;
   white-space: nowrap;
 }
 
-.st-active { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-.st-free   { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
-.st-wait   { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-.st-repair { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
-.st-dispose{ background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.st-active { color: #166534; }
+.st-free   { color: #0369a1; }
+.st-wait   { color: #b45309; }
+.st-repair { color: #c2410c; }
+.st-dispose{ color: #b91c1c; }
+
 
 
 
