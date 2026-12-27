@@ -9,6 +9,15 @@ const signPadState = {};
 let pendingApprovePrId = '';
 let activeApproveSig = '';
 
+function escapeHtmlPR(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+
 function initPurchasePRPage() {
   const todayStr = new Date().toISOString().split('T')[0];
   const docDateEl = document.getElementById('pr-doc-date');
