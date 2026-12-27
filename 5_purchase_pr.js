@@ -699,6 +699,45 @@ function buildPRA4DocumentHtml(pr) {
         '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้อนุมัติสั่งซื้อ / จ่ายเงิน</b>' + appSignHtml + '<div>(' + escapeHtmlPR(pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน') + ')</div><div>กรรมการผู้จัดการ</div></div>' +
       '</div>' +
     '</div>'
+  );
+}
+
+function openPRA4Viewer(pr) {
+  const modal = document.getElementById('pr-a4-viewer-modal');
+  if (!modal) { printPurchaseRequestA4(pr); return; }
+  document.getElementById('a4-viewer-title').innerText = pr.prId + ' (' + pr.requesterName + ')';
+  document.getElementById('a4-viewer-sheet').innerHTML = buildPRA4DocumentHtml(pr);
+  document.getElementById('btn-a4-viewer-print').onclick = function() { printPurchaseRequestA4(pr); };
+  const btnApr = document.getElementById('btn-a4-viewer-approve');
+  btnApr.style.display = (activeApproveSig || adminToken) ? 'inline-block' : 'none';
+  btnApr.onclick = function() { closePRA4Viewer(); openPRApproveModal(pr); };
+  modal.style.display = 'flex';
+}
+
+function closePRA4Viewer() {
+  const modal = document.getElementById('pr-a4-viewer-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function printPurchaseRequestA4(pr) {
+  const docHtml = buildPRA4DocumentHtml(pr);
+  const win = window.open('', '_blank', 'width=900,height=1150');
+  if (!win) { alert('กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์เอกสาร A4'); return; }
+  win.document.write(
+    '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>' + pr.prId + ' - FM-PUR-01</title>' +
+    '<style>@page { size: A4 portrait; margin: 12mm; } body { margin: 0; padding: 0; } @media print { .no-print { display: none !important; } }</style>' +
+    '</head><body>' +
+    '<div class="no-print" style="text-align:right; max-width:780px; margin:10px auto;"><button onclick="window.print()" style="padding:8px 18px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🖨️ สั่งพิมพ์เอกสาร A4</button></div>' +
+    docHtml +
+    '</body></html>'
+  );
+  win.document.close();
+}
+
+function escapeHtmlPR(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 
 
 
