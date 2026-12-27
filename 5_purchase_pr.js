@@ -166,22 +166,31 @@ function getTrimmedSignBase64(canvasId) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
-  const imgData = ctx.getImageData(0, 0, w, h).data;
+  const imageDataObj = ctx.getImageData(0, 0, w, h);
+  const imgData = imageDataObj.data;
 
   let minX = w, minY = h, maxX = -1, maxY = -1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (imgData[(y * w + x) * 4 + 3] > 10) {
+      const idx = (y * w + x) * 4;
+      const r = imgData[idx];
+      const g = imgData[idx + 1];
+      const b = imgData[idx + 2];
+      const a = imgData[idx + 3];
+      const isInk = a > 15 && !(r > 242 && g > 242 && b > 242);
+      if (isInk) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
         if (y > maxY) maxY = y;
+      } else if (a > 0) {
+        imgData[idx + 3] = 0;
       }
     }
   }
   if (maxX === -1) return '';
 
-  const pad = 8;
+  const pad = 6;
   minX = Math.max(0, minX - pad);
   minY = Math.max(0, minY - pad);
   maxX = Math.min(w - 1, maxX + pad);
@@ -189,12 +198,18 @@ function getTrimmedSignBase64(canvasId) {
 
   const trimW = maxX - minX + 1;
   const trimH = maxY - minY + 1;
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = w;
+  tempCanvas.height = h;
+  tempCanvas.getContext('2d').putImageData(imageDataObj, 0, 0);
+
   const trimCanvas = document.createElement('canvas');
   trimCanvas.width = trimW;
   trimCanvas.height = trimH;
-  trimCanvas.getContext('2d').drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+  trimCanvas.getContext('2d').drawImage(tempCanvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
   return trimCanvas.toDataURL('image/png');
 }
+
 
 
 // --- 2. ตารางรายการสินค้า 5 คอลัมน์ & คำนวณภาษี ---
@@ -732,18 +747,20 @@ function buildPRA4DocumentHtml(pr) {
     }
   }
 
-  const signBoxStyle = 'height:52px; display:flex; align-items:center; justify-content:center;';
+  const signBoxStyle = 'height:52px; width:100%; display:flex; align-items:center; justify-content:center; text-align:center;';
+  const signImgStyle = 'max-height:48px; max-width:165px; width:auto; height:auto; display:block; margin:0 auto; object-fit:contain;';
   const reqSignHtml = pr.requesterSignUrl
-    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.requesterSignUrl) + '" style="max-height:48px; max-width:170px; display:block;"></div>'
+    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.requesterSignUrl) + '" style="' + signImgStyle + '"></div>'
     : '<div style="' + signBoxStyle + '">ลงชื่อ........................................</div>';
   const revSignHtml = pr.reviewerSignUrl
-    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.reviewerSignUrl) + '" style="max-height:48px; max-width:170px; display:block;"></div>'
+    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.reviewerSignUrl) + '" style="' + signImgStyle + '"></div>'
     : '<div style="' + signBoxStyle + '">ลงชื่อ........................................</div>';
   const revNameLine = pr.reviewerName ? '(' + escapeHtmlPR(pr.reviewerName) + ')' : '(...........................................)';
   const revDateLine = pr.reviewDate ? 'วันที่ ' + formatThaiShortDate(pr.reviewDate) : 'วันที่ ......../......../........';
   const appSignHtml = pr.approverSignUrl
-    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.approverSignUrl) + '" style="max-height:48px; max-width:170px; display:block;"></div>'
+    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.approverSignUrl) + '" style="' + signImgStyle + '"></div>'
     : '<div style="' + signBoxStyle + '">ลงชื่อ........................................</div>';
+
 
 
   return (
@@ -804,11 +821,14 @@ function buildPRA4DocumentHtml(pr) {
         '<tr><td style="border:1px solid #9ca3af; padding:5px 8px;">หัก ภาษี ณ ที่จ่าย (' + (pr.whtRate || 0) + '%)</td><td align="right" style="border:1px solid #9ca3af; padding:5px 8px;">-' + fmtMoney(whtAmount) + '</td></tr>' +
         '<tr style="background:#f3f4f6;"><td style="border:1px solid #9ca3af; padding:5px 8px;"><b>ยอดจ่ายชำระสุทธิ / NET PAYABLE</b></td><td align="right" style="border:1px solid #9ca3af; padding:5px 8px;"><b style="font-size:13px;">' + fmtMoney(netTotal) + '</b></td></tr>' +
       '</table>' +
-      '<div style="display:flex; justify-content:space-between; gap:14px; margin-top:22px;">' +
-        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้เสนอขอซื้อ / ผู้เบิก</b>' + reqSignHtml + '<div>(' + escapeHtmlPR(pr.requesterName) + ')</div><div>วันที่ ' + formatThaiShortDate(pr.docDate) + '</div></div>' +
-        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี</b>' + revSignHtml + '<div>' + revNameLine + '</div><div>' + revDateLine + '</div></div>' +
-        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้อนุมัติสั่งซื้อ / จ่ายเงิน</b>' + appSignHtml + '<div>(' + escapeHtmlPR(pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน') + ')</div><div>กรรมการผู้จัดการ</div></div>' +
-      '</div>' +
+      '<table style="width:100%; table-layout:fixed; border-collapse:collapse; margin-top:22px;">' +
+        '<tr>' +
+          '<td style="width:33.33%; text-align:center; vertical-align:top; line-height:1.6; padding:0 6px;"><b>ผู้เสนอขอซื้อ / ผู้เบิก</b>' + reqSignHtml + '<div>(' + escapeHtmlPR(pr.requesterName) + ')</div><div>วันที่ ' + formatThaiShortDate(pr.docDate) + '</div></td>' +
+          '<td style="width:33.33%; text-align:center; vertical-align:top; line-height:1.6; padding:0 6px;"><b>ผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี</b>' + revSignHtml + '<div>' + revNameLine + '</div><div>' + revDateLine + '</div></td>' +
+          '<td style="width:33.33%; text-align:center; vertical-align:top; line-height:1.6; padding:0 6px;"><b>ผู้อนุมัติสั่งซื้อ / จ่ายเงิน</b>' + appSignHtml + '<div>(' + escapeHtmlPR(pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน') + ')</div><div>กรรมการผู้จัดการ</div></td>' +
+        '</tr>' +
+      '</table>' +
+
     '</div>'
   );
 }
