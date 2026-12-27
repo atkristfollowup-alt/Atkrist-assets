@@ -4,7 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=980">
   <title>ระบบทะเบียนทรัพย์สินบริษัท - ATKRIST</title>
+  <style>
+    html.standalone-mode .top-banner,
+    html.standalone-mode .wrapper { display: none !important; }
+    html.standalone-mode body { background: #111827; }
+    .standalone-only { display: none; }
+    html.standalone-mode .standalone-only { display: inline-block; }
+  </style>
   <script>
+    (function(){
+      var p = new URLSearchParams(window.location.search);
+      if (p.get('viewPr') || p.get('approvePr')) {
+        document.documentElement.classList.add('standalone-mode');
+      }
+    })();
     window._APP_V = Date.now();
     (function(){
       var l = document.createElement('link');
@@ -18,6 +31,7 @@
     })();
   </script>
 </head>
+
 
 <body>
 <div class="top-banner">
