@@ -90,20 +90,40 @@
           <div class="urgent-note">-- กรุณาตรวจสอบรหัสทรัพย์สินและรูปภาพอุปกรณ์ให้ถูกต้องก่อนทำรายการ --</div>
         </div>
 
-        <div class="form-row">
-          <span class="form-label">หมวดหมู่ :</span>
-          <select id="s-cat" style="width:150px;"><option value="">ทั้งหมด</option><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option></select>
-          <span class="form-label" style="width:65px;">สถานะ :</span>
-          <select id="s-status" style="width:140px;"><option value="">ทั้งหมด</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option></select>
-        </div>
-          <div class="form-row">
-            <span class="form-label">รหัสทรัพย์สิน :</span>
-            <input type="text" id="s-id" placeholder="เช่น IT-001" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') filterAssets()" style="width:170px; text-transform:uppercase;">
-            <span class="form-label" style="min-width:95px;">ชื่อ/Serial :</span>
-            <input type="text" id="s-kw" placeholder="เช่น Dell" onkeydown="if(event.key==='Enter') filterAssets()" style="width:170px;">
+        <div class="reg-card">
+          <b>ตัวกรองค้นหาทะเบียนทรัพย์สิน</b>
+          <div class="form-grid-sym">
+            <div class="form-field">
+              <span class="form-field-label">หมวดหมู่ :</span>
+              <div class="form-field-control">
+                <select id="s-cat"><option value="">ทั้งหมด</option><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option></select>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">สถานะ :</span>
+              <div class="form-field-control">
+                <select id="s-status"><option value="">ทั้งหมด</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option></select>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">รหัสทรัพย์สิน :</span>
+              <div class="form-field-control">
+                <input type="text" id="s-id" placeholder="เช่น IT-001" oninput="this.value = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') filterAssets()" style="text-transform:uppercase;">
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">ชื่อ / Serial :</span>
+              <div class="form-field-control">
+                <input type="text" id="s-kw" placeholder="เช่น Dell" onkeydown="if(event.key==='Enter') filterAssets()">
+              </div>
+            </div>
+          </div>
+          <div class="form-actions-aligned">
             <button class="btn" onclick="filterAssets()">ค้นหา</button>
             <button class="btn btn-scan" onclick="toggleScanner('s-id', true)">สแกน QR / บาร์โค้ด</button>
           </div>
+        </div>
+
 
 
         <div id="scanner-wrapper" class="scanner-modal">
@@ -310,20 +330,36 @@
       <div id="page-audit" class="section-page">
         <div class="page-title">บันทึกผลการตรวจนับ / แจ้งปัญหาทรัพย์สิน</div>
         <div id="thai-date" style="font-weight:bold; margin-bottom:10px; color:#d95d14;"></div>
-        <div class="form-row">
-          <textarea id="a-msg" rows="6" style="width:100%; max-width:650px;" maxlength="2048" oninput="countChars()" placeholder="พิมพ์รายละเอียดการตรวจนับ หรือแจ้งปัญหาทรัพย์สินชำรุด/สูญหาย..."></textarea>
-        </div>
-        <div class="form-row">
-          <span class="form-label">หัวข้อเรื่อง :</span>
-          <select id="a-topic"><option>ตรวจนับทรัพย์สินประจำรอบ</option><option>แจ้งทรัพย์สินชำรุด/เสียหาย</option><option>แจ้งทรัพย์สินสูญหาย</option><option>ข้อเสนอแนะอื่นๆ</option></select>
-          <span class="form-label" style="width:75px;">ผู้บันทึก :</span><input type="text" id="a-inspector" placeholder="ระบุชื่อผู้บันทึก" style="width:180px;">
-        </div>
-        <div class="form-row">
-          <span>จำนวนตัวอักษร (สูงสุด 2048): </span>
-          <input type="text" id="char-count" value="0" readonly style="width:55px; text-align:center;">
-          <button class="btn" onclick="sendAudit()">ส่งข้อความ</button>
+        <div class="reg-card">
+          <b>แบบฟอร์มบันทึกผลการตรวจนับ / แจ้งเหตุ</b>
+          <div class="form-grid-sym">
+            <div class="form-field">
+              <span class="form-field-label">หัวข้อเรื่อง :</span>
+              <div class="form-field-control">
+                <select id="a-topic"><option>ตรวจนับทรัพย์สินประจำรอบ</option><option>แจ้งทรัพย์สินชำรุด/เสียหาย</option><option>แจ้งทรัพย์สินสูญหาย</option><option>ข้อเสนอแนะอื่นๆ</option></select>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">ผู้บันทึก :</span>
+              <div class="form-field-control"><input type="text" id="a-inspector" placeholder="ระบุชื่อผู้บันทึก"></div>
+            </div>
+            <div class="form-field full align-top">
+              <span class="form-field-label">รายละเอียด :</span>
+              <div class="form-field-control">
+                <textarea id="a-msg" rows="5" maxlength="2048" oninput="countChars()" placeholder="พิมพ์รายละเอียดการตรวจนับ หรือแจ้งปัญหาทรัพย์สินชำรุด/สูญหาย..."></textarea>
+                <div style="margin-top:6px; font-size:12px; color:#4b4f56; display:flex; align-items:center; gap:6px;">
+                  <span>จำนวนตัวอักษร (สูงสุด 2048):</span>
+                  <input type="text" id="char-count" value="0" readonly style="width:55px; height:26px; text-align:center;">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions-aligned">
+            <button class="btn" onclick="sendAudit()">ส่งข้อความ</button>
+          </div>
         </div>
       </div>
+
 
       <div id="page-pr-create" class="section-page">
         <div class="page-title">ใบเสนอขอซื้อทรัพย์สิน (รหัสแบบฟอร์ม: FM-PUR-01 Rev.00)</div>
@@ -468,30 +504,37 @@
 
         <div class="reg-card">
           <b>3. แนบหลักฐานประกอบ &amp; ลงลายมือชื่อผู้เสนอขอซื้อ</b>
-          <div class="form-row" style="margin-top:10px; flex-wrap:wrap;">
-            <span class="form-label">แนบใบเสนอราคา/บิล :</span>
-            <input type="file" id="pr-photos" accept="image/*" multiple onchange="previewPRFiles(this)" style="display:none;">
-            <button type="button" class="btn btn-scan" onclick="document.getElementById('pr-photos').click()">📎 เลือกรูปหลักฐาน / ใบเสนอราคา</button>
-            <span id="pr-photo-count" style="font-size:13px; color:#007a5e; font-weight:bold;"></span>
-          </div>
+          <div class="form-grid-sym">
+            <div class="form-field full align-top">
+              <span class="form-field-label">แนบใบเสนอราคา/บิล :</span>
+              <div class="form-field-control">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <input type="file" id="pr-photos" accept="image/*" multiple onchange="previewPRFiles(this)" style="display:none;">
+                  <button type="button" class="btn btn-scan" onclick="document.getElementById('pr-photos').click()">📎 เลือกรูปหลักฐาน / ใบเสนอราคา</button>
+                  <span id="pr-photo-count" style="font-size:13px; color:#007a5e; font-weight:bold;"></span>
+                </div>
+                <div id="pr-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+              </div>
+            </div>
 
-          <div id="pr-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;"></div>
-
-          <div style="margin-top:8px;">
-            <div style="font-weight:bold; margin-bottom:6px;">วาดลายมือชื่อผู้เสนอขอซื้อ <span class="req-star">*</span> :</div>
-            <canvas id="pr-req-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
-            <input type="file" id="pr-req-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-req-sign-canvas')">
-            <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-req-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
-              <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-req-sign-canvas')">ล้างลายเซ็น</button>
+            <div class="form-field full align-top">
+              <span class="form-field-label">ลายมือชื่อผู้ขอซื้อ <span class="req-star">*</span> :</span>
+              <div class="form-field-control">
+                <canvas id="pr-req-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block; max-width:100%;"></canvas>
+                <input type="file" id="pr-req-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-req-sign-canvas')">
+                <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-req-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
+                  <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-req-sign-canvas')">ล้างลายเซ็น</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div style="margin-top:16px;">
+          <div class="form-actions-aligned">
             <button type="button" class="btn" id="btn-submit-pr" onclick="submitPurchaseRequest()">บันทึกใบเสนอขอซื้อเข้าระบบ</button>
-
           </div>
         </div>
+
       </div>
 
       <div id="page-pr-list" class="section-page">
