@@ -522,12 +522,20 @@ function renderAdminPRTable(list) {
     const tdAct = document.createElement('td');
     tdAct.style.whiteSpace = 'nowrap';
 
+    const btnRev = document.createElement('button');
+    btnRev.className = 'btn';
+    btnRev.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px; background:#0284c7; border-color:#0369a1;';
+    btnRev.innerText = '🔍 บัญชีตรวจ';
+    btnRev.onclick = function() { openPRApproveModal(pr, 'review'); };
+    tdAct.appendChild(btnRev);
+
     const btnApr = document.createElement('button');
     btnApr.className = 'btn';
     btnApr.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px;';
-    btnApr.innerText = 'อนุมัติ/เซ็น';
-    btnApr.onclick = function() { openPRApproveModal(pr); };
+    btnApr.innerText = '✍️ ผู้บริหารอนุมัติ';
+    btnApr.onclick = function() { openPRApproveModal(pr, 'approve'); };
     tdAct.appendChild(btnApr);
+
 
     const btnPrt = document.createElement('button');
     btnPrt.className = 'btn btn-scan';
