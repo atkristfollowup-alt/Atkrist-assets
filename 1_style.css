@@ -255,6 +255,93 @@ table.erp-table tr:nth-child(even) { background: #f9fafb; }
   }
 }
 
+/* =========================================================================
+   ADMIN SECTION 3: ASSET TABLE & SYMMETRICAL FILTER BAR
+   ========================================================================= */
+.adm-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-filter-bar .adm-filter-kw {
+  flex: 2 1 200px;
+  height: var(--control-h);
+}
+
+.adm-filter-bar select {
+  flex: 1 1 125px;
+  height: var(--control-h);
+}
+
+.adm-filter-bar .adm-filter-period,
+.adm-filter-bar .adm-filter-year {
+  background: #fff7ed;
+  border-color: #f7941d;
+  font-weight: bold;
+  color: #9a3412;
+}
+
+.adm-filter-bar .adm-filter-period {
+  flex: 1.3 1 165px;
+}
+
+.adm-filter-bar .adm-filter-year {
+  flex: 0 0 105px;
+}
+
+table.adm-assets-table th,
+table.adm-assets-table td {
+  white-space: nowrap;
+  vertical-align: middle;
+  padding: 9px 10px;
+}
+
+table.adm-assets-table td.col-name {
+  white-space: normal;
+  min-width: 190px;
+  max-width: 280px;
+  line-height: 1.4;
+  color: #1f2937;
+}
+
+table.adm-assets-table td.col-id {
+  font-weight: bold;
+  color: #111827;
+  letter-spacing: 0.2px;
+}
+
+table.adm-assets-table td.col-sn {
+  font-family: Consolas, Monaco, monospace;
+  font-size: 12.5px;
+  color: #374151;
+}
+
+table.adm-assets-table td.col-cost {
+  font-weight: bold;
+  color: #111827;
+  text-align: right;
+}
+
+.st-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.st-active { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.st-free   { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+.st-wait   { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.st-repair { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+.st-dispose{ background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+
 
 
 
