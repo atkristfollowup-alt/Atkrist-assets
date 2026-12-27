@@ -260,25 +260,43 @@
 
       <div id="page-request" class="section-page">
         <div class="page-title">ยื่นคำร้องจัดการทรัพย์สินออนไลน์</div>
-        <div class="form-row">
-          <span class="form-label">ประเภทคำร้อง :</span>
-          <select id="r-type"><option>ขอเบิกทรัพย์สินใหม่</option><option>ขอโอนย้ายผู้รับผิดชอบ</option><option>แจ้งซ่อมทรัพย์สิน</option><option>ขอตัดจำหน่าย</option></select>
-        </div>
-        <div class="form-row">
-          <span class="form-label">รหัสทรัพย์สิน :</span><input type="text" id="r-id" placeholder="เช่น IT-001" style="width:120px;">
-          <span class="form-label" style="width:95px;">ชื่อทรัพย์สิน :</span><input type="text" id="r-name" placeholder="ระบุชื่ออุปกรณ์" style="width:180px;">
-          <span class="form-label" style="width:55px;">จำนวน :</span><input type="number" id="r-qty" value="1" min="1" style="width:60px;">
-        </div>
-        <div class="form-row">
-          <span class="form-label">เหตุผลการขอ :</span><input type="text" id="r-reason" style="width:420px;" placeholder="ระบุเหตุผลหรืออาการเสีย">
-        </div>
-        <div class="form-row">
-          <span class="form-label">ข้อมูลติดต่อ <span class="req-star">*</span> :</span>
-          <input type="text" id="r-contact" style="width:300px;" placeholder="ชื่อผู้ขอ / เบอร์โทร / อีเมล (บังคับกรอก)">
-          <button class="btn" onclick="sendRequest()">ส่งคำร้อง</button>
+        <div class="reg-card">
+          <b>รายละเอียดคำร้องขอจัดการทรัพย์สิน</b>
+          <div class="form-grid-sym">
+            <div class="form-field">
+              <span class="form-field-label">ประเภทคำร้อง :</span>
+              <div class="form-field-control">
+                <select id="r-type"><option>ขอเบิกทรัพย์สินใหม่</option><option>ขอโอนย้ายผู้รับผิดชอบ</option><option>แจ้งซ่อมทรัพย์สิน</option><option>ขอตัดจำหน่าย</option></select>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">จำนวน :</span>
+              <div class="form-field-control"><input type="number" id="r-qty" value="1" min="1"></div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">รหัสทรัพย์สิน :</span>
+              <div class="form-field-control"><input type="text" id="r-id" placeholder="เช่น IT-001" oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase;"></div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">ชื่อทรัพย์สิน :</span>
+              <div class="form-field-control"><input type="text" id="r-name" placeholder="ระบุชื่ออุปกรณ์"></div>
+            </div>
+            <div class="form-field full">
+              <span class="form-field-label">เหตุผลการขอ :</span>
+              <div class="form-field-control"><input type="text" id="r-reason" placeholder="ระบุเหตุผลหรืออาการเสีย"></div>
+            </div>
+            <div class="form-field full">
+              <span class="form-field-label">ข้อมูลติดต่อ <span class="req-star">*</span> :</span>
+              <div class="form-field-control"><input type="text" id="r-contact" placeholder="ชื่อผู้ขอ / เบอร์โทร / อีเมล (บังคับกรอก)"></div>
+            </div>
+          </div>
+          <div class="form-actions-aligned">
+            <button class="btn" onclick="sendRequest()">ส่งคำร้อง</button>
+          </div>
         </div>
         <div class="guide-box"><span class="req-star">*</span> ข้อมูลสำคัญที่ต้องระบุ เพื่อความรวดเร็วในการดำเนินการ</div>
       </div>
+
 
       <div id="page-status" class="section-page">
         <div class="page-title">ติดตามสถานะคำร้อง</div>
@@ -311,53 +329,75 @@
         <div class="page-title">ใบเสนอขอซื้อทรัพย์สิน (รหัสแบบฟอร์ม: FM-PUR-01 Rev.00)</div>
         <div class="reg-card">
           <b>1. ข้อมูลผู้เสนอขอซื้อ &amp; รายละเอียดการจัดหา</b>
-          <div class="form-row" style="margin-top:10px; flex-wrap:wrap;">
-            <span class="form-label">ประเภทคำขอ <span class="req-star">*</span> :</span>
-            <select id="pr-req-type" style="width:240px;">
-              <option value="ขออนุมัติจัดซื้อใหม่ (ล่วงหน้า)">ขออนุมัติจัดซื้อใหม่ (ล่วงหน้า)</option>
-              <option value="ขออนุมัติรับรองและคืนเงินสำรองจ่าย">ขออนุมัติรับรองและคืนเงินสำรองจ่าย (ซื้อแล้ว)</option>
-            </select>
-            <span class="form-label" style="min-width:110px;">วันที่เอกสาร :</span>
-            <input type="text" id="pr-doc-date" placeholder="YYYY-MM-DD" style="width:130px;">
-          </div>
-          <div class="form-row" style="flex-wrap:wrap;">
-            <span class="form-label">วัตถุประสงค์การจัดซื้อ <span class="req-star">*</span> :</span>
+          <div class="form-grid-sym">
+            <div class="form-field">
+              <span class="form-field-label">ประเภทคำขอ <span class="req-star">*</span> :</span>
+              <div class="form-field-control">
+                <select id="pr-req-type">
+                  <option value="ขออนุมัติจัดซื้อใหม่ (ล่วงหน้า)">ขออนุมัติจัดซื้อใหม่ (ล่วงหน้า)</option>
+                  <option value="ขออนุมัติรับรองและคืนเงินสำรองจ่าย">ขออนุมัติรับรองและคืนเงินสำรองจ่าย (ซื้อแล้ว)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">วันที่เอกสาร :</span>
+              <div class="form-field-control"><input type="text" id="pr-doc-date" placeholder="YYYY-MM-DD"></div>
+            </div>
 
-            <select id="pr-obj-type" style="width:240px;">
-              <option value="ซื้อใหม่เพิ่มประสิทธิภาพ">ซื้อใหม่เพิ่มประสิทธิภาพ</option>
-              <option value="ทดแทนของเดิมที่ชำรุด">ทดแทนของเดิมที่ชำรุด</option>
-              <option value="ใช้ในโครงการลูกค้า">ใช้ในโครงการลูกค้า</option>
-            </select>
-            <span class="form-label" style="min-width:110px;">หมวดทรัพย์สิน :</span>
-            <select id="pr-cat" style="width:160px;">
-              <option value="IT">IT</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option>
-            </select>
-          </div>
-          <div class="form-row" style="flex-wrap:wrap;">
-            <span class="form-label">ชื่อผู้ขอซื้อ <span class="req-star">*</span> :</span>
-            <input type="text" id="pr-requester" placeholder="ระบุชื่อ-นามสกุลผู้ขอซื้อ" style="width:240px;">
-            <span class="form-label" style="min-width:110px;">แผนก / ฝ่าย <span class="req-star">*</span> :</span>
-            <input type="text" id="pr-dept" placeholder="เช่น วิศวกรรม / บัญชี" style="width:190px;">
-          </div>
-          <div class="form-row" style="flex-wrap:wrap;">
-            <span class="form-label">วันที่ต้องการใช้งาน :</span>
-            <input type="text" id="pr-req-date" placeholder="เช่น 2026-12-30" style="width:150px;">
-            <span class="form-label" style="min-width:115px;">เงื่อนไขชำระเงิน :</span>
-            <select id="pr-pay-term" style="width:170px;">
-              <option value="โอนเงิน">โอนเงิน</option>
-              <option value="เงินสด / สำรองจ่าย">เงินสด / สำรองจ่าย</option>
-              <option value="เครดิต 30 วัน">เครดิต 30 วัน</option>
-            </select>
-          </div>
-          <div class="form-row" style="flex-wrap:wrap;">
-            <span class="form-label">ร้านค้า / ซัพพลายเออร์ :</span>
-            <input type="text" id="pr-vendor" placeholder="เช่น บริษัท แอดไวซ์ ไอที อินฟินิท จำกัด (มหาชน)" style="width:450px;">
-          </div>
-          <div class="form-row" style="flex-wrap:wrap;">
-            <span class="form-label">เหตุผลความจำเป็น <span class="req-star">*</span> :</span>
-            <input type="text" id="pr-reason" placeholder="ระบุเหตุผลการใช้งาน หรือโครงการที่เกี่ยวข้อง" style="width:450px;">
+            <div class="form-field">
+              <span class="form-field-label">วัตถุประสงค์การจัดซื้อ <span class="req-star">*</span> :</span>
+              <div class="form-field-control">
+                <select id="pr-obj-type">
+                  <option value="ซื้อใหม่เพิ่มประสิทธิภาพ">ซื้อใหม่เพิ่มประสิทธิภาพ</option>
+                  <option value="ทดแทนของเดิมที่ชำรุด">ทดแทนของเดิมที่ชำรุด</option>
+                  <option value="ใช้ในโครงการลูกค้า">ใช้ในโครงการลูกค้า</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">หมวดทรัพย์สิน :</span>
+              <div class="form-field-control">
+                <select id="pr-cat">
+                  <option value="IT">IT</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="form-field-label">ชื่อผู้ขอซื้อ <span class="req-star">*</span> :</span>
+              <div class="form-field-control"><input type="text" id="pr-requester" placeholder="ระบุชื่อ-นามสกุลผู้ขอซื้อ"></div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">แผนก / ฝ่าย <span class="req-star">*</span> :</span>
+              <div class="form-field-control"><input type="text" id="pr-dept" placeholder="เช่น วิศวกรรม / บัญชี"></div>
+            </div>
+
+            <div class="form-field">
+              <span class="form-field-label">วันที่ต้องการใช้งาน :</span>
+              <div class="form-field-control"><input type="text" id="pr-req-date" placeholder="เช่น 2026-12-30"></div>
+            </div>
+            <div class="form-field">
+              <span class="form-field-label">เงื่อนไขชำระเงิน :</span>
+              <div class="form-field-control">
+                <select id="pr-pay-term">
+                  <option value="โอนเงิน">โอนเงิน</option>
+                  <option value="เงินสด / สำรองจ่าย">เงินสด / สำรองจ่าย</option>
+                  <option value="เครดิต 30 วัน">เครดิต 30 วัน</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field full">
+              <span class="form-field-label">ร้านค้า / ซัพพลายเออร์ :</span>
+              <div class="form-field-control"><input type="text" id="pr-vendor" placeholder="เช่น บริษัท แอดไวซ์ ไอที อินฟินิท จำกัด (มหาชน)"></div>
+            </div>
+            <div class="form-field full">
+              <span class="form-field-label">เหตุผลความจำเป็น <span class="req-star">*</span> :</span>
+              <div class="form-field-control"><input type="text" id="pr-reason" placeholder="ระบุเหตุผลการใช้งาน หรือโครงการที่เกี่ยวข้อง"></div>
+            </div>
           </div>
         </div>
+
 
         <div class="reg-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -508,45 +548,84 @@
               <button class="btn" onclick="runBackupDrive()">สำรองโค้ดลง Google Drive</button>
             </div>
 
-            <div class="form-row" style="margin-top:12px;">
-              <span class="form-label">หมวดหมู่ :</span>
-              <select id="n-cat" onchange="genNextId()" style="width:150px;"><option value="IT">IT</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
-              <span class="form-label" style="width:105px;">รหัสทรัพย์สิน :</span>
-              <input type="text" id="n-id" placeholder="สร้างอัตโนมัติ" style="width:120px;">
+            <div class="form-grid-sym">
+              <div class="form-field">
+                <span class="form-field-label">หมวดหมู่ :</span>
+                <div class="form-field-control">
+                  <select id="n-cat" onchange="genNextId()"><option value="IT">IT</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option></select>
+                </div>
+              </div>
+              <div class="form-field">
+                <span class="form-field-label">รหัสทรัพย์สิน :</span>
+                <div class="form-field-control"><input type="text" id="n-id" placeholder="สร้างอัตโนมัติ"></div>
+              </div>
+
+              <div class="form-field">
+                <span class="form-field-label">ชื่อทรัพย์สิน <span class="req-star">*</span> :</span>
+                <div class="form-field-control"><input type="text" id="n-name" list="asset-name-list" placeholder="เลือกหรือพิมพ์ชื่ออุปกรณ์"></div>
+              </div>
+              <div class="form-field">
+                <span class="form-field-label">Serial No. :</span>
+                <div class="form-field-control"><input type="text" id="n-serial" oninput="this.value = this.value.toUpperCase()" style="text-transform:uppercase;"></div>
+              </div>
+
+              <div class="form-field">
+                <span class="form-field-label">สถานะอุปกรณ์ :</span>
+                <div class="form-field-control">
+                  <select id="n-status">
+                    <option value="ใช้งานอยู่">ใช้งานอยู่ (พนักงานถือครองอยู่)</option>
+                    <option value="ว่าง">ว่าง (เก็บเข้าคลังส่วนกลาง)</option>
+                    <option value="รอซ่อม">รอซ่อม (อุปกรณ์ชำรุด/พัง)</option>
+                    <option value="ตัดจำหน่าย">ตัดจำหน่าย (เลิกใช้งานถาวร)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-field">
+                <span class="form-field-label">วันที่ซื้อ (ค.ศ.) :</span>
+                <div class="form-field-control"><input type="text" id="n-date" placeholder="2026-12-25"></div>
+              </div>
+
+              <div class="form-field">
+                <span class="form-field-label">ราคาทุน :</span>
+                <div class="form-field-control"><input type="number" id="n-cost" value="0"></div>
+              </div>
+              <div class="form-field">
+                <span class="form-field-label">อายุใช้งาน (ปี) :</span>
+                <div class="form-field-control"><input type="number" id="n-life" value="3"></div>
+              </div>
+
+              <div class="form-field">
+                <span class="form-field-label">รหัสพนักงาน :</span>
+                <div class="form-field-control"><input type="text" id="n-empid" placeholder="เช่น EMP-001"></div>
+              </div>
+              <div class="form-field">
+                <span class="form-field-label">ผู้ถือครอง :</span>
+                <div class="form-field-control"><input type="text" id="n-holder" placeholder="ระบุชื่อผู้ถือครอง"></div>
+              </div>
+
+              <div class="form-field">
+                <span class="form-field-label">แผนก :</span>
+                <div class="form-field-control"><input type="text" id="n-dept" placeholder="เช่น วิศวกรรม / บัญชี"></div>
+              </div>
+              <div class="form-field">
+                <span class="form-field-label">สถานที่เก็บ :</span>
+                <div class="form-field-control"><input type="text" id="n-loc" placeholder="เช่น ชั้น 2"></div>
+              </div>
+
+              <div class="form-field full">
+                <span class="form-field-label">รูปภาพทรัพย์สิน :</span>
+                <div class="form-field-control" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <input type="file" id="n-photo" accept="image/*" multiple style="font-size:13px;">
+                  <span style="font-size:12px; color:#6b7280;">(เลือกได้ไม่จำกัดจำนวนรูป)</span>
+                </div>
+              </div>
             </div>
-          <div class="form-row">
-            <span class="form-label">ชื่อทรัพย์สิน <span class="req-star">*</span> :</span><input type="text" id="n-name" list="asset-name-list" placeholder="เลือกหรือพิมพ์ชื่ออุปกรณ์" style="width:210px;">
-            <span class="form-label" style="min-width:90px;">Serial No. :</span><input type="text" id="n-serial" oninput="this.value = this.value.toUpperCase()" style="width:140px; text-transform:uppercase;">
+
+            <div class="form-actions-aligned">
+              <button class="btn" id="btn-save-asset" onclick="saveNewAsset()">บันทึกทรัพย์สินใหม่</button>
+            </div>
           </div>
-            <div class="form-row">
-              <span class="form-label">สถานะอุปกรณ์ :</span>
-              <select id="n-status" style="width:240px;">
-                <option value="ใช้งานอยู่">ใช้งานอยู่ (พนักงานถือครองอยู่)</option>
-                <option value="ว่าง">ว่าง (เก็บเข้าคลังส่วนกลาง)</option>
-                <option value="รอซ่อม">รอซ่อม (อุปกรณ์ชำรุด/พัง)</option>
-                <option value="ตัดจำหน่าย">ตัดจำหน่าย (เลิกใช้งานถาวร)</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <span class="form-label">วันที่ซื้อ (ค.ศ.) :</span><input type="text" id="n-date" placeholder="2026-12-25" style="width:110px;">
-              <span class="form-label" style="width:65px;">ราคาทุน :</span><input type="number" id="n-cost" value="0" style="width:100px;">
-              <span class="form-label" style="width:95px;">อายุใช้งาน(ปี) :</span><input type="number" id="n-life" value="3" style="width:55px;">
-            </div>
-            <div class="form-row">
-              <span class="form-label">รหัสพนักงาน :</span><input type="text" id="n-empid" placeholder="เช่น EMP-001" style="width:110px;">
-              <span class="form-label" style="width:85px;">ผู้ถือครอง :</span><input type="text" id="n-holder" style="width:150px;">
-            </div>
-            <div class="form-row">
-              <span class="form-label">แผนก :</span><input type="text" id="n-dept" style="width:130px;">
-              <span class="form-label" style="width:85px;">สถานที่เก็บ :</span><input type="text" id="n-loc" style="width:140px;">
-            </div>
-            <div class="form-row">
-              <span class="form-label">รูปภาพทรัพย์สิน :</span>
-              <input type="file" id="n-photo" accept="image/*" multiple style="font-size:13px;">
-              <span style="font-size:12px; color:#6b7280;">(เลือกได้ไม่จำกัดจำนวนรูป)</span>
-            </div>
-            <button class="btn" id="btn-save-asset" onclick="saveNewAsset()">บันทึกทรัพย์สินใหม่</button>
-          </div>
+
 
           <div class="reg-card" style="max-width:100%;">
             <div class="admin-sec-title">2. อนุมัติ / อัปเดตสถานะคำร้องพนักงาน</div>
@@ -577,7 +656,7 @@
               <select id="adm-search-status" onchange="renderAdminAssets()" style="width:125px;">
                 <option value="">ทุกสถานะ</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option>
               </select>
-              <select id="adm-report-period" onchange="toggleAdminReportYear()" style="width:145px; background:#fff7ed; border-color:#f7941d; font-weight:bold;">
+              <select id="adm-report-period" onchange="toggleAdminReportYear()" style="width:175px; background:#fff7ed; border-color:#f7941d; font-weight:bold;">
                 <option value="CURRENT">งวด: ณ ปัจจุบัน</option>
                 <option value="Q1">ไตรมาส 1 (ม.ค.-มี.ค.)</option>
                 <option value="Q2">ไตรมาส 2 (เม.ย.-มิ.ย.)</option>
