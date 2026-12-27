@@ -453,3 +453,140 @@ async function submitPRApproval() {
     for (let i = 0; i < files.length; i++) {
       btn.innerText = 'อัปโหลดหลักฐานเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
       const img = await compressFileAsync(files[i]);
+      await apiPost({
+        action: 'appendPRPhoto',
+        prId: prId,
+        photoBase64: img.base64,
+        photoName: img.name
+      });
+    }
+
+    btn.disabled = false;
+    btn.innerText = 'บันทึกผลการอนุมัติ';
+    closePRApproveModal();
+    alert('บันทึกผลการพิจารณาอนุมัติ ' + prId + ' เรียบร้อยแล้ว');
+    loadPurchaseRequests();
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerText = 'บันทึกผลการอนุมัติ';
+    alert(err.message);
+  }
+}
+
+// --- 7. โอนรายการจัดซื้อเข้าทะเบียนทรัพย์สินอัตโนมัติ ---
+function importPRToAssetDB(prId) {
+  if (!confirm('ยืนยันการโอนรายการสินค้าจากใบขอซื้อ ' + prId + ' เข้าสู่ทะเบียนทรัพย์สินบริษัท (Assets)?')) return;
+  const actor = prompt('ระบุชื่อแอดมินผู้ดำเนินการโอนข้อมูล:', 'Admin');
+  if (!actor || !actor.trim()) return;
+
+  apiPost({ action: 'importPRToAssets', prId: prId, actor: actor.trim(), token: adminToken })
+    .then(function(res) {
+      alert('โอนเข้าทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินที่สร้างใหม่: ' + (res.assetIds || []).join(', '));
+      loadPurchaseRequests();
+      if (typeof loadAssets === 'function') loadAssets();
+    })
+    .catch(function(err) { alert(err.message); });
+}
+
+// --- 8. พิมพ์เอกสารใบเสนอขอซื้อขนาด A4 (FM-PUR-01 Rev.00) ---
+function printPurchaseRequestA4(pr) {
+  let items = [];
+  try {
+    items = typeof pr.items === 'string' ? JSON.parse(pr.items) : (pr.items || []);
+  } catch (e) { items = []; }
+
+  const logoImg = document.querySelector('#logo-container img');
+  const logoSrc = logoImg ? logoImg.src : '';
+  const vatLabel = pr.vatMode === 'include' ? 'รวม VAT 7% แล้ว' : (pr.vatMode === 'none' ? 'ไม่มี VAT' : 'แยก VAT 7%');
+
+  let rowsHtml = '';
+  for (let i = 0; i < Math.max(items.length, 6); i++) {
+    const it = items[i];
+    if (it) {
+      rowsHtml +=
+        '<tr>' +
+          '<td align="center">' + (i + 1) + '</td>' +
+          '<td>' + escapeHtmlPR(it.name) + '</td>' +
+          '<td align="center">' + it.qty + '</td>' +
+          '<td align="right">' + Number(it.unitPrice || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
+          '<td align="right">' + Number(it.total || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
+        '</tr>';
+    } else {
+      rowsHtml += '<tr><td align="center">&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
+    }
+  }
+
+  const reqSignHtml = pr.requesterSignUrl
+    ? '<img src="' + toDirectDriveImg(pr.requesterSignUrl) + '" style="max-height:55px; max-width:180px; display:block; margin:0 auto;">'
+    : '<div style="height:55px;"></div>';
+  const appSignHtml = pr.approverSignUrl
+    ? '<img src="' + toDirectDriveImg(pr.approverSignUrl) + '" style="max-height:55px; max-width:180px; display:block; margin:0 auto;">'
+    : '<div style="height:55px;"></div>';
+
+  const win = window.open('', '_blank', 'width=900,height=1100');
+  if (!win) { alert('กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์เอกสาร A4'); return; }
+
+  win.document.write(
+    '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>' + pr.prId + ' - FM-PUR-01</title>' +
+    '<style>' +
+      '@page { size: A4; margin: 12mm; }' +
+      'body { font-family: Tahoma, sans-serif; font-size: 12px; color: #111; margin: 0; padding: 0; }' +
+      '.a4-wrap { max-width: 780px; margin: 0 auto; }' +
+      '.head-box { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f7941d; padding-bottom: 8px; margin-bottom: 10px; }' +
+      '.doc-title { text-align: center; font-size: 16px; font-weight: bold; background: #2c2e33; color: #fff; padding: 6px; margin-bottom: 10px; border-radius: 3px; }' +
+      'table.info { width: 100%; border-collapse: collapse; margin-bottom: 10px; }' +
+      'table.info td { padding: 5px 8px; border: 1px solid #9ca3af; vertical-align: top; }' +
+      'table.items { width: 100%; border-collapse: collapse; margin-bottom: 10px; }' +
+      'table.items th { background: #4b4f56; color: #fff; padding: 6px 8px; border: 1px solid #6b7280; }' +
+      'table.items td { padding: 6px 8px; border: 1px solid #9ca3af; height: 22px; }' +
+      '.sign-grid { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; }' +
+      '.sign-box { flex: 1; border: 1px solid #9ca3af; padding: 10px; text-align: center; border-radius: 4px; }' +
+      '@media print { .no-print { display: none !important; } }' +
+    '</style></head><body><div class="a4-wrap">' +
+    '<div class="no-print" style="text-align:right; margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 18px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🖨️ สั่งพิมพ์เอกสาร A4</button></div>' +
+    '<div class="head-box">' +
+      '<div style="display:flex; align-items:center; gap:12px;">' +
+        (logoSrc ? '<img src="' + logoSrc + '" style="height:54px;">' : '') +
+        '<div><b style="font-size:15px;">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</b><br><span style="font-size:11px; color:#4b5563;">โทร. 02-731-0019 | เลขประจำตัวผู้เสียภาษี 0105549034319</span></div>' +
+      '</div>' +
+      '<div style="text-align:right; font-size:11px;"><b>รหัสแบบฟอร์ม: FM-PUR-01 Rev.00</b><br>เลขที่เอกสาร: <b>' + escapeHtmlPR(pr.prId) + '</b><br>วันที่เอกสาร: ' + escapeHtmlPR(pr.docDate) + '</div>' +
+    '</div>' +
+    '<div class="doc-title">ใบเสนอขอซื้อทรัพย์สิน / อุปกรณ์ (PURCHASE REQUISITION)</div>' +
+    '<table class="info">' +
+      '<tr><td width="50%"><b>ประเภทคำขอ:</b> ' + escapeHtmlPR(pr.requestType) + '</td><td width="50%"><b>วัตถุประสงค์:</b> ' + escapeHtmlPR(pr.objectiveType) + '</td></tr>' +
+      '<tr><td><b>ผู้เสนอขอซื้อ:</b> ' + escapeHtmlPR(pr.requesterName) + '</td><td><b>แผนก / ฝ่าย:</b> ' + escapeHtmlPR(pr.department) + '</td></tr>' +
+      '<tr><td><b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.assetCategory) + '</td><td><b>วันที่ต้องการใช้งาน:</b> ' + escapeHtmlPR(pr.requiredDate || '-') + '</td></tr>' +
+      '<tr><td><b>ร้านค้า / ซัพพลายเออร์:</b> ' + escapeHtmlPR(pr.vendorName || '-') + '</td><td><b>เงื่อนไขชำระเงิน:</b> ' + escapeHtmlPR(pr.paymentTerm || '-') + '</td></tr>' +
+      '<tr><td colspan="2"><b>เหตุผลความจำเป็น:</b> ' + escapeHtmlPR(pr.reasonDetail) + '</td></tr>' +
+    '</table>' +
+    '<table class="items">' +
+      '<thead><tr><th width="45">ลำดับ</th><th>รายการสินค้า / รุ่น / รหัส SKU</th><th width="65">จำนวน</th><th width="105" style="text-align:right;">ราคา/หน่วย</th><th width="115" style="text-align:right;">จำนวนเงิน</th></tr></thead>' +
+      '<tbody>' + rowsHtml + '</tbody>' +
+    '</table>' +
+    '<div style="display:flex; justify-content:space-between; gap:14px;">' +
+      '<div style="flex:1; border:1px solid #9ca3af; padding:8px; border-radius:3px;"><b>หมายเหตุ / ลิงก์อ้างอิง / ข้อมูลบัญชีรับเงินคืน:</b><br><div style="margin-top:4px; white-space:pre-wrap;">' + escapeHtmlPR(pr.referenceNote || '-') + '</div></div>' +
+      '<div style="width:290px;">' +
+        '<table class="info" style="margin-bottom:0;">' +
+          '<tr><td><b>รวมราคาสินค้า</b></td><td align="right">' + Number(pr.subTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td></tr>' +
+          '<tr><td><b>ส่วนลดท้ายบิล</b></td><td align="right">' + Number(pr.discount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td></tr>' +
+          '<tr><td><b>VAT 7% (' + vatLabel + ')</b></td><td align="right">' + Number(pr.vatAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td></tr>' +
+          '<tr><td><b>หัก ณ ที่จ่าย (' + (pr.whtRate || 0) + '%)</b></td><td align="right">' + Number(pr.whtAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td></tr>' +
+          '<tr style="background:#fff7ed;"><td><b>ยอดจ่ายชำระสุทธิ</b></td><td align="right"><b>' + Number(pr.netTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' บาท</b></td></tr>' +
+        '</table>' +
+      '</div>' +
+    '</div>' +
+    '<div style="text-align:right; font-weight:bold; margin-top:6px;">จำนวนเงินตัวอักษร: (' + numberToThaiBaht(pr.netTotal) + ')</div>' +
+    '<div class="sign-grid">' +
+      '<div class="sign-box"><b>ผู้เสนอขอซื้อ (Requested By)</b>' + reqSignHtml + '<div>(' + escapeHtmlPR(pr.requesterName) + ')</div><div>วันที่: ' + escapeHtmlPR(pr.docDate) + '</div></div>' +
+      '<div class="sign-box"><b>ผู้อนุมัติ (Approved By)</b>' + appSignHtml + '<div>(' + escapeHtmlPR(pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน') + ')</div><div>กรรมการผู้จัดการ | สถานะ: <b>' + escapeHtmlPR(pr.status) + '</b></div></div>' +
+    '</div>' +
+    '</div></body></html>'
+  );
+  win.document.close();
+}
+
+function escapeHtmlPR(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+
