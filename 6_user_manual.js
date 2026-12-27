@@ -1,6 +1,6 @@
 let currentEbookPage = 0;
 let isEbookFullscreen = false;
-const AI_AVATAR_URL = "https://google.com";
+const AI_AVATAR_URL = "https://googleusercontent.com";
 
 function toggleEbookFullscreen() {
   isEbookFullscreen = !isEbookFullscreen;
