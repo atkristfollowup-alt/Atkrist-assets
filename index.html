@@ -17,6 +17,7 @@
     html.standalone-mode .standalone-only { display: inline-block; }
   </style>
 
+  <link rel="stylesheet" href="1_style.css">
   <script>
     (function(){
       var p = new URLSearchParams(window.location.search);
@@ -30,6 +31,7 @@
       l.rel = 'stylesheet';
       l.href = '1_style.css?v=' + window._APP_V;
       document.head.appendChild(l);
+
 
       var s = document.createElement('script');
       s.src = "https://" + "unpkg.com" + "/html5-qrcode@2.3.8/html5-qrcode.min.js";
