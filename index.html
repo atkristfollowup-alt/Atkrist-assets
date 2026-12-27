@@ -38,8 +38,15 @@
       <a class="menu-item" onclick="showPage('page-request', this)">ยื่นคำร้องเบิก/โอน/ซ่อม</a>
       <a class="menu-item" onclick="showPage('page-status', this)">ติดตามสถานะคำร้อง</a>
       <a class="menu-item" onclick="showPage('page-audit', this)">บันทึกผลตรวจนับ/แจ้งซ่อม</a>
+
+      <div class="menu-header" style="margin-top:6px;">ระบบจัดซื้อทรัพย์สิน (ISO)</div>
+      <a class="menu-item" onclick="showPage('page-pr-create', this)">ใบเสนอขอซื้อ (FM-PUR-01)</a>
+      <a class="menu-item" onclick="showPage('page-pr-list', this)">ติดตามใบขอซื้อ &amp; พิมพ์ A4</a>
+
+      <div class="menu-header" style="margin-top:6px;">สำหรับผู้ดูแลระบบ</div>
       <a class="menu-item" onclick="showPage('page-admin', this)">[Admin] จัดการข้อมูล</a>
     </div>
+
     <div class="clock-box" id="live-clock">เวลา --:--:--</div>
   </div>
 
@@ -251,7 +258,160 @@
         </div>
       </div>
 
-      <div id="page-admin" class="section-page">
+      <div id="page-pr-create" class="section-page">
+        <div class="page-title">ใบเสนอขอซื้อทรัพย์สินมาตรฐาน ISO (รหัสแบบฟอร์ม: FM-PUR-01 Rev.00)</div>
+        <div class="reg-card">
+          <b>1. ข้อมูลผู้เสนอขอซื้อ &amp; รายละเอียดการจัดหา (ISO 9001 / ISO 55001)</b>
+          <div class="form-row" style="margin-top:10px; flex-wrap:wrap;">
+            <span class="form-label">ประเภทคำขอ <span class="req-star">*</span> :</span>
+            <select id="pr-req-type" style="width:240px;">
+              <option value="ขออนุมัติจัดซื้อใหม่ (ล่วงหน้า)">ขออนุมัติจัดซื้อใหม่ (ล่วงหน้า)</option>
+              <option value="ขออนุมัติรับรองและคืนเงินสำรองจ่าย">ขออนุมัติรับรองและคืนเงินสำรองจ่าย (ซื้อแล้ว)</option>
+            </select>
+            <span class="form-label" style="min-width:110px;">วันที่เอกสาร :</span>
+            <input type="text" id="pr-doc-date" placeholder="YYYY-MM-DD" style="width:130px;">
+          </div>
+          <div class="form-row" style="flex-wrap:wrap;">
+            <span class="form-label">วัตถุประสงค์ (ISO) <span class="req-star">*</span> :</span>
+            <select id="pr-obj-type" style="width:240px;">
+              <option value="ซื้อใหม่เพิ่มประสิทธิภาพ">ซื้อใหม่เพิ่มประสิทธิภาพ</option>
+              <option value="ทดแทนของเดิมที่ชำรุด">ทดแทนของเดิมที่ชำรุด</option>
+              <option value="ใช้ในโครงการลูกค้า">ใช้ในโครงการลูกค้า</option>
+            </select>
+            <span class="form-label" style="min-width:110px;">หมวดทรัพย์สิน :</span>
+            <select id="pr-cat" style="width:160px;">
+              <option value="IT">IT</option><option value="เฟอร์นิเจอร์">เฟอร์นิเจอร์</option><option value="เครื่องมือ/อุปกรณ์">เครื่องมือ/อุปกรณ์</option><option value="ยานพาหนะ">ยานพาหนะ</option><option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="form-row" style="flex-wrap:wrap;">
+            <span class="form-label">ชื่อผู้ขอซื้อ <span class="req-star">*</span> :</span>
+            <input type="text" id="pr-requester" placeholder="ระบุชื่อ-นามสกุลผู้ขอซื้อ" style="width:240px;">
+            <span class="form-label" style="min-width:110px;">แผนก / ฝ่าย <span class="req-star">*</span> :</span>
+            <input type="text" id="pr-dept" placeholder="เช่น วิศวกรรม / บัญชี" style="width:190px;">
+          </div>
+          <div class="form-row" style="flex-wrap:wrap;">
+            <span class="form-label">วันที่ต้องการใช้งาน :</span>
+            <input type="text" id="pr-req-date" placeholder="เช่น 2026-12-30" style="width:150px;">
+            <span class="form-label" style="min-width:115px;">เงื่อนไขชำระเงิน :</span>
+            <select id="pr-pay-term" style="width:170px;">
+              <option value="โอนเงิน">โอนเงิน</option>
+              <option value="เงินสด / สำรองจ่าย">เงินสด / สำรองจ่าย</option>
+              <option value="เครดิต 30 วัน">เครดิต 30 วัน</option>
+            </select>
+          </div>
+          <div class="form-row" style="flex-wrap:wrap;">
+            <span class="form-label">ร้านค้า / ซัพพลายเออร์ :</span>
+            <input type="text" id="pr-vendor" placeholder="เช่น บริษัท แอดไวซ์ ไอที อินฟินิท จำกัด (มหาชน)" style="width:450px;">
+          </div>
+          <div class="form-row" style="flex-wrap:wrap;">
+            <span class="form-label">เหตุผลความจำเป็น <span class="req-star">*</span> :</span>
+            <input type="text" id="pr-reason" placeholder="ระบุเหตุผลการใช้งาน หรือโครงการที่เกี่ยวข้อง" style="width:450px;">
+          </div>
+        </div>
+
+        <div class="reg-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>2. รายการสินค้า / ทรัพย์สินที่ขอซื้อ (ตารางมาตรฐาน 5 คอลัมน์)</b>
+            <button type="button" class="btn btn-scan" onclick="addPRItemRow()">+ เพิ่มรายการสินค้า</button>
+          </div>
+          <table class="erp-table" id="pr-items-table">
+            <thead>
+              <tr>
+                <th style="width:50px; text-align:center;">ลำดับ</th>
+                <th>รายการสินค้า / รหัส SKU <span class="req-star">*</span></th>
+                <th style="width:90px; text-align:center;">จำนวน</th>
+                <th style="width:130px; text-align:right;">ราคา/หน่วย</th>
+                <th style="width:130px; text-align:right;">จำนวนเงิน</th>
+                <th style="width:60px; text-align:center;">ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="tb-pr-items"></tbody>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; gap:16px; margin-top:14px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:260px;">
+              <div style="font-weight:bold; margin-bottom:4px;">หมายเหตุ / ลิงก์อ้างอิงสินค้า (URL) / ข้อมูลบัญชีรับเงินคืน :</div>
+              <textarea id="pr-ref-note" rows="4" style="width:100%;" placeholder="วางลิงก์หน้าเว็บสินค้า (เช่น Advice) หรือระบุเลขบัญชีธนาคารกรณีขอคืนเงินสำรองจ่าย..."></textarea>
+            </div>
+            <div style="width:360px; background:#fff; border:1px solid #d1d5db; padding:10px 14px; border-radius:4px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <span>รวมราคาสินค้า (Sub Total):</span>
+                <b id="pr-lbl-subtotal">0.00</b>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span>ส่วนลดท้ายบิล (Discount):</span>
+                <input type="number" id="pr-discount" value="0" min="0" step="0.01" oninput="recalcPRTotals()" style="width:110px; text-align:right;">
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span>รูปแบบ VAT 7%:</span>
+                <select id="pr-vat-mode" onchange="recalcPRTotals()" style="width:155px;">
+                  <option value="exclude">แยก VAT 7%</option>
+                  <option value="include">รวม VAT 7% แล้ว</option>
+                  <option value="none">ไม่มี VAT</option>
+                </select>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <span>ภาษีมูลค่าเพิ่ม (VAT 7%):</span>
+                <span id="pr-lbl-vat">0.00</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span>หักภาษี ณ ที่จ่าย (WHT):</span>
+                <select id="pr-wht-rate" onchange="recalcPRTotals()" style="width:155px;">
+                  <option value="0">ไม่หัก (0%)</option>
+                  <option value="1">หัก 1% (ค่าขนส่ง)</option>
+                  <option value="3">หัก 3% (ค่าบริการ/ซ่อม)</option>
+                  <option value="5">หัก 5% (ค่าเช่า)</option>
+                </select>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <span>ยอดหัก ณ ที่จ่าย:</span>
+                <span id="pr-lbl-wht">0.00</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-top:2px solid #f7941d; padding-top:6px; font-size:15px; color:#d95d14;">
+                <b>ยอดจ่ายชำระสุทธิ:</b>
+                <b id="pr-lbl-net">0.00 บาท</b>
+              </div>
+              <div id="pr-lbl-thai-baht" style="text-align:right; font-size:12px; color:#4b4f56; margin-top:4px;">(ศูนย์บาทถ้วน)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reg-card">
+          <b>3. แนบหลักฐานประกอบ &amp; ลงลายมือชื่อผู้เสนอขอซื้อ</b>
+          <div class="form-row" style="margin-top:10px; flex-wrap:wrap;">
+            <span class="form-label">แนบใบเสนอราคา/บิล :</span>
+            <input type="file" id="pr-photos" accept="image/*" multiple onchange="previewPRFiles(this)" style="display:none;">
+            <button type="button" class="btn btn-scan" onclick="document.getElementById('pr-photos').click()">📎 เลือกรูปหลักฐาน (ไม่จำกัดจำนวน)</button>
+            <span id="pr-photo-count" style="font-size:13px; color:#007a5e; font-weight:bold;"></span>
+          </div>
+          <div id="pr-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;"></div>
+
+          <div style="margin-top:8px;">
+            <div style="font-weight:bold; margin-bottom:6px;">วาดลายมือชื่อผู้เสนอขอซื้อ <span class="req-star">*</span> :</div>
+            <canvas id="pr-req-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+            <button type="button" class="btn" style="margin-top:6px; padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-req-sign-canvas')">ล้างลายเซ็น</button>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="button" class="btn" id="btn-submit-pr" onclick="submitPurchaseRequest()">บันทึกใบเสนอขอซื้อเข้าระบบ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-pr-list" class="section-page">
+        <div class="page-title">ติดตามใบเสนอขอซื้อ &amp; พิมพ์เอกสาร A4 (FM-PUR-01)</div>
+        <button type="button" class="btn" onclick="loadPurchaseRequests()">รีเฟรชรายการล่าสุด</button>
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>เลขที่ PR</th>
+              <th>วันที่</th>
+              <th>ประเภท</th>
+              <th>ผู้ขอซื้อ / แผนก</th>
+              <th>ร้านค้า</th>
+              <th style="text-align:right;">ยอดสุทธิ</th>
+              <th>สถานะ</th>
+
         <div class="page-title">จัดการทะเบียนทรัพย์สินและคำร้อง (Admin Only)</div>
         <div id="admin-lock" class="form-row">
           <span class="form-label">รหัสผ่านแอดมิน :</span>
