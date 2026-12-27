@@ -1050,27 +1050,28 @@ function printPurchaseRequestA4(pr) {
       '@page { size: A4 portrait; margin: 10mm; }' +
       '* { box-sizing: border-box; }' +
       'body { font-family: Tahoma, "Sarabun", sans-serif; font-size: 11.5px; color: #111827; margin: 0; padding: 16px; background: #525659; }' +
-      '.page-a4 { width: 190mm; min-height: 277mm; margin: 0 auto; background: #fff; padding: 8mm 9mm; box-shadow: 0 4px 16px rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; }' +
+      '.page-a4 { width: 188mm; min-height: 275mm; margin: 0 auto; background: #fff; padding: 7mm 8mm; box-shadow: 0 4px 16px rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; }' +
       'table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
-      '.hdr-table td { vertical-align: top; padding: 0; }' +
-      '.company-name { font-size: 15px; font-weight: bold; color: #111827; line-height: 1.35; margin-bottom: 2px; }' +
-      '.company-sub { font-size: 10.5px; color: #374151; line-height: 1.48; }' +
-      '.doc-meta { text-align: right; font-size: 10px; color: #1f2937; line-height: 1.42; margin-bottom: 6px; }' +
-      '.doc-title-box { border: 1.5px solid #111827; background: #f9fafb; padding: 5px 6px; text-align: center; }' +
+      '.hdr-table td { vertical-align: middle; padding: 0; }' +
+      '.company-name { font-size: 14.5px; font-weight: bold; color: #111827; line-height: 1.32; margin-bottom: 2px; }' +
+      '.company-sub { font-size: 10.5px; color: #374151; line-height: 1.42; }' +
+      '.doc-meta { text-align: right; font-size: 10px; color: #1f2937; line-height: 1.38; margin-bottom: 5px; }' +
+      '.doc-title-box { border: 1.2px solid #111827; background: #f9fafb; padding: 4.5px 6px; text-align: center; }' +
       '.doc-title-th { font-size: 12.5px; font-weight: bold; color: #111827; }' +
       '.doc-title-en { font-size: 10px; color: #4b5563; }' +
 
-      '.box-grid { border: 1px solid #374151; margin-top: 7px; }' +
+      '.box-grid { border: 1.2px solid #111827; margin-top: 7px; }' +
       '.box-grid td { padding: 5px 8px; font-size: 11px; line-height: 1.55; vertical-align: top; }' +
-      '.items-table { margin-top: 7px; border: 1px solid #374151; }' +
-      '.items-table th { background: #1f2937; color: #ffffff; font-weight: bold; font-size: 11px; padding: 6px 7px; border: 1px solid #374151; }' +
-      '.items-table td { padding: 6px 7px; font-size: 11px; border-left: 1px solid #374151; border-right: 1px solid #374151; line-height: 1.4; }' +
+      '.items-table { margin-top: 7px; border: 1.2px solid #111827; }' +
+      '.items-table th { background: #1f2937; color: #ffffff; font-weight: bold; font-size: 11px; padding: 6px 7px; border: 1.2px solid #111827; }' +
+      '.items-table td { padding: 6px 7px; font-size: 11px; border-left: 1.2px solid #111827; border-right: 1.2px solid #111827; line-height: 1.4; }' +
       '.items-table tr.filler-row td { padding: 5px 7px; height: 22px; }' +
-      '.sum-table { border: 1px solid #374151; border-top: none; }' +
-      '.sum-table td { border: 1px solid #374151; padding: 4.5px 8px; font-size: 11px; vertical-align: middle; }' +
+      '.sum-table { border: 1.2px solid #111827; border-top: none; }' +
+      '.sum-table td { border: 1.2px solid #111827; padding: 4.5px 8px; font-size: 11px; vertical-align: middle; }' +
       '.sum-lbl { text-align: left; color: #1f2937; }' +
-      '.sum-val { text-align: right; font-weight: normal; width: 95px; }' +
+      '.sum-val { text-align: right; font-weight: normal; }' +
       '.sum-net-row td { background: #f3f4f6; font-weight: bold; font-size: 11.5px; }' +
+
       '.sig-table { margin-top: 14px; }' +
       '.sig-table td { width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 6px; font-size: 11px; line-height: 1.45; }' +
       '.sig-img { height: 42px; max-width: 140px; object-fit: contain; display: block; margin: 4px auto 2px auto; }' +
