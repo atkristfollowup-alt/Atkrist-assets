@@ -504,6 +504,12 @@ function renderAdminPRTable(list) {
 }
 
 // --- 6. หน้าต่างอนุมัติและลงนาม Admin ---
+function toggleReviewerSignBox() {
+  const chk = document.getElementById('apr-enable-rev');
+  const box = document.getElementById('apr-rev-box');
+  if (chk && box) box.style.display = chk.checked ? 'block' : 'none';
+}
+
 function openPRApproveModal(pr) {
   const isStandalone = document.documentElement.classList.contains('standalone-mode');
   document.getElementById('apr-pr-id').value = pr.prId;
@@ -512,6 +518,15 @@ function openPRApproveModal(pr) {
   document.getElementById('apr-name').value = pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน';
   document.getElementById('apr-remark').value = pr.approveRemark || '';
   document.getElementById('apr-extra-photos').value = '';
+
+  const hasRevData = Boolean((pr.reviewerName && pr.reviewerName.trim()) || (pr.reviewerSignUrl && pr.reviewerSignUrl.trim()));
+  const chkRev = document.getElementById('apr-enable-rev');
+  const inpRevName = document.getElementById('apr-rev-name');
+  const inpRevDate = document.getElementById('apr-rev-date');
+  if (chkRev) chkRev.checked = hasRevData;
+  if (inpRevName) inpRevName.value = pr.reviewerName || '';
+  if (inpRevDate) inpRevDate.value = pr.reviewDate || new Date().toISOString().split('T')[0];
+  toggleReviewerSignBox();
 
   const btnViewA4 = document.getElementById('btn-apr-view-a4');
   if (btnViewA4) {
@@ -523,6 +538,7 @@ function openPRApproveModal(pr) {
   if (btnCancel) btnCancel.style.display = isStandalone ? 'none' : 'inline-block';
 
   clearSignCanvas('pr-app-sign-canvas');
+  clearSignCanvas('pr-rev-sign-canvas');
   document.getElementById('pr-approve-modal').style.display = 'flex';
 }
 
@@ -546,6 +562,12 @@ async function submitPRApproval() {
     const hasNewSign = signPadState['pr-app-sign-canvas'] && signPadState['pr-app-sign-canvas'].hasInk;
     const signBase64 = hasNewSign ? document.getElementById('pr-app-sign-canvas').toDataURL('image/png') : '';
 
+    const revEnabled = document.getElementById('apr-enable-rev') && document.getElementById('apr-enable-rev').checked;
+    const hasNewRevSign = revEnabled && signPadState['pr-rev-sign-canvas'] && signPadState['pr-rev-sign-canvas'].hasInk;
+    const revSignBase64 = hasNewRevSign ? document.getElementById('pr-rev-sign-canvas').toDataURL('image/png') : '';
+    const reviewerName = revEnabled ? (document.getElementById('apr-rev-name').value.trim()) : '';
+    const reviewDate = revEnabled ? (document.getElementById('apr-rev-date').value.trim()) : '';
+
     await apiPost({
       action: 'approvePurchaseRequest',
       token: adminToken,
@@ -555,9 +577,14 @@ async function submitPRApproval() {
         newStatus: newStatus,
         approverName: approverName,
         approveRemark: approveRemark,
-        approverSignBase64: signBase64
+        approverSignBase64: signBase64,
+        reviewerName: reviewerName,
+        reviewDate: reviewDate,
+        reviewerSignBase64: revSignBase64,
+        clearReviewerSign: !revEnabled
       }
     });
+
 
     const files = Array.from(document.getElementById('apr-extra-photos').files || []);
     for (let i = 0; i < files.length; i++) {
@@ -666,12 +693,19 @@ function buildPRA4DocumentHtml(pr) {
     }
   }
 
+  const signBoxStyle = 'height:52px; display:flex; align-items:center; justify-content:center;';
   const reqSignHtml = pr.requesterSignUrl
-    ? '<img src="' + toDirectDriveImg(pr.requesterSignUrl) + '" style="max-height:48px; max-width:170px; display:block; margin:4px auto;">'
-    : '<div style="height:48px; line-height:48px;">ลงชื่อ........................................</div>';
+    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.requesterSignUrl) + '" style="max-height:48px; max-width:170px; display:block;"></div>'
+    : '<div style="' + signBoxStyle + '">ลงชื่อ........................................</div>';
+  const revSignHtml = pr.reviewerSignUrl
+    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.reviewerSignUrl) + '" style="max-height:48px; max-width:170px; display:block;"></div>'
+    : '<div style="' + signBoxStyle + '">ลงชื่อ........................................</div>';
+  const revNameLine = pr.reviewerName ? '(' + escapeHtmlPR(pr.reviewerName) + ')' : '(...........................................)';
+  const revDateLine = pr.reviewDate ? 'วันที่ ' + formatThaiShortDate(pr.reviewDate) : 'วันที่ ......../......../........';
   const appSignHtml = pr.approverSignUrl
-    ? '<img src="' + toDirectDriveImg(pr.approverSignUrl) + '" style="max-height:48px; max-width:170px; display:block; margin:4px auto;">'
-    : '<div style="height:48px; line-height:48px;">ลงชื่อ........................................</div>';
+    ? '<div style="' + signBoxStyle + '"><img src="' + toDirectDriveImg(pr.approverSignUrl) + '" style="max-height:48px; max-width:170px; display:block;"></div>'
+    : '<div style="' + signBoxStyle + '">ลงชื่อ........................................</div>';
+
 
   return (
     '<div class="a4-wrap" style="font-family:Tahoma,sans-serif; font-size:12px; color:#111; max-width:780px; margin:0 auto;">' +
@@ -733,7 +767,7 @@ function buildPRA4DocumentHtml(pr) {
       '</table>' +
       '<div style="display:flex; justify-content:space-between; gap:14px; margin-top:22px;">' +
         '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้เสนอขอซื้อ / ผู้เบิก</b>' + reqSignHtml + '<div>(' + escapeHtmlPR(pr.requesterName) + ')</div><div>วันที่ ' + formatThaiShortDate(pr.docDate) + '</div></div>' +
-        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี</b><div style="height:48px; line-height:48px;">ลงชื่อ........................................</div><div>(...........................................)</div><div>วันที่ ......../......../........</div></div>' +
+        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี</b>' + revSignHtml + '<div>' + revNameLine + '</div><div>' + revDateLine + '</div></div>' +
         '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้อนุมัติสั่งซื้อ / จ่ายเงิน</b>' + appSignHtml + '<div>(' + escapeHtmlPR(pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน') + ')</div><div>กรรมการผู้จัดการ</div></div>' +
       '</div>' +
     '</div>'
