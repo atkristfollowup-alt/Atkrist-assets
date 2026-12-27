@@ -1130,7 +1130,8 @@ function printPurchaseRequestA4(pr) {
 
         '<table class="box-grid">' +
           '<tr>' +
-            '<td style="width:58%; border-right:1.2px solid #111827;">' +
+            '<td style="width:58%; border-right:1px solid #111827;">' +
+
               '<b>ผู้เสนอขอซื้อ:</b> ' + escapeHtmlPR(pr.requesterName || '-') + '<br>' +
               '<b>วันที่ต้องการใช้งาน:</b> ' + formatThaiShortDate(pr.requiredDate) + '<br>' +
               '<b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.assetCategory || '-') + '<br>' +
