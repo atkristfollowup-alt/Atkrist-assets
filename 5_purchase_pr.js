@@ -683,13 +683,14 @@ function printPurchaseRequestA4(pr) {
     '</table>' +
     '<table class="sum-tbl">' +
       '<tr>' +
-        '<td width="56%" rowspan="3" style="vertical-align:middle; text-align:center;">' +
+        '<td width="51%" rowspan="3" style="vertical-align:middle; text-align:center;">' +
           '<b>ยอดสุทธิตัวอักษรไทย (NET TOTAL IN WORDS)</b><br>' +
           '<div style="font-size:13px; font-weight:bold; margin:4px 0;">(' + numberToThaiBaht(netTotal) + ')</div>' +
           '<span style="font-size:11px; color:#4b5563;">สถานะเอกสาร: <b>' + escapeHtmlPR(pr.status) + '</b></span>' +
         '</td>' +
-        '<td width="26%">รวมราคาสินค้า / SUB TOTAL</td><td width="18%" align="right"><b>' + fmtMoney(subTotal) + '</b></td>' +
+        '<td width="31%" style="white-space:nowrap;">รวมราคาสินค้า / SUB TOTAL</td><td width="18%" align="right"><b>' + fmtMoney(subTotal) + '</b></td>' +
       '</tr>' +
+
       '<tr><td>ส่วนลดท้ายบิล / DISCOUNT</td><td align="right">-' + fmtMoney(discount) + '</td></tr>' +
       '<tr><td><b>ยอดหลังหักส่วนลด</b></td><td align="right"><b>' + fmtMoney(afterDiscount) + '</b></td></tr>' +
       '<tr>' +
