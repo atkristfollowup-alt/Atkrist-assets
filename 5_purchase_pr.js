@@ -564,30 +564,54 @@ function renderAdminPRTable(list) {
   }
 }
 
-// --- 6. หน้าต่างอนุมัติและลงนาม Admin ---
-function toggleReviewerSignBox() {
-  const chk = document.getElementById('apr-enable-rev');
-  const box = document.getElementById('apr-rev-box');
-  if (chk && box) box.style.display = chk.checked ? 'block' : 'none';
-}
-
-function openPRApproveModal(pr) {
+// --- 6. หน้าต่างลงนามแยกบทบาท (ฝ่ายจัดซื้อ-บัญชี vs ผู้บริหาร) ---
+function openPRApproveModal(pr, roleMode) {
+  const mode = roleMode === 'review' ? 'review' : 'approve';
   const isStandalone = document.documentElement.classList.contains('standalone-mode');
-  document.getElementById('apr-pr-id').value = pr.prId;
-  document.getElementById('apr-pr-title').innerText = pr.prId + ' (' + pr.requesterName + ')';
-  document.getElementById('apr-status').value = pr.status === 'รออนุมัติ' ? 'อนุมัติสั่งซื้อ' : pr.status;
-  document.getElementById('apr-name').value = pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน';
-  document.getElementById('apr-remark').value = pr.approveRemark || '';
-  document.getElementById('apr-extra-photos').value = '';
 
-  const hasRevData = Boolean((pr.reviewerName && pr.reviewerName.trim()) || (pr.reviewerSignUrl && pr.reviewerSignUrl.trim()));
-  const chkRev = document.getElementById('apr-enable-rev');
-  const inpRevName = document.getElementById('apr-rev-name');
-  const inpRevDate = document.getElementById('apr-rev-date');
-  if (chkRev) chkRev.checked = hasRevData;
-  if (inpRevName) inpRevName.value = pr.reviewerName || '';
-  if (inpRevDate) inpRevDate.value = pr.reviewDate || new Date().toISOString().split('T')[0];
-  toggleReviewerSignBox();
+  document.getElementById('apr-pr-id').value = pr.prId;
+  document.getElementById('apr-role-mode').value = mode;
+  document.getElementById('apr-pr-title').innerText = pr.prId + ' (' + pr.requesterName + ')';
+
+  const headingEl = document.getElementById('apr-modal-heading');
+  const revBox = document.getElementById('apr-mode-review');
+  const appBox = document.getElementById('apr-mode-approve');
+  const saveBtn = document.getElementById('btn-save-apr');
+
+  if (mode === 'review') {
+    if (headingEl) headingEl.innerText = '🔍 ลงนามผู้ตรวจสอบ (ฝ่ายจัดซื้อ-บัญชี)';
+    if (revBox) revBox.style.display = 'block';
+    if (appBox) appBox.style.display = 'none';
+    if (saveBtn) saveBtn.innerText = '💾 บันทึกผลการตรวจสอบ (บัญชี)';
+
+    document.getElementById('apr-rev-name').value = pr.reviewerName || '';
+    document.getElementById('apr-rev-date').value = pr.reviewDate || new Date().toISOString().split('T')[0];
+    document.getElementById('apr-rev-remark').value = '';
+    document.getElementById('apr-rev-photos').value = '';
+    const notifyChk = document.getElementById('apr-notify-exec');
+    if (notifyChk) notifyChk.checked = (pr.status === 'รออนุมัติ' || !pr.status);
+  } else {
+    if (headingEl) headingEl.innerText = '✍️ พิจารณาอนุมัติใบเสนอขอซื้อ (ผู้บริหาร)';
+    if (revBox) revBox.style.display = 'none';
+    if (appBox) appBox.style.display = 'block';
+    if (saveBtn) saveBtn.innerText = '✅ บันทึกผลการอนุมัติ';
+
+    const defStatus = (pr.status === 'รออนุมัติ' || pr.status === 'ตรวจสอบแล้ว (รออนุมัติ)') ? 'อนุมัติสั่งซื้อ' : pr.status;
+    document.getElementById('apr-status').value = defStatus;
+    document.getElementById('apr-name').value = pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน';
+    document.getElementById('apr-remark').value = pr.approveRemark || '';
+    document.getElementById('apr-extra-photos').value = '';
+
+    const revBanner = document.getElementById('apr-rev-info-banner');
+    if (revBanner) {
+      if (pr.reviewerName && pr.reviewerName.trim()) {
+        revBanner.style.display = 'block';
+        revBanner.innerHTML = '✅ <b>ผ่านการตรวจสอบจากฝ่ายบัญชีแล้ว:</b> โดย <b>' + escapeHtmlPR(pr.reviewerName) + '</b> (' + formatThaiShortDate(pr.reviewDate) + ')';
+      } else {
+        revBanner.style.display = 'none';
+      }
+    }
+  }
 
   const btnViewA4 = document.getElementById('btn-apr-view-a4');
   if (btnViewA4) {
@@ -609,13 +633,63 @@ function closePRApproveModal() {
 
 async function submitPRApproval() {
   const prId = document.getElementById('apr-pr-id').value;
+  const mode = document.getElementById('apr-role-mode').value || 'approve';
+  const btn = document.getElementById('btn-save-apr');
+
+  if (mode === 'review') {
+    const reviewerName = document.getElementById('apr-rev-name').value.trim();
+    const reviewDate = document.getElementById('apr-rev-date').value.trim();
+    const reviewRemark = document.getElementById('apr-rev-remark').value.trim();
+    const notifyExec = document.getElementById('apr-notify-exec') && document.getElementById('apr-notify-exec').checked;
+
+    if (!reviewerName) { alert('กรุณาระบุชื่อผู้ตรวจสอบ (ฝ่ายจัดซื้อ-บัญชี)'); return; }
+    const hasNewRevSign = signPadState['pr-rev-sign-canvas'] && signPadState['pr-rev-sign-canvas'].hasInk;
+    const revSignBase64 = hasNewRevSign ? getTrimmedSignBase64('pr-rev-sign-canvas') : '';
+
+    btn.disabled = true;
+    btn.innerText = 'กำลังบันทึกผลตรวจสอบ...';
+    try {
+      await apiPost({
+        action: 'approvePurchaseRequest',
+        token: adminToken,
+        form: {
+          prId: prId,
+          sig: activeApproveSig,
+          signRole: 'review',
+          reviewerName: reviewerName,
+          reviewDate: reviewDate,
+          reviewRemark: reviewRemark,
+          reviewerSignBase64: revSignBase64,
+          notifyExecutive: notifyExec
+        }
+      });
+
+      const files = Array.from(document.getElementById('apr-rev-photos').files || []);
+      for (let i = 0; i < files.length; i++) {
+        btn.innerText = 'อัปโหลดหลักฐานเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
+        const img = await compressFileAsync(files[i]);
+        await apiPost({ action: 'appendPRPhoto', prId: prId, photoBase64: img.base64, photoName: img.name });
+      }
+
+      btn.disabled = false;
+      btn.innerText = '💾 บันทึกผลการตรวจสอบ (บัญชี)';
+      closePRApproveModal();
+      alert('บันทึกผลการตรวจสอบฝ่ายบัญชี ' + prId + ' เรียบร้อยแล้ว');
+      loadPurchaseRequests();
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerText = '💾 บันทึกผลการตรวจสอบ (บัญชี)';
+      alert(err.message);
+    }
+    return;
+  }
+
   const newStatus = document.getElementById('apr-status').value;
   const approverName = document.getElementById('apr-name').value.trim();
   const approveRemark = document.getElementById('apr-remark').value.trim();
 
   if (!approverName) { alert('กรุณาระบุชื่อผู้อนุมัติ'); return; }
 
-  const btn = document.getElementById('btn-save-apr');
   btn.disabled = true;
   btn.innerText = 'กำลังบันทึก...';
 
@@ -623,45 +697,29 @@ async function submitPRApproval() {
     const hasNewSign = signPadState['pr-app-sign-canvas'] && signPadState['pr-app-sign-canvas'].hasInk;
     const signBase64 = hasNewSign ? getTrimmedSignBase64('pr-app-sign-canvas') : '';
 
-    const revEnabled = document.getElementById('apr-enable-rev') && document.getElementById('apr-enable-rev').checked;
-    const hasNewRevSign = revEnabled && signPadState['pr-rev-sign-canvas'] && signPadState['pr-rev-sign-canvas'].hasInk;
-    const revSignBase64 = hasNewRevSign ? getTrimmedSignBase64('pr-rev-sign-canvas') : '';
-
-    const reviewerName = revEnabled ? (document.getElementById('apr-rev-name').value.trim()) : '';
-    const reviewDate = revEnabled ? (document.getElementById('apr-rev-date').value.trim()) : '';
-
     await apiPost({
       action: 'approvePurchaseRequest',
       token: adminToken,
       form: {
         prId: prId,
         sig: activeApproveSig,
+        signRole: 'approve',
         newStatus: newStatus,
         approverName: approverName,
         approveRemark: approveRemark,
-        approverSignBase64: signBase64,
-        reviewerName: reviewerName,
-        reviewDate: reviewDate,
-        reviewerSignBase64: revSignBase64,
-        clearReviewerSign: !revEnabled
+        approverSignBase64: signBase64
       }
     });
-
 
     const files = Array.from(document.getElementById('apr-extra-photos').files || []);
     for (let i = 0; i < files.length; i++) {
       btn.innerText = 'อัปโหลดหลักฐานเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
       const img = await compressFileAsync(files[i]);
-      await apiPost({
-        action: 'appendPRPhoto',
-        prId: prId,
-        photoBase64: img.base64,
-        photoName: img.name
-      });
+      await apiPost({ action: 'appendPRPhoto', prId: prId, photoBase64: img.base64, photoName: img.name });
     }
 
     btn.disabled = false;
-    btn.innerText = 'บันทึกผลการอนุมัติ';
+    btn.innerText = '✅ บันทึกผลการอนุมัติ';
     closePRApproveModal();
     alert('บันทึกผลการพิจารณาอนุมัติ ' + prId + ' เรียบร้อยแล้ว');
 
@@ -675,10 +733,11 @@ async function submitPRApproval() {
     }
   } catch (err) {
     btn.disabled = false;
-    btn.innerText = 'บันทึกผลการอนุมัติ';
+    btn.innerText = '✅ บันทึกผลการอนุมัติ';
     alert(err.message);
   }
 }
+
 
 
 
