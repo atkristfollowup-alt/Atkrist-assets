@@ -1095,15 +1095,15 @@ function printPurchaseRequestA4(pr) {
       '<div>' +
         '<table class="hdr-table">' +
           '<tr>' +
-            '<td style="width:118px; vertical-align:top;">' + (logoSrc ? '<img src="' + logoSrc + '" style="height:108px; width:114px; object-fit:contain; object-position:left top; display:block;">' : '') + '</td>' +
-            '<td style="padding-left:12px; vertical-align:top;">' +
+            '<td style="width:104px; vertical-align:middle;">' + (logoSrc ? '<img src="' + logoSrc + '" style="height:94px; width:100px; object-fit:contain; object-position:left center; display:block;">' : '') + '</td>' +
+            '<td style="padding-left:10px; vertical-align:middle;">' +
               '<div class="company-name">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</div>' +
               '<div class="company-sub">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา</div>' +
               '<div class="company-sub">เขตวังทองหลาง กรุงเทพมหานคร 10310</div>' +
               '<div class="company-sub">โทร. 02-731-0019</div>' +
               '<div class="company-sub">เลขประจำตัวผู้เสียภาษี: 0105549034319</div>' +
             '</td>' +
-            '<td style="width:205px; vertical-align:top;">' +
+            '<td style="width:205px; vertical-align:middle;">' +
               '<div class="doc-meta">' +
                 'รหัสแบบฟอร์ม: <b>FM-PUR-01 • Rev.00</b><br>' +
                 'วันที่มีผลบังคับใช้: 1 ม.ค. 2569<br>' +
@@ -1129,7 +1129,7 @@ function printPurchaseRequestA4(pr) {
 
         '<table class="box-grid">' +
           '<tr>' +
-            '<td style="width:58%; border-right:1px solid #374151;">' +
+            '<td style="width:58%; border-right:1.2px solid #111827;">' +
               '<b>ผู้เสนอขอซื้อ:</b> ' + escapeHtmlPR(pr.requesterName || '-') + '<br>' +
               '<b>วันที่ต้องการใช้งาน:</b> ' + formatThaiShortDate(pr.requiredDate) + '<br>' +
               '<b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.assetCategory || '-') + '<br>' +
@@ -1147,11 +1147,11 @@ function printPurchaseRequestA4(pr) {
         '<table class="items-table">' +
           '<thead>' +
             '<tr>' +
-              '<th style="width:44px; text-align:center;">ลำดับ</th>' +
-              '<th style="text-align:left;">รายการสินค้าและรหัส SKU</th>' +
-              '<th style="width:52px; text-align:center;">จำนวน</th>' +
-              '<th style="width:145px; text-align:right;">ราคาต่อหน่วย</th>' +
-              '<th style="width:95px; text-align:right;">จำนวนเงิน</th>' +
+              '<th style="width:6%; text-align:center;">ลำดับ</th>' +
+              '<th style="width:51%; text-align:left;">รายการสินค้าและรหัส SKU</th>' +
+              '<th style="width:8%; text-align:center;">จำนวน</th>' +
+              '<th style="width:21%; text-align:right;">ราคาต่อหน่วย</th>' +
+              '<th style="width:14%; text-align:right;">จำนวนเงิน</th>' +
             '</tr>' +
           '</thead>' +
           '<tbody>' + itemsRowsHtml + '</tbody>' +
@@ -1160,14 +1160,15 @@ function printPurchaseRequestA4(pr) {
 
         '<table class="sum-table">' +
           '<tr>' +
-            '<td rowspan="3" style="text-align:center; vertical-align:middle;">' +
+            '<td rowspan="3" style="width:65%; text-align:center; vertical-align:middle;">' +
               '<div style="font-weight:bold; font-size:11px;">ยอดสุทธิตัวอักษรไทย (NET TOTAL IN WORDS)</div>' +
               '<div style="font-weight:bold; font-size:12px; margin:3px 0;">(' + escapeHtmlPR(thaiBahtStr) + ')</div>' +
               '<div style="font-size:10.5px; color:#374151;">สถานะเอกสาร: ' + statusDisplay + '</div>' +
             '</td>' +
-            '<td class="sum-lbl" style="width:145px;">รวมราคาสินค้า / SUB TOTAL</td>' +
-            '<td class="sum-val" style="width:95px;">' + fmtMoney(subTotal) + '</td>' +
+            '<td class="sum-lbl" style="width:21%;">รวมราคาสินค้า / SUB TOTAL</td>' +
+            '<td class="sum-val" style="width:14%;">' + fmtMoney(subTotal) + '</td>' +
           '</tr>' +
+
           '<tr>' +
             '<td class="sum-lbl">ส่วนลดท้ายบิล / DISCOUNT</td>' +
             '<td class="sum-val">-' + fmtMoney(discount) + '</td>' +
