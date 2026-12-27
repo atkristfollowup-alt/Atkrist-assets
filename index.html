@@ -566,9 +566,9 @@
 </div>
 
 <div id="pr-approve-modal" onclick="if(event.target===this && !document.documentElement.classList.contains('standalone-mode')) closePRApproveModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:9998; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
-  <div style="background:#ffffff; border:2px solid #f7941d; border-radius:6px; max-width:680px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+  <div style="background:#ffffff; border:2px solid #f7941d; border-radius:6px; max-width:650px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
     <div style="background:#2c2e33; color:#ffffff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f7941d;">
-      <b style="color:#f7941d; font-size:15px;">พิจารณาอนุมัติใบเสนอขอซื้อ : <span id="apr-pr-title"></span></b>
+      <b style="color:#f7941d; font-size:15px;"><span id="apr-modal-heading">พิจารณาอนุมัติใบเสนอขอซื้อ</span> : <span id="apr-pr-title"></span></b>
       <div style="display:flex; gap:6px; align-items:center;">
         <button type="button" id="btn-apr-view-a4" class="btn btn-scan" style="padding:4px 10px; font-size:12px;">📄 ดูเอกสาร A4</button>
         <button type="button" id="btn-apr-close" onclick="closePRApproveModal()" style="background:#dc2626; color:#fff; border:none; border-radius:3px; padding:4px 10px; font-weight:bold; cursor:pointer;">ปิด [X]</button>
@@ -576,70 +576,86 @@
     </div>
     <div style="padding:16px;">
       <input type="hidden" id="apr-pr-id">
-      <div class="form-row">
-        <span class="form-label">สถานะการพิจารณา :</span>
-        <select id="apr-status" style="width:220px;">
-          <option value="อนุมัติสั่งซื้อ">อนุมัติสั่งซื้อ</option>
-          <option value="จัดซื้อเสร็จแล้ว (พร้อมโอนเข้าทรัพย์สิน)">จัดซื้อเสร็จแล้ว (พร้อมโอนเข้าทรัพย์สิน)</option>
-          <option value="รออนุมัติ">รออนุมัติ</option>
-          <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <span class="form-label">ชื่อผู้อนุมัติ :</span>
-        <input type="text" id="apr-name" value="นายกฤษฎา วิวัฒน์เวคิน" style="width:260px;">
-      </div>
-      <div class="form-row">
-        <span class="form-label">หมายเหตุการอนุมัติ :</span>
-        <input type="text" id="apr-remark" placeholder="ระบุความเห็นเพิ่มเติม (ถ้ามี)" style="width:360px;">
-      </div>
-      <div class="form-row">
-        <span class="form-label">แนบใบเสร็จ/สลิปเพิ่ม :</span>
-        <input type="file" id="apr-extra-photos" accept="image/*" multiple style="font-size:13px;">
-      </div>
-      <div style="margin-top:8px;">
-        <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้อนุมัติ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
-        <canvas id="pr-app-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
-        <input type="file" id="pr-app-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-app-sign-canvas')">
-        <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-app-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
-          <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-app-sign-canvas')">ล้างลายเซ็น</button>
-        </div>
-      </div>
+      <input type="hidden" id="apr-role-mode" value="approve">
 
-      <div style="margin-top:14px; border:1px solid #d1d5db; border-radius:4px; background:#f8f9fa; padding:10px 12px;">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; color:#374151; margin:0;">
-          <input type="checkbox" id="apr-enable-rev" onchange="toggleReviewerSignBox()" style="width:16px; height:16px; accent-color:#f7941d;">
-          <span>✍️ ฟังก์ชันเสริม: ลงนามผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี (ช่องกลาง - ไม่บังคับ)</span>
-        </label>
-        <div id="apr-rev-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-          <div class="form-row" style="margin-bottom:8px;">
-            <span class="form-label" style="min-width:130px;">ชื่อผู้ตรวจสอบ :</span>
-            <input type="text" id="apr-rev-name" placeholder="ระบุชื่อ-นามสกุล ฝ่ายจัดซื้อ/บัญชี" style="width:240px;">
-          </div>
-          <div class="form-row" style="margin-bottom:8px;">
-            <span class="form-label" style="min-width:130px;">วันที่ตรวจสอบ :</span>
-            <input type="text" id="apr-rev-date" placeholder="เช่น 2026-12-27" style="width:150px;">
-          </div>
-          <div style="font-weight:bold; margin-bottom:6px; font-size:13px;">ลายมือชื่อผู้ตรวจสอบ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
-          <canvas id="pr-rev-sign-canvas" width="380" height="110" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+      <!-- โหมดที่ 1: ฝ่ายจัดซื้อ-บัญชี (ผู้ตรวจสอบ - ช่องกลาง) -->
+      <div id="apr-mode-review" style="display:none;">
+        <div class="form-row">
+          <span class="form-label">ชื่อผู้ตรวจสอบ <span class="req-star">*</span> :</span>
+          <input type="text" id="apr-rev-name" placeholder="ระบุชื่อ-นามสกุล ฝ่ายจัดซื้อ/บัญชี" style="width:260px;">
+        </div>
+        <div class="form-row">
+          <span class="form-label">วันที่ตรวจสอบ <span class="req-star">*</span> :</span>
+          <input type="text" id="apr-rev-date" placeholder="เช่น 2026-12-27" style="width:160px;">
+        </div>
+        <div class="form-row">
+          <span class="form-label">หมายเหตุการตรวจสอบ :</span>
+          <input type="text" id="apr-rev-remark" placeholder="เช่น ตรวจสอบราคาและเอกสารครบถ้วน" style="width:360px;">
+        </div>
+        <div class="form-row">
+          <span class="form-label">แนบเอกสารเทียบราคา/บิล :</span>
+          <input type="file" id="apr-rev-photos" accept="image/*" multiple style="font-size:13px;">
+        </div>
+        <div style="margin-top:8px;">
+          <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้ตรวจสอบ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น) <span class="req-star">*</span> :</div>
+          <canvas id="pr-rev-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
           <input type="file" id="pr-rev-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-rev-sign-canvas')">
           <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-rev-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
             <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-rev-sign-canvas')">ล้างลายเซ็น</button>
           </div>
         </div>
+        <div style="margin-top:12px; background:#fff7ed; border:1px solid #f7941d; border-radius:4px; padding:8px 12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; color:#9a3412; margin:0; font-size:13px;">
+            <input type="checkbox" id="apr-notify-exec" checked style="width:16px; height:16px; accent-color:#f7941d;">
+            <span>📲 ส่งแจ้งเตือน LINE ให้ผู้บริหารอนุมัติต่อทันทีหลังบันทึก</span>
+          </label>
+        </div>
       </div>
 
-      <div style="margin-top:16px; text-align:right;">
+      <!-- โหมดที่ 2: ผู้บริหาร (ผู้อนุมัติ - ช่องขวา) -->
+      <div id="apr-mode-approve">
+        <div id="apr-rev-info-banner" style="display:none; margin-bottom:12px; background:#ecfdf5; border:1px solid #10b981; color:#065f46; padding:8px 12px; border-radius:4px; font-size:13px;"></div>
+        <div class="form-row">
+          <span class="form-label">สถานะการพิจารณา :</span>
+          <select id="apr-status" style="width:240px;">
+            <option value="อนุมัติสั่งซื้อ">อนุมัติสั่งซื้อ</option>
+            <option value="จัดซื้อเสร็จแล้ว">จัดซื้อเสร็จแล้ว (พร้อมโอนเข้าทรัพย์สิน)</option>
+            <option value="รออนุมัติ">รออนุมัติ</option>
+            <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <span class="form-label">ชื่อผู้อนุมัติ :</span>
+          <input type="text" id="apr-name" value="นายกฤษฎา วิวัฒน์เวคิน" style="width:260px;">
+        </div>
+        <div class="form-row">
+          <span class="form-label">หมายเหตุการอนุมัติ :</span>
+          <input type="text" id="apr-remark" placeholder="ระบุความเห็นเพิ่มเติม (ถ้ามี)" style="width:360px;">
+        </div>
+        <div class="form-row">
+          <span class="form-label">แนบใบเสร็จ/สลิปเพิ่ม :</span>
+          <input type="file" id="apr-extra-photos" accept="image/*" multiple style="font-size:13px;">
+        </div>
+        <div style="margin-top:8px;">
+          <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้อนุมัติ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
+          <canvas id="pr-app-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+          <input type="file" id="pr-app-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-app-sign-canvas')">
+          <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-app-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
+            <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-app-sign-canvas')">ล้างลายเซ็น</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; text-align:right; display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" id="btn-apr-cancel" class="btn" style="background:#6b7280;" onclick="closePRApproveModal()">ยกเลิก</button>
         <button type="button" class="btn" id="btn-save-apr" onclick="submitPRApproval()">บันทึกผลการอนุมัติ</button>
-      </div>
-
       </div>
     </div>
   </div>
 </div>
+
 <div id="pr-a4-viewer-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(17,24,39,0.92); z-index:9997; flex-direction:column;">
   <div style="background:#2c2e33; color:#fff; padding:10px 18px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f7941d; flex-shrink:0;">
     <b style="color:#f7941d; font-size:15px;">📄 เอกสารใบเสนอขอซื้อฉบับเต็ม : <span id="a4-viewer-title"></span></b>
