@@ -34,6 +34,7 @@ function initPurchasePRPage() {
   if (sigParam) activeApproveSig = sigParam;
 
   if (viewPrId || approvePrId) {
+    document.documentElement.classList.add('standalone-mode');
     const targetId = viewPrId || approvePrId;
     const listMenu = document.querySelector('.menu-item[onclick*="page-pr-list"]');
     window.showPage('page-pr-list', listMenu);
@@ -41,7 +42,7 @@ function initPurchasePRPage() {
       allPurchaseRequests = Array.isArray(list) ? list : [];
       renderUserPRTable(allPurchaseRequests);
       const target = allPurchaseRequests.find(function(x) { return x.prId === targetId; });
-      if (!target) { alert('ไม่พบเอกสารเลขที่ ' + targetId); return; }
+      if (!target) { alert('ไม่พบเอกสารเลขที่ ' + targetId); exitStandaloneMode(); return; }
       if (viewPrId) {
         openPRA4Viewer(target);
       } else if (approvePrId) {
@@ -50,6 +51,18 @@ function initPurchasePRPage() {
     });
   }
 }
+
+function exitStandaloneMode() {
+  document.documentElement.classList.remove('standalone-mode');
+  closePRA4Viewer();
+  closePRApproveModal();
+  if (window.history && window.history.replaceState) {
+    const cleanUrl = window.location.pathname + '?openExternalBrowser=1';
+    window.history.replaceState({}, document.title, cleanUrl);
+  }
+}
+
+
 
 
 if (document.readyState === 'loading') {
@@ -487,12 +500,23 @@ function renderAdminPRTable(list) {
 
 // --- 6. หน้าต่างอนุมัติและลงนาม Admin ---
 function openPRApproveModal(pr) {
+  const isStandalone = document.documentElement.classList.contains('standalone-mode');
   document.getElementById('apr-pr-id').value = pr.prId;
   document.getElementById('apr-pr-title').innerText = pr.prId + ' (' + pr.requesterName + ')';
   document.getElementById('apr-status').value = pr.status === 'รออนุมัติ' ? 'อนุมัติสั่งซื้อ' : pr.status;
   document.getElementById('apr-name').value = pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน';
   document.getElementById('apr-remark').value = pr.approveRemark || '';
   document.getElementById('apr-extra-photos').value = '';
+
+  const btnViewA4 = document.getElementById('btn-apr-view-a4');
+  if (btnViewA4) {
+    btnViewA4.onclick = function() { closePRApproveModal(); openPRA4Viewer(pr); };
+  }
+  const btnClose = document.getElementById('btn-apr-close');
+  const btnCancel = document.getElementById('btn-apr-cancel');
+  if (btnClose) btnClose.style.display = isStandalone ? 'none' : 'inline-block';
+  if (btnCancel) btnCancel.style.display = isStandalone ? 'none' : 'inline-block';
+
   clearSignCanvas('pr-app-sign-canvas');
   document.getElementById('pr-approve-modal').style.display = 'flex';
 }
@@ -530,7 +554,6 @@ async function submitPRApproval() {
       }
     });
 
-
     const files = Array.from(document.getElementById('apr-extra-photos').files || []);
     for (let i = 0; i < files.length; i++) {
       btn.innerText = 'อัปโหลดหลักฐานเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
@@ -547,13 +570,23 @@ async function submitPRApproval() {
     btn.innerText = 'บันทึกผลการอนุมัติ';
     closePRApproveModal();
     alert('บันทึกผลการพิจารณาอนุมัติ ' + prId + ' เรียบร้อยแล้ว');
-    loadPurchaseRequests();
+
+    if (document.documentElement.classList.contains('standalone-mode')) {
+      const updatedList = await apiGet({ action: 'getPurchaseRequests' });
+      allPurchaseRequests = Array.isArray(updatedList) ? updatedList : [];
+      const updatedPr = allPurchaseRequests.find(function(x) { return x.prId === prId; });
+      if (updatedPr) openPRA4Viewer(updatedPr);
+    } else {
+      loadPurchaseRequests();
+    }
   } catch (err) {
     btn.disabled = false;
     btn.innerText = 'บันทึกผลการอนุมัติ';
     alert(err.message);
   }
 }
+
+
 
 // --- 7. โอนรายการจัดซื้อเข้าทะเบียนทรัพย์สินอัตโนมัติ ---
 function importPRToAssetDB(prId) {
@@ -705,14 +738,19 @@ function buildPRA4DocumentHtml(pr) {
 function openPRA4Viewer(pr) {
   const modal = document.getElementById('pr-a4-viewer-modal');
   if (!modal) { printPurchaseRequestA4(pr); return; }
+  const isStandalone = document.documentElement.classList.contains('standalone-mode');
   document.getElementById('a4-viewer-title').innerText = pr.prId + ' (' + pr.requesterName + ')';
   document.getElementById('a4-viewer-sheet').innerHTML = buildPRA4DocumentHtml(pr);
   document.getElementById('btn-a4-viewer-print').onclick = function() { printPurchaseRequestA4(pr); };
   const btnApr = document.getElementById('btn-a4-viewer-approve');
   btnApr.style.display = (activeApproveSig || adminToken) ? 'inline-block' : 'none';
   btnApr.onclick = function() { closePRA4Viewer(); openPRApproveModal(pr); };
+  const btnClose = document.getElementById('btn-a4-viewer-close');
+  if (btnClose) btnClose.style.display = isStandalone ? 'none' : 'inline-block';
   modal.style.display = 'flex';
 }
+
+
 
 function closePRA4Viewer() {
   const modal = document.getElementById('pr-a4-viewer-modal');
