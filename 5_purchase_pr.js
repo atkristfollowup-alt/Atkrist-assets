@@ -506,49 +506,66 @@ function renderAdminPRTable(list) {
     tb.innerHTML = '<tr><td colspan="8" align="center">ยังไม่มีรายการใบเสนอขอซื้อ</td></tr>';
     return;
   }
+  const prStClassMap = {
+    'รออนุมัติ': 'st-wait',
+    'ตรวจสอบแล้ว (รออนุมัติ)': 'st-free',
+    'อนุมัติสั่งซื้อ': 'st-active',
+    'จัดซื้อเสร็จแล้ว': 'st-active',
+    'โอนเข้าทะเบียนแล้ว': 'st-active',
+    'ไม่อนุมัติ': 'st-dispose'
+  };
+
   list.forEach(function(pr) {
     const tr = document.createElement('tr');
     const netFmt = Number(pr.netTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const reqFull = escapeHtmlPR(pr.requesterName + ' (' + pr.department + ')');
+    const venFull = escapeHtmlPR(pr.vendorName || '-');
+    const stCls = prStClassMap[pr.status] || 'st-wait';
+    const importedTag = pr.importedAssetIds ? '<div style="font-size:11px; color:#047857; margin-top:2px;">รหัส: ' + escapeHtmlPR(pr.importedAssetIds) + '</div>' : '';
+
     tr.innerHTML =
-      '<td style="white-space:nowrap;"><b>' + pr.prId + '</b></td>' +
-      '<td style="white-space:nowrap;">' + pr.docDate + '</td>' +
-      '<td>' + pr.requesterName + ' (' + pr.department + ')</td>' +
-      '<td>' + (pr.vendorName || '-') + '</td>' +
-      '<td align="right" style="white-space:nowrap;"><b>' + netFmt + '</b></td>' +
-      '<td style="text-align:center; white-space:nowrap;"><b>' + pr.status + '</b>' + (pr.importedAssetIds ? '<br><small style="color:#007a5e;">รหัส: ' + pr.importedAssetIds + '</small>' : '') + '</td>';
+      '<td style="text-align:left;"><b>' + escapeHtmlPR(pr.prId) + '</b></td>' +
+      '<td style="text-align:center;">' + escapeHtmlPR(pr.docDate) + '</td>' +
+      '<td class="col-requester" title="' + reqFull + '">' + reqFull + '</td>' +
+      '<td class="col-vendor" title="' + venFull + '">' + venFull + '</td>' +
+      '<td style="text-align:right;"><b>' + netFmt + '</b></td>' +
+      '<td style="text-align:center;"><span class="st-badge ' + stCls + '">' + escapeHtmlPR(pr.status) + '</span>' + importedTag + '</td>';
 
     const tdPic = buildPhotoCell(pr.attachmentUrls, pr.prId);
     tdPic.style.textAlign = 'center';
     tr.appendChild(tdPic);
 
     const tdAct = document.createElement('td');
-    tdAct.style.whiteSpace = 'nowrap';
+    tdAct.style.cssText = 'white-space:nowrap; text-align:center;';
 
     const btnRev = document.createElement('button');
     btnRev.className = 'btn';
-    btnRev.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px; background:#0284c7; border-color:#0369a1;';
-    btnRev.innerText = '🔍 บัญชีตรวจ';
+    btnRev.style.cssText = 'padding:4px 7px; font-size:11.5px; margin-right:3px; background:#0284c7; border-color:#0369a1;';
+    btnRev.innerText = '🔍 ตรวจ';
+    btnRev.title = 'บัญชีตรวจสอบเอกสาร';
     btnRev.onclick = function() { openPRApproveModal(pr, 'review'); };
     tdAct.appendChild(btnRev);
 
     const btnApr = document.createElement('button');
     btnApr.className = 'btn';
-    btnApr.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px;';
-    btnApr.innerText = '✍️ ผู้บริหารอนุมัติ';
+    btnApr.style.cssText = 'padding:4px 7px; font-size:11.5px; margin-right:3px;';
+    btnApr.innerText = '✍️ อนุมัติ';
+    btnApr.title = 'ผู้บริหารอนุมัติสั่งซื้อ';
     btnApr.onclick = function() { openPRApproveModal(pr, 'approve'); };
     tdAct.appendChild(btnApr);
 
     const btnPrt = document.createElement('button');
     btnPrt.className = 'btn btn-scan';
-    btnPrt.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px;';
+    btnPrt.style.cssText = 'padding:4px 7px; font-size:11.5px; margin-right:3px;';
     btnPrt.innerText = 'A4';
+    btnPrt.title = 'พิมพ์เอกสาร A4 (FM-PUR-01)';
     btnPrt.onclick = function() { printPurchaseRequestA4(pr); };
     tdAct.appendChild(btnPrt);
 
     if ((pr.status === 'จัดซื้อเสร็จแล้ว' || pr.status === 'อนุมัติสั่งซื้อ') && !pr.importedAssetIds) {
       const btnImp = document.createElement('button');
       btnImp.className = 'btn';
-      btnImp.style.cssText = 'padding:4px 8px; font-size:12px; background:#059669; border-color:#047857;';
+      btnImp.style.cssText = 'padding:4px 7px; font-size:11.5px; background:#059669; border-color:#047857;';
       btnImp.innerText = '📥 โอนเข้าทรัพย์สิน';
       btnImp.onclick = function() { importPRToAssetDB(pr.prId); };
       tdAct.appendChild(btnImp);
@@ -557,6 +574,7 @@ function renderAdminPRTable(list) {
     tr.appendChild(tdAct);
     tb.appendChild(tr);
   });
+
 
 
   if (pendingApprovePrId) {
