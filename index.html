@@ -408,43 +408,19 @@
 
           <div id="pr-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;"></div>
 
-      <div style="margin-top:8px;">
-        <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้อนุมัติ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
-        <canvas id="pr-app-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
-        <input type="file" id="pr-app-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-app-sign-canvas')">
-        <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-app-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
-          <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-app-sign-canvas')">ล้างลายเซ็น</button>
-        </div>
-      </div>
-
-      <div style="margin-top:14px; border:1px solid #d1d5db; border-radius:4px; background:#f8f9fa; padding:10px 12px;">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; color:#374151; margin:0;">
-          <input type="checkbox" id="apr-enable-rev" onchange="toggleReviewerSignBox()" style="width:16px; height:16px; accent-color:#f7941d;">
-          <span>✍️ ฟังก์ชันเสริม: ลงนามผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี (ช่องกลาง - ไม่บังคับ)</span>
-        </label>
-        <div id="apr-rev-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-          <div class="form-row" style="margin-bottom:8px;">
-            <span class="form-label" style="min-width:130px;">ชื่อผู้ตรวจสอบ :</span>
-            <input type="text" id="apr-rev-name" placeholder="ระบุชื่อ-นามสกุล ฝ่ายจัดซื้อ/บัญชี" style="width:240px;">
+          <div style="margin-top:8px;">
+            <div style="font-weight:bold; margin-bottom:6px;">วาดลายมือชื่อผู้เสนอขอซื้อ <span class="req-star">*</span> :</div>
+            <canvas id="pr-req-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+            <input type="file" id="pr-req-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-req-sign-canvas')">
+            <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-req-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
+              <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-req-sign-canvas')">ล้างลายเซ็น</button>
+            </div>
           </div>
-          <div class="form-row" style="margin-bottom:8px;">
-            <span class="form-label" style="min-width:130px;">วันที่ตรวจสอบ :</span>
-            <input type="text" id="apr-rev-date" placeholder="เช่น 2026-12-27" style="width:150px;">
-          </div>
-          <div style="font-weight:bold; margin-bottom:6px; font-size:13px;">ลายมือชื่อผู้ตรวจสอบ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
-          <canvas id="pr-rev-sign-canvas" width="380" height="110" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
-          <input type="file" id="pr-rev-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-rev-sign-canvas')">
-          <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-rev-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
-            <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-rev-sign-canvas')">ล้างลายเซ็น</button>
-          </div>
-        </div>
-      </div>
 
-      <div style="margin-top:16px; text-align:right;">
-
+          <div style="margin-top:16px;">
             <button type="button" class="btn" id="btn-submit-pr" onclick="submitPurchaseRequest()">บันทึกใบเสนอขอซื้อเข้าระบบ</button>
+
           </div>
         </div>
       </div>
@@ -629,9 +605,35 @@
         </div>
       </div>
 
+      <div style="margin-top:14px; border:1px solid #d1d5db; border-radius:4px; background:#f8f9fa; padding:10px 12px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; color:#374151; margin:0;">
+          <input type="checkbox" id="apr-enable-rev" onchange="toggleReviewerSignBox()" style="width:16px; height:16px; accent-color:#f7941d;">
+          <span>✍️ ฟังก์ชันเสริม: ลงนามผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี (ช่องกลาง - ไม่บังคับ)</span>
+        </label>
+        <div id="apr-rev-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+          <div class="form-row" style="margin-bottom:8px;">
+            <span class="form-label" style="min-width:130px;">ชื่อผู้ตรวจสอบ :</span>
+            <input type="text" id="apr-rev-name" placeholder="ระบุชื่อ-นามสกุล ฝ่ายจัดซื้อ/บัญชี" style="width:240px;">
+          </div>
+          <div class="form-row" style="margin-bottom:8px;">
+            <span class="form-label" style="min-width:130px;">วันที่ตรวจสอบ :</span>
+            <input type="text" id="apr-rev-date" placeholder="เช่น 2026-12-27" style="width:150px;">
+          </div>
+          <div style="font-weight:bold; margin-bottom:6px; font-size:13px;">ลายมือชื่อผู้ตรวจสอบ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
+          <canvas id="pr-rev-sign-canvas" width="380" height="110" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+          <input type="file" id="pr-rev-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-rev-sign-canvas')">
+          <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-scan" style="padding:4px 12px; font-size:12px;" onclick="document.getElementById('pr-rev-sign-file').click()">📎 แนบไฟล์รูปลายเซ็น (PNG/JPG)</button>
+            <button type="button" class="btn" style="padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-rev-sign-canvas')">ล้างลายเซ็น</button>
+          </div>
+        </div>
+      </div>
+
       <div style="margin-top:16px; text-align:right;">
         <button type="button" id="btn-apr-cancel" class="btn" style="background:#6b7280;" onclick="closePRApproveModal()">ยกเลิก</button>
         <button type="button" class="btn" id="btn-save-apr" onclick="submitPRApproval()">บันทึกผลการอนุมัติ</button>
+      </div>
+
       </div>
     </div>
   </div>
