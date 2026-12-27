@@ -101,6 +101,13 @@ const EBOOK_PAGES = [
   }
 ];
 
+let isEbookFullscreen = false;
+
+function toggleEbookFullscreen() {
+  isEbookFullscreen = !isEbookFullscreen;
+  renderManualEbook(currentEbookPage);
+}
+
 function renderManualEbook(pageIdx) {
   const root = document.getElementById('ebook-manual-root');
   if (!root) return;
@@ -111,6 +118,7 @@ function renderManualEbook(pageIdx) {
   const tocHtml = EBOOK_PAGES.map(function(p, idx) {
     return '<button type="button" class="ebook-toc-btn ' + (idx === currentEbookPage ? 'active' : '') + '" onclick="renderManualEbook(' + idx + ')">' + p.tab + '</button>';
   }).join('');
+
 
   let bodyHtml = '';
   if (page.isCover) {
@@ -151,9 +159,13 @@ function renderManualEbook(pageIdx) {
       '<div class="ebook-steps">' + page.steps + '</div>';
   }
 
+  const fsLabel = isEbookFullscreen ? '🗗 ย่อกลับปกติ' : '⛶ ขยายเต็มหน้าจอ';
   root.innerHTML =
-    '<div class="ebook-shell">' +
-      '<div class="ebook-toc-bar">' + tocHtml + '</div>' +
+    '<div class="ebook-shell ' + (isEbookFullscreen ? 'is-fullscreen' : '') + '">' +
+      '<div class="ebook-toc-bar">' +
+        '<div class="ebook-toc-list">' + tocHtml + '</div>' +
+        '<button type="button" class="ebook-fs-btn" onclick="toggleEbookFullscreen()">' + fsLabel + '</button>' +
+      '</div>' +
       '<div class="ebook-body">' + bodyHtml + '</div>' +
       '<div class="ebook-footer">' +
         '<button type="button" class="ebook-nav-btn" ' + (currentEbookPage === 0 ? 'disabled' : '') + ' onclick="renderManualEbook(' + (currentEbookPage - 1) + ')">◀ หน้าก่อนหน้า</button>' +
