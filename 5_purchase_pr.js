@@ -394,17 +394,21 @@ function renderUserPRTable(list) {
     const tr = document.createElement('tr');
     const netFmt = Number(pr.netTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     tr.innerHTML =
-      '<td><b>' + pr.prId + '</b></td>' +
-      '<td>' + pr.docDate + '</td>' +
+      '<td style="text-align:center; white-space:nowrap;"><b>' + pr.prId + '</b></td>' +
+      '<td style="text-align:center; white-space:nowrap;">' + pr.docDate + '</td>' +
       '<td>' + pr.requestType + '</td>' +
       '<td>' + pr.requesterName + ' (' + pr.department + ')</td>' +
       '<td>' + (pr.vendorName || '-') + '</td>' +
-      '<td align="right"><b>' + netFmt + '</b></td>' +
-      '<td><b>' + pr.status + '</b></td>';
+      '<td align="right" style="white-space:nowrap;"><b>' + netFmt + '</b></td>' +
+      '<td style="text-align:center; white-space:nowrap;"><b>' + pr.status + '</b></td>';
 
-    tr.appendChild(buildPhotoCell(pr.attachmentUrls, pr.prId));
+    const tdPic = buildPhotoCell(pr.attachmentUrls, pr.prId);
+    tdPic.style.textAlign = 'center';
+    tr.appendChild(tdPic);
 
     const tdPrint = document.createElement('td');
+    tdPrint.style.cssText = 'text-align:center; white-space:nowrap;';
+
     const btnPrint = document.createElement('button');
     btnPrint.className = 'btn btn-scan';
     btnPrint.style.cssText = 'padding:4px 10px; font-size:12px;';
@@ -646,9 +650,10 @@ function printPurchaseRequestA4(pr) {
     '</style></head><body><div class="a4-wrap">' +
     '<div class="no-print" style="text-align:right; margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 18px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🖨️ สั่งพิมพ์เอกสาร A4</button></div>' +
     '<div class="head-box">' +
-      '<div style="display:flex; align-items:flex-start; gap:12px;">' +
-        (logoSrc ? '<img src="' + logoSrc + '" style="height:62px;">' : '') +
+      '<div style="display:flex; align-items:center; gap:14px;">' +
+        (logoSrc ? '<img src="' + logoSrc + '" style="height:82px; width:auto; object-fit:contain;">' : '') +
         '<div style="line-height:1.45;">' +
+
           '<b style="font-size:15px;">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</b><br>' +
           '<span style="font-size:11px; color:#374151;">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา เขตวังทองหลาง กรุงเทพมหานคร 10310<br>' +
           'โทร. 02-731-0019<br>เลขประจำตัวผู้เสียภาษี: 0105549034319</span>' +
