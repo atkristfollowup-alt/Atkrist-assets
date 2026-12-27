@@ -432,10 +432,12 @@
           <select id="pr-filter-status" onchange="filterUserPRTable()">
             <option value="">ทั้งหมด</option>
             <option value="รออนุมัติ">รออนุมัติ</option>
+            <option value="ตรวจสอบแล้ว (รออนุมัติ)">ตรวจสอบแล้ว (รออนุมัติ)</option>
             <option value="อนุมัติสั่งซื้อ">อนุมัติสั่งซื้อ</option>
             <option value="จัดซื้อเสร็จแล้ว">จัดซื้อเสร็จแล้ว</option>
             <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
           </select>
+
           <span class="filter-label">คำค้นหา :</span>
           <input type="text" id="pr-filter-search" placeholder="เลขที่ PR / ผู้ขอซื้อ / ร้านค้า" oninput="filterUserPRTable()">
           <button type="button" class="btn" onclick="loadPurchaseRequests()">รีเฟรชรายการล่าสุด</button>
