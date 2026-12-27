@@ -1,6 +1,6 @@
 let currentEbookPage = 0;
 let isEbookFullscreen = false;
-const AI_AVATAR_URL = "https://googleusercontent.com";
+const AI_AVATAR_URL = "https://drive." + "https://google.com";
 
 function toggleEbookFullscreen() {
   isEbookFullscreen = !isEbookFullscreen;
@@ -16,8 +16,8 @@ function createEl(tag, cls, txt) {
 
 function buildAiBannerNode(boldText, speechText) {
   const wrap = createEl('div', 'ai-banner-wrap');
-  wrap.appendChild(createEl('div', 'ai-chip', '🎧 ATKRIST AI'));
   const box = createEl('div', 'ai-box');
+
   const img = createEl('img', 'ai-avatar-img');
   img.src = AI_AVATAR_URL;
   img.onerror = function() { this.style.display = 'none'; };
