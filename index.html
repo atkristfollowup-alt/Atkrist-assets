@@ -39,9 +39,14 @@
       sx.src = "https://" + ["cdn", "sheetjs", "com"].join(".") + "/xlsx-0.20.3/package/dist/xlsx.full.min.js";
       document.head.appendChild(sx);
 
+      var sq = document.createElement('script');
+      sq.src = "https://" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+      document.head.appendChild(sq);
+
     })();
   </script>
 </head>
+
 
 
 
@@ -684,10 +689,12 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
               <div class="admin-sec-title" style="margin-bottom:0;">3. จัดการทะเบียนทรัพย์สินทั้งหมด (แก้ไขข้อมูลบัญชี / เพิ่มรูปภาพ / ลบรายการ - ISO Audit Trail)</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="background:#2563eb; border-color:#1d4ed8; padding:5px 12px; font-size:12px;" onclick="printAssetQRLabels()">🏷️ พิมพ์สติกเกอร์ QR</button>
                 <button type="button" class="btn" style="background:#059669; border-color:#047857; padding:5px 12px; font-size:12px;" onclick="exportAssetsExcel()">📊 Export Excel (.xlsx)</button>
                 <button type="button" class="btn btn-scan" style="padding:5px 12px; font-size:12px;" onclick="exportAssetsPdfA4()">📄 Export PDF (A4)</button>
               </div>
             </div>
+
             <div class="form-row" style="flex-wrap:wrap; margin-bottom:10px; gap:8px;">
               <input type="text" id="adm-search-kw" placeholder="ค้นหารหัส, ชื่อ, S/N, ผู้ถือครอง..." oninput="renderAdminAssets()" style="width:210px;">
               <select id="adm-search-cat" onchange="renderAdminAssets()" style="width:130px;">
@@ -712,8 +719,8 @@
 
             <div class="table-scroll-wrap">
               <table class="erp-table">
-                <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>ราคาทุน</th><th>อายุ(ปี)</th><th>สถานะ</th><th>รูปภาพ</th><th>จัดการ</th></tr></thead>
-                <tbody id="tb-admin-assets"><tr><td colspan="10" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+                <thead><tr><th style="width:32px; text-align:center;"><input type="checkbox" id="adm-chk-all" title="เลือกทั้งหมด" onchange="toggleAllAdminAssetChecks(this.checked)"></th><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>ราคาทุน</th><th>อายุ(ปี)</th><th>สถานะ</th><th>รูปภาพ</th><th>จัดการ</th></tr></thead>
+                <tbody id="tb-admin-assets"><tr><td colspan="11" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
               </table>
             </div>
           </div>
