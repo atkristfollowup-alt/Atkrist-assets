@@ -546,7 +546,8 @@ function importPRToAssetDB(prId) {
 function printPurchaseRequestA4(pr) {
   let items = [];
   try {
-    items = typeof pr.items === 'string' ? JSON.parse(pr.items) : (pr.items || []);
+    const rawItems = pr.itemsJson || pr.items || '[]';
+    items = typeof rawItems === 'string' ? JSON.parse(rawItems) : rawItems;
   } catch (e) { items = []; }
 
   const logoImg = document.querySelector('#logo-container img');
@@ -583,7 +584,7 @@ function printPurchaseRequestA4(pr) {
   win.document.write(
     '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>' + pr.prId + ' - FM-PUR-01</title>' +
     '<style>' +
-      '@page { size: A4; margin: 12mm; }' +
+      '@page { size: A4 portrait; margin: 12mm; }' +
       'body { font-family: Tahoma, sans-serif; font-size: 12px; color: #111; margin: 0; padding: 0; }' +
       '.a4-wrap { max-width: 780px; margin: 0 auto; }' +
       '.head-box { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f7941d; padding-bottom: 8px; margin-bottom: 10px; }' +
