@@ -598,11 +598,12 @@ async function submitPRApproval() {
 
   try {
     const hasNewSign = signPadState['pr-app-sign-canvas'] && signPadState['pr-app-sign-canvas'].hasInk;
-    const signBase64 = hasNewSign ? document.getElementById('pr-app-sign-canvas').toDataURL('image/png') : '';
+    const signBase64 = hasNewSign ? getTrimmedSignBase64('pr-app-sign-canvas') : '';
 
     const revEnabled = document.getElementById('apr-enable-rev') && document.getElementById('apr-enable-rev').checked;
     const hasNewRevSign = revEnabled && signPadState['pr-rev-sign-canvas'] && signPadState['pr-rev-sign-canvas'].hasInk;
-    const revSignBase64 = hasNewRevSign ? document.getElementById('pr-rev-sign-canvas').toDataURL('image/png') : '';
+    const revSignBase64 = hasNewRevSign ? getTrimmedSignBase64('pr-rev-sign-canvas') : '';
+
     const reviewerName = revEnabled ? (document.getElementById('apr-rev-name').value.trim()) : '';
     const reviewDate = revEnabled ? (document.getElementById('apr-rev-date').value.trim()) : '';
 
