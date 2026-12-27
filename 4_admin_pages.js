@@ -150,17 +150,33 @@ function getAdminFilteredAssets() {
   });
 }
 
+function toggleAllAdminAssetChecks(checked) {
+  document.querySelectorAll('.adm-asset-chk').forEach(function(cb) {
+    cb.checked = checked;
+  });
+}
+
 function renderAdminAssets() {
   const tb = document.getElementById('tb-admin-assets');
   if (!tb) return;
   syncAdminDeptAndYearOptions();
   const filtered = getAdminFilteredAssets();
-
+  const chkAllEl = document.getElementById('adm-chk-all');
+  if (chkAllEl) chkAllEl.checked = false;
 
   tb.innerHTML = '';
-  if (!filtered.length) { tb.innerHTML = '<tr><td colspan="10" align="center">ไม่พบรายการทรัพย์สิน</td></tr>'; return; }
+  if (!filtered.length) { tb.innerHTML = '<tr><td colspan="11" align="center">ไม่พบรายการทรัพย์สิน</td></tr>'; return; }
   filtered.forEach(function(r) {
     const tr = document.createElement('tr');
+    const tdChk = document.createElement('td');
+    tdChk.style.textAlign = 'center';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'adm-asset-chk';
+    cb.value = r.at(0) || '';
+    tdChk.appendChild(cb);
+    tr.appendChild(tdChk);
+
     [r.at(0), r.at(1), r.at(2), r.at(3), r.at(7), r.at(5) || '0', r.at(6) || '3', r.at(10)].forEach(function(val) {
       const td = document.createElement('td'); td.innerText = val || ''; tr.appendChild(td);
     });
