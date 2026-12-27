@@ -451,6 +451,12 @@ function renderAdminPRTable(list) {
     tr.appendChild(tdAct);
     tb.appendChild(tr);
   });
+
+  if (pendingApprovePrId) {
+    const targetPr = list.find(function(x) { return x.prId === pendingApprovePrId; });
+    pendingApprovePrId = '';
+    if (targetPr) openPRApproveModal(targetPr);
+  }
 }
 
 // --- 6. หน้าต่างอนุมัติและลงนาม Admin ---
