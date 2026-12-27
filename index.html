@@ -496,11 +496,73 @@
               <tbody id="tb-admin-assets"><tr><td colspan="10" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
             </table>
           </div>
+
+          <div class="reg-card" style="max-width:100%; margin-top:20px;">
+            <b>4. อนุมัติใบเสนอขอซื้อ (FM-PUR-01) &amp; โอนเข้าทะเบียนทรัพย์สินอัตโนมัติ</b>
+            <table class="erp-table">
+              <thead>
+                <tr>
+                  <th>เลขที่ PR</th>
+                  <th>วันที่</th>
+                  <th>ผู้ขอซื้อ / แผนก</th>
+                  <th>ร้านค้า</th>
+                  <th style="text-align:right;">ยอดสุทธิ</th>
+                  <th>สถานะ</th>
+                  <th>หลักฐาน</th>
+                  <th>จัดการ (อนุมัติ / พิมพ์ / โอนเข้าทรัพย์สิน)</th>
+                </tr>
+              </thead>
+              <tbody id="tb-admin-pr"><tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<div id="pr-approve-modal" onclick="if(event.target===this) closePRApproveModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:9998; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
+  <div style="background:#ffffff; border:2px solid #f7941d; border-radius:6px; max-width:680px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+    <div style="background:#2c2e33; color:#ffffff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f7941d;">
+      <b style="color:#f7941d; font-size:15px;">พิจารณาอนุมัติใบเสนอขอซื้อ : <span id="apr-pr-title"></span></b>
+      <button type="button" onclick="closePRApproveModal()" style="background:#dc2626; color:#fff; border:none; border-radius:3px; padding:4px 10px; font-weight:bold; cursor:pointer;">ปิด [X]</button>
+    </div>
+    <div style="padding:16px;">
+      <input type="hidden" id="apr-pr-id">
+      <div class="form-row">
+        <span class="form-label">สถานะการพิจารณา :</span>
+        <select id="apr-status" style="width:220px;">
+          <option value="อนุมัติสั่งซื้อ">อนุมัติสั่งซื้อ</option>
+          <option value="จัดซื้อเสร็จแล้ว">จัดซื้อเสร็จแล้ว (พร้อมโอนเข้าทรัพย์สิน)</option>
+          <option value="รออนุมัติ">รออนุมัติ</option>
+          <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <span class="form-label">ชื่อผู้อนุมัติ :</span>
+        <input type="text" id="apr-name" value="นายกฤษฎา วิวัฒน์เวคิน" style="width:260px;">
+      </div>
+      <div class="form-row">
+        <span class="form-label">หมายเหตุการอนุมัติ :</span>
+        <input type="text" id="apr-remark" placeholder="ระบุความเห็นเพิ่มเติม (ถ้ามี)" style="width:360px;">
+      </div>
+      <div class="form-row">
+        <span class="form-label">แนบใบเสร็จ/สลิปเพิ่ม :</span>
+        <input type="file" id="apr-extra-photos" accept="image/*" multiple style="font-size:13px;">
+      </div>
+      <div style="margin-top:8px;">
+        <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้อนุมัติ (วาดใหม่หากต้องการลงนาม/อัปเดต):</div>
+        <canvas id="pr-app-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+        <button type="button" class="btn" style="margin-top:6px; padding:4px 12px; font-size:12px; background:#6b7280;" onclick="clearSignCanvas('pr-app-sign-canvas')">ล้างลายเซ็น</button>
+      </div>
+      <div style="margin-top:16px; text-align:right;">
+        <button type="button" class="btn" style="background:#6b7280;" onclick="closePRApproveModal()">ยกเลิก</button>
+        <button type="button" class="btn" id="btn-save-apr" onclick="submitPRApproval()">บันทึกผลการอนุมัติ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <div id="edit-asset-modal" onclick="if(event.target===this) closeEditAssetModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:9998; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
   <div style="background:#ffffff; border:2px solid #f7941d; border-radius:6px; max-width:740px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
