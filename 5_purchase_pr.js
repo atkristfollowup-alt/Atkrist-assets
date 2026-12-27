@@ -6,10 +6,10 @@ let allPurchaseRequests = [];
 let prCapturedPhotos = [];
 const signPadState = {};
 
-document.addEventListener('DOMContentLoaded', function() {
+function initPurchasePRPage() {
   const todayStr = new Date().toISOString().split('T')[0];
   const docDateEl = document.getElementById('pr-doc-date');
-  if (docDateEl) docDateEl.value = todayStr;
+  if (docDateEl && !docDateEl.value) docDateEl.value = todayStr;
 
   if (document.getElementById('tb-pr-items') && document.getElementById('tb-pr-items').children.length === 0) {
     addPRItemRow();
@@ -22,7 +22,14 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof origShowPage === 'function') origShowPage(pageId, el);
     if (pageId === 'page-pr-list') loadPurchaseRequests();
   };
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPurchasePRPage);
+} else {
+  initPurchasePRPage();
+}
+
 
 // --- 1. ระบบกล่องวาดลายเซ็น (Signature Pad รองรับทั้งเมาส์และสัมผัสหน้าจอ) ---
 function initSignCanvas(canvasId) {
