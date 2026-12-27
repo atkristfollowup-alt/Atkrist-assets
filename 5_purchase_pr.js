@@ -1153,8 +1153,9 @@ function printPurchaseRequestA4(pr) {
               '<th style="width:95px; text-align:right;">จำนวนเงิน</th>' +
             '</tr>' +
           '</thead>' +
-          '<tbody>' + rowsHtml + '</tbody>' +
+          '<tbody>' + itemsRowsHtml + '</tbody>' +
         '</table>' +
+
 
         '<table class="sum-table">' +
           '<tr>' +
