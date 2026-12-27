@@ -599,5 +599,118 @@ function exportAssetsPdfA4() {
   win.document.close();
 }
 
+function generateQRDataUrl(text, sizePx) {
+  return new Promise(function(resolve) {
+    const tempDiv = document.createElement('div');
+    tempDiv.style.cssText = 'position:fixed; left:-9999px; top:-9999px;';
+    document.body.appendChild(tempDiv);
+    new QRCode(tempDiv, {
+      text: text,
+      width: sizePx || 140,
+      height: sizePx || 140,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    setTimeout(function() {
+      const canvas = tempDiv.querySelector('canvas');
+      const img = tempDiv.querySelector('img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      tempDiv.remove();
+      resolve(dataUrl);
+    }, 30);
+  });
+}
+
+async function printAssetQRLabels() {
+  if (typeof QRCode === 'undefined') {
+    alert('กำลังโหลดโมดูลสร้าง QR Code กรุณารอสักครู่แล้วกดใหม่อีกครั้ง');
+    return;
+  }
+  const filtered = getAdminFilteredAssets();
+  if (!filtered.length) {
+    alert('ไม่พบรายการทรัพย์สินตามเงื่อนไขที่กรอง');
+    return;
+  }
+
+  const checkedIds = Array.from(document.querySelectorAll('.adm-asset-chk:checked')).map(function(cb) { return cb.value; });
+  let targetList = [];
+  if (checkedIds.length > 0) {
+    targetList = filtered.filter(function(r) { return checkedIds.indexOf(r.at(0) || '') !== -1; });
+  } else {
+    if (!confirm('คุณยังไม่ได้ติ๊กเลือกรายการเฉพาะเจาะจง\nต้องการพิมพ์สติกเกอร์ QR Code ทั้งหมด ' + filtered.length + ' รายการที่แสดงอยู่ใช่หรือไม่?')) {
+      return;
+    }
+    targetList = filtered;
+  }
+
+  const logoImg = document.querySelector('#logo-container img');
+  const logoSrc = logoImg ? logoImg.src : '';
+  const basePortalUrl = 'https://github.io';
+
+  let labelsHtml = '';
+  for (let i = 0; i < targetList.length; i++) {
+    const r = targetList[i];
+    const assetId = r.at(0) || '';
+    const assetName = r.at(2) || '';
+    const dept = (r.at(8) && r.at(8) !== '-') ? r.at(8) : (r.at(1) || 'ATKRIST');
+    const qrUrl = await generateQRDataUrl(basePortalUrl + encodeURIComponent(assetId), 150);
+
+    labelsHtml +=
+      '<div class="qr-label">' +
+        '<div class="qr-code-box"><img src="' + qrUrl + '" alt="QR"></div>' +
+        '<div class="qr-info-box">' +
+          '<div class="qr-brand">' +
+            (logoSrc ? '<img src="' + logoSrc + '" class="qr-logo">' : '') +
+            '<span>ATKRIST CO., LTD.</span>' +
+          '</div>' +
+          '<div class="qr-id">' + escapeHtmlAsset(assetId) + '</div>' +
+          '<div class="qr-name">' + escapeHtmlAsset(assetName) + '</div>' +
+          '<div class="qr-dept">แผนก: ' + escapeHtmlAsset(dept) + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  const win = window.open('', '_blank', 'width=920,height=1100');
+  if (!win) {
+    alert('กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์สติกเกอร์ QR Code');
+    return;
+  }
+
+  win.document.write(
+    '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">' +
+    '<title>พิมพ์ป้ายสติกเกอร์ QR Code ทรัพย์สิน - ATKRIST (5x2.5 cm)</title>' +
+    '<style>' +
+      '@page { size: A4 portrait; margin: 12mm 18mm; }' +
+      '* { box-sizing: border-box; }' +
+      'body { font-family: Tahoma, sans-serif; margin: 0; padding: 14px; background: #f3f4f6; }' +
+      '.sheet-wrap { width: 174mm; margin: 0 auto; background: #fff; padding: 6mm; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }' +
+      '.label-grid { display: grid; grid-template-columns: repeat(3, 50mm); gap: 3mm 6mm; justify-content: center; }' +
+      '.qr-label { width: 50mm; height: 25mm; border: 1px dashed #9ca3af; border-radius: 1.5mm; padding: 1.8mm 2mm; display: flex; align-items: center; gap: 2mm; background: #fff; page-break-inside: avoid; overflow: hidden; }' +
+      '.qr-code-box { width: 20.5mm; height: 20.5mm; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }' +
+      '.qr-code-box img { width: 100%; height: 100%; display: block; }' +
+      '.qr-info-box { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }' +
+      '.qr-brand { display: flex; align-items: center; gap: 1mm; font-size: 6.5pt; font-weight: bold; color: #4b5563; border-bottom: 0.5pt solid #f7941d; padding-bottom: 0.6mm; margin-bottom: 0.8mm; white-space: nowrap; }' +
+      '.qr-logo { height: 3.2mm; width: auto; object-fit: contain; }' +
+      '.qr-id { font-size: 10.5pt; font-weight: bold; color: #111827; letter-spacing: 0.2px; white-space: nowrap; }' +
+      '.qr-name { font-size: 7.2pt; color: #1f2937; margin-top: 0.6mm; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }' +
+      '.qr-dept { font-size: 6.5pt; color: #d95d14; font-weight: bold; margin-top: 0.6mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' +
+      '@media print {' +
+        'body { background: #fff; padding: 0; }' +
+        '.no-print { display: none !important; }' +
+        '.sheet-wrap { width: 100%; padding: 0; box-shadow: none; }' +
+      '}' +
+    '</style></head><body>' +
+    '<div class="no-print" style="max-width:174mm; margin:0 auto 12px auto; display:flex; justify-content:space-between; align-items:center; background:#2c2e33; color:#fff; padding:10px 14px; border-radius:4px; border-bottom:3px solid #f7941d;">' +
+      '<div><b style="color:#f7941d;">🏷️ ตัวอย่างป้ายสติกเกอร์ QR Code (ขนาด 5 x 2.5 ซม.)</b><br><small>จำนวนทั้งหมด ' + targetList.length + ' ดวง (จัดเรียง 3 คอลัมน์ x 10 แถว = 30 ดวง/แผ่น A4)</small></div>' +
+      '<button onclick="window.print()" style="padding:8px 18px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer; font-size:13px;">🖨️ สั่งพิมพ์สติกเกอร์ A4</button>' +
+    '</div>' +
+    '<div class="sheet-wrap"><div class="label-grid">' + labelsHtml + '</div></div>' +
+    '</body></html>'
+  );
+  win.document.close();
+}
+
+
 
 
