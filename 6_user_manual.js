@@ -108,6 +108,27 @@ function toggleEbookFullscreen() {
   renderManualEbook(currentEbookPage);
 }
 
+const AI_AVATAR_URL = "https://googleusercontent.com";
+let isEbookFullscreen = false;
+
+function toggleEbookFullscreen() {
+  isEbookFullscreen = !isEbookFullscreen;
+  renderManualEbook(currentEbookPage);
+}
+
+function buildAiBannerHtml(speechText) {
+  return (
+    '<div class="ai-banner-wrap">' +
+      '<div class="ai-chip">🎧 ATKRIST AI</div>' +
+      '<div class="ai-box">' +
+        '<img src="' + AI_AVATAR_URL + '" class="ai-avatar-img" alt="ATKRIST AI">' +
+        '<div class="ai-speech">' + speechText + '</div>' +
+        '<span class="ai-triangle">▼</span>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
 function renderManualEbook(pageIdx) {
   const root = document.getElementById('ebook-manual-root');
   if (!root) return;
@@ -119,21 +140,21 @@ function renderManualEbook(pageIdx) {
     return '<button type="button" class="ebook-toc-btn ' + (idx === currentEbookPage ? 'active' : '') + '" onclick="renderManualEbook(' + idx + ')">' + p.tab + '</button>';
   }).join('');
 
-
   let bodyHtml = '';
   if (page.isCover) {
     bodyHtml =
+      buildAiBannerHtml('สวัสดีครับ ผมคือ <b>ATKRIST AI</b> ผู้ช่วยแนะนำการใช้งานระบบบริหารจัดการทรัพย์สินออนไลน์ เลือกบทเรียนด้านบนหรือกดปุ่มเริ่มอ่านได้เลยครับ!') +
       '<div class="ebook-cover">' +
-        '<div style="color:#ffbe6b; font-weight:bold; font-size:13px; letter-spacing:1px; margin-bottom:8px;">ATKRIST CO., LTD. • STANDARD OPERATING PROCEDURE</div>' +
-        '<div style="font-size:24px; font-weight:bold; margin-bottom:10px;">คู่มือการใช้งานระบบบริหารจัดการทรัพย์สินออนไลน์</div>' +
-        '<div style="font-size:15px; color:#e5e7eb; margin-bottom:20px;">ATKRIST Fixed Asset Management Portal (Interactive E-Book Guide)</div>' +
-        '<div style="display:inline-block; text-align:left; background:rgba(0,0,0,0.28); border:1px solid #6b7280; padding:16px 22px; border-radius:6px; font-size:13.5px; line-height:1.8;">' +
-          '<div>✅ <b>ออกแบบเพื่อความเข้าใจทันที:</b> อธิบายจุดประสงค์ของทุกหน้าจอ พร้อมเส้นชี้ช่องกรอกข้อมูลจริง</div>' +
-          '<div>✅ <b>รองรับการใช้งานทุกอุปกรณ์:</b> แสดงผลสมมาตรทั้งหน้าจอคอมพิวเตอร์ (PC) และโทรศัพท์มือถือ</div>' +
+        '<div style="color:#fbbf24; font-weight:bold; font-size:12.5px; letter-spacing:1px; margin-bottom:8px;">ATKRIST CO., LTD. • STANDARD OPERATING PROCEDURE</div>' +
+        '<div style="font-size:22px; font-weight:bold; margin-bottom:8px;">คู่มือการใช้งานระบบบริหารจัดการทรัพย์สินออนไลน์</div>' +
+        '<div style="font-size:14px; color:#cbd5e1; margin-bottom:20px;">ATKRIST Fixed Asset Management Portal (Interactive E-Book Guide)</div>' +
+        '<div style="display:inline-block; text-align:left; background:rgba(15,23,42,0.75); border:1px solid #334155; padding:16px 24px; border-radius:8px; font-size:13px; line-height:1.85; color:#e2e8f0;">' +
+          '<div>✅ <b>เข้าใจทันทีใน 5 วินาที:</b> อวตาร ATKRIST AI สรุปจุดประสงค์ของทุกหน้าพร้อมเส้นชี้ช่องกรอก</div>' +
+          '<div>✅ <b>สมมาตร 100% ทุกหน้าจอ:</b> รองรับทั้งคอมพิวเตอร์ (PC), โทรศัพท์มือถือ และโหมดขยายเต็มหน้าจอ</div>' +
           '<div>✅ <b>มาตรฐานควบคุมคุณภาพ:</b> อ้างอิง ISO 55001 / 9001 / 27001 และมาตรฐานบัญชีไทย TAS 16</div>' +
         '</div>' +
         '<div style="margin-top:24px;">' +
-          '<button type="button" class="btn btn-scan" style="padding:10px 24px; font-size:15px;" onclick="renderManualEbook(1)">📖 เปิดอ่านคู่มือ (หน้าที่ 1) ▶</button>' +
+          '<button type="button" class="ebook-ui-mock is-btn" style="display:inline-flex; padding:0 28px; height:44px; font-size:14px; cursor:pointer;" onclick="renderManualEbook(1)">▶ เริ่มอ่านคู่มือ (หน้าที่ 1)</button>' +
         '</div>' +
       '</div>';
   } else {
@@ -153,8 +174,8 @@ function renderManualEbook(pageIdx) {
     }).join('');
 
     bodyHtml =
-      '<div style="font-size:17px; font-weight:bold; color:#2c2e33; margin-bottom:10px;">' + page.title + '</div>' +
-      '<div class="ebook-purpose"><b>🎯 จุดประสงค์ของหน้านี้:</b> ' + page.purpose + '</div>' +
+      '<div style="font-size:16.5px; font-weight:bold; color:#fbbf24; margin-bottom:8px;">' + page.title + '</div>' +
+      buildAiBannerHtml('<b>จุดประสงค์ของหน้านี้:</b> ' + page.purpose) +
       '<div class="ebook-callout-list">' + rowsHtml + '</div>' +
       '<div class="ebook-steps">' + page.steps + '</div>';
   }
@@ -162,14 +183,15 @@ function renderManualEbook(pageIdx) {
   const fsLabel = isEbookFullscreen ? '🗗 ย่อกลับปกติ' : '⛶ ขยายเต็มหน้าจอ';
   root.innerHTML =
     '<div class="ebook-shell ' + (isEbookFullscreen ? 'is-fullscreen' : '') + '">' +
-      '<div class="ebook-toc-bar">' +
-        '<div class="ebook-toc-list">' + tocHtml + '</div>' +
+      '<div class="ebook-top-bar">' +
+        '<span style="font-size:13px; font-weight:bold; color:#94a3b8;">📖 สารบัญคู่มือระบบ (เลือกหน้าที่ต้องการอ่าน)</span>' +
         '<button type="button" class="ebook-fs-btn" onclick="toggleEbookFullscreen()">' + fsLabel + '</button>' +
       '</div>' +
+      '<div class="ebook-toc-grid">' + tocHtml + '</div>' +
       '<div class="ebook-body">' + bodyHtml + '</div>' +
       '<div class="ebook-footer">' +
         '<button type="button" class="ebook-nav-btn" ' + (currentEbookPage === 0 ? 'disabled' : '') + ' onclick="renderManualEbook(' + (currentEbookPage - 1) + ')">◀ หน้าก่อนหน้า</button>' +
-        '<span style="font-weight:bold; color:#4b5563; font-size:13.5px;">หน้า ' + (currentEbookPage + 1) + ' จาก ' + total + '</span>' +
+        '<span style="font-weight:bold; color:#cbd5e1; font-size:13.5px;">หน้า ' + (currentEbookPage + 1) + ' จาก ' + total + '</span>' +
         '<button type="button" class="ebook-nav-btn" ' + (currentEbookPage === total - 1 ? 'disabled' : '') + ' onclick="renderManualEbook(' + (currentEbookPage + 1) + ')">หน้าถัดไป ▶</button>' +
       '</div>' +
     '</div>';
@@ -180,4 +202,5 @@ if (document.readyState === 'loading') {
 } else {
   renderManualEbook(0);
 }
+
 
