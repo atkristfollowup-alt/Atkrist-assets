@@ -34,9 +34,14 @@
       var s = document.createElement('script');
       s.src = "https://" + "unpkg.com" + "/html5-qrcode@2.3.8/html5-qrcode.min.js";
       document.head.appendChild(s);
+
+      var sx = document.createElement('script');
+      sx.src = "https://" + "https://sheetjs.com" + "/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+      document.head.appendChild(sx);
     })();
   </script>
 </head>
+
 
 
 <body>
@@ -530,16 +535,35 @@
           </div>
 
           <div class="reg-card" style="max-width:100%;">
-            <div class="admin-sec-title">3. จัดการทะเบียนทรัพย์สินทั้งหมด (แก้ไขข้อมูลบัญชี / เพิ่มรูปภาพ / ลบรายการ - ISO Audit Trail)</div>
-            <div class="form-row" style="flex-wrap:wrap; margin-bottom:10px;">
-              <input type="text" id="adm-search-kw" placeholder="ค้นหารหัส, ชื่ออุปกรณ์, S/N หรือผู้ถือครอง..." oninput="renderAdminAssets()" style="width:260px;">
-              <select id="adm-search-cat" onchange="renderAdminAssets()" style="width:140px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div class="admin-sec-title" style="margin-bottom:0;">3. จัดการทะเบียนทรัพย์สินทั้งหมด (แก้ไขข้อมูลบัญชี / เพิ่มรูปภาพ / ลบรายการ - ISO Audit Trail)</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="background:#059669; border-color:#047857; padding:5px 12px; font-size:12px;" onclick="exportAssetsExcel()">📊 Export Excel (.xlsx)</button>
+                <button type="button" class="btn btn-scan" style="padding:5px 12px; font-size:12px;" onclick="exportAssetsPdfA4()">📄 Export PDF (A4)</button>
+              </div>
+            </div>
+            <div class="form-row" style="flex-wrap:wrap; margin-bottom:10px; gap:8px;">
+              <input type="text" id="adm-search-kw" placeholder="ค้นหารหัส, ชื่อ, S/N, ผู้ถือครอง..." oninput="renderAdminAssets()" style="width:210px;">
+              <select id="adm-search-cat" onchange="renderAdminAssets()" style="width:130px;">
                 <option value="">ทุกหมวดหมู่</option><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option>
               </select>
-              <select id="adm-search-status" onchange="renderAdminAssets()" style="width:140px;">
+              <select id="adm-search-dept" onchange="renderAdminAssets()" style="width:140px;">
+                <option value="">ทุกแผนก/ทีม</option>
+              </select>
+              <select id="adm-search-status" onchange="renderAdminAssets()" style="width:125px;">
                 <option value="">ทุกสถานะ</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option>
               </select>
+              <select id="adm-report-period" onchange="toggleAdminReportYear()" style="width:145px; background:#fff7ed; border-color:#f7941d; font-weight:bold;">
+                <option value="CURRENT">งวด: ณ ปัจจุบัน</option>
+                <option value="Q1">ไตรมาส 1 (ม.ค.-มี.ค.)</option>
+                <option value="Q2">ไตรมาส 2 (เม.ย.-มิ.ย.)</option>
+                <option value="Q3">ไตรมาส 3 (ก.ค.-ก.ย.)</option>
+                <option value="Q4">ไตรมาส 4 (ต.ค.-ธ.ค.)</option>
+                <option value="YEAR">รายปี (1 ม.ค.-31 ธ.ค.)</option>
+              </select>
+              <select id="adm-report-year" style="width:105px; display:none; background:#fff7ed; border-color:#f7941d; font-weight:bold;"></select>
             </div>
+
             <div class="table-scroll-wrap">
               <table class="erp-table">
                 <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>ราคาทุน</th><th>อายุ(ปี)</th><th>สถานะ</th><th>รูปภาพ</th><th>จัดการ</th></tr></thead>
