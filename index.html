@@ -715,25 +715,26 @@
       <input type="hidden" id="apr-pr-id">
       <input type="hidden" id="apr-role-mode" value="approve">
 
-      <!-- โหมดที่ 1: ฝ่ายจัดซื้อ-บัญชี (ผู้ตรวจสอบ - ช่องกลาง) -->
       <div id="apr-mode-review" style="display:none;">
-        <div class="form-row">
-          <span class="form-label">ชื่อผู้ตรวจสอบ <span class="req-star">*</span> :</span>
-          <input type="text" id="apr-rev-name" placeholder="ระบุชื่อ-นามสกุล ฝ่ายจัดซื้อ/บัญชี" style="width:260px;">
+        <div class="form-grid-modal single-col">
+          <div class="form-field">
+            <span class="form-field-label">ชื่อผู้ตรวจสอบ <span class="req-star">*</span> :</span>
+            <div class="form-field-control"><input type="text" id="apr-rev-name" placeholder="ระบุชื่อ-นามสกุล ฝ่ายจัดซื้อ/บัญชี"></div>
+          </div>
+          <div class="form-field">
+            <span class="form-field-label">วันที่ตรวจสอบ <span class="req-star">*</span> :</span>
+            <div class="form-field-control"><input type="text" id="apr-rev-date" placeholder="เช่น 2026-12-27"></div>
+          </div>
+          <div class="form-field">
+            <span class="form-field-label">หมายเหตุการตรวจสอบ :</span>
+            <div class="form-field-control"><input type="text" id="apr-rev-remark" placeholder="เช่น ตรวจสอบราคาและเอกสารครบถ้วน"></div>
+          </div>
+          <div class="form-field">
+            <span class="form-field-label">แนบเอกสารเทียบราคา/บิล :</span>
+            <div class="form-field-control"><input type="file" id="apr-rev-photos" accept="image/*" multiple style="font-size:13px;"></div>
+          </div>
         </div>
-        <div class="form-row">
-          <span class="form-label">วันที่ตรวจสอบ <span class="req-star">*</span> :</span>
-          <input type="text" id="apr-rev-date" placeholder="เช่น 2026-12-27" style="width:160px;">
-        </div>
-        <div class="form-row">
-          <span class="form-label">หมายเหตุการตรวจสอบ :</span>
-          <input type="text" id="apr-rev-remark" placeholder="เช่น ตรวจสอบราคาและเอกสารครบถ้วน" style="width:360px;">
-        </div>
-        <div class="form-row">
-          <span class="form-label">แนบเอกสารเทียบราคา/บิล :</span>
-          <input type="file" id="apr-rev-photos" accept="image/*" multiple style="font-size:13px;">
-        </div>
-        <div style="margin-top:8px;">
+        <div style="margin-top:12px;">
           <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้ตรวจสอบ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น) <span class="req-star">*</span> :</div>
           <canvas id="pr-rev-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
           <input type="file" id="pr-rev-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-rev-sign-canvas')">
@@ -750,31 +751,34 @@
         </div>
       </div>
 
-      <!-- โหมดที่ 2: ผู้บริหาร (ผู้อนุมัติ - ช่องขวา) -->
       <div id="apr-mode-approve">
         <div id="apr-rev-info-banner" style="display:none; margin-bottom:12px; background:#ecfdf5; border:1px solid #10b981; color:#065f46; padding:8px 12px; border-radius:4px; font-size:13px;"></div>
-        <div class="form-row">
-          <span class="form-label">สถานะการพิจารณา :</span>
-          <select id="apr-status" style="width:240px;">
-            <option value="อนุมัติสั่งซื้อ">อนุมัติสั่งซื้อ</option>
-            <option value="จัดซื้อเสร็จแล้ว">จัดซื้อเสร็จแล้ว (พร้อมโอนเข้าทรัพย์สิน)</option>
-            <option value="รออนุมัติ">รออนุมัติ</option>
-            <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
-          </select>
+        <div class="form-grid-modal single-col">
+          <div class="form-field">
+            <span class="form-field-label">สถานะการพิจารณา :</span>
+            <div class="form-field-control">
+              <select id="apr-status">
+                <option value="อนุมัติสั่งซื้อ">อนุมัติสั่งซื้อ</option>
+                <option value="จัดซื้อเสร็จแล้ว">จัดซื้อเสร็จแล้ว (พร้อมโอนเข้าทรัพย์สิน)</option>
+                <option value="รออนุมัติ">รออนุมัติ</option>
+                <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field">
+            <span class="form-field-label">ชื่อผู้อนุมัติ :</span>
+            <div class="form-field-control"><input type="text" id="apr-name" value="นายกฤษฎา วิวัฒน์เวคิน"></div>
+          </div>
+          <div class="form-field">
+            <span class="form-field-label">หมายเหตุการอนุมัติ :</span>
+            <div class="form-field-control"><input type="text" id="apr-remark" placeholder="ระบุความเห็นเพิ่มเติม (ถ้ามี)"></div>
+          </div>
+          <div class="form-field">
+            <span class="form-field-label">แนบใบเสร็จ/สลิปเพิ่ม :</span>
+            <div class="form-field-control"><input type="file" id="apr-extra-photos" accept="image/*" multiple style="font-size:13px;"></div>
+          </div>
         </div>
-        <div class="form-row">
-          <span class="form-label">ชื่อผู้อนุมัติ :</span>
-          <input type="text" id="apr-name" value="นายกฤษฎา วิวัฒน์เวคิน" style="width:260px;">
-        </div>
-        <div class="form-row">
-          <span class="form-label">หมายเหตุการอนุมัติ :</span>
-          <input type="text" id="apr-remark" placeholder="ระบุความเห็นเพิ่มเติม (ถ้ามี)" style="width:360px;">
-        </div>
-        <div class="form-row">
-          <span class="form-label">แนบใบเสร็จ/สลิปเพิ่ม :</span>
-          <input type="file" id="apr-extra-photos" accept="image/*" multiple style="font-size:13px;">
-        </div>
-        <div style="margin-top:8px;">
+        <div style="margin-top:12px;">
           <div style="font-weight:bold; margin-bottom:6px;">ลายมือชื่อผู้อนุมัติ (วาดใหม่หรือแนบไฟล์รูปลายเซ็น):</div>
           <canvas id="pr-app-sign-canvas" width="380" height="120" style="border:1px solid #9ca3af; background:#fff; border-radius:4px; touch-action:none; cursor:crosshair; display:block;"></canvas>
           <input type="file" id="pr-app-sign-file" accept="image/*" style="display:none;" onchange="uploadSignImageToCanvas(this, 'pr-app-sign-canvas')">
@@ -784,6 +788,7 @@
           </div>
         </div>
       </div>
+
 
       <div style="margin-top:16px; text-align:right; display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" id="btn-apr-cancel" class="btn" style="background:#6b7280;" onclick="closePRApproveModal()">ยกเลิก</button>
@@ -819,55 +824,81 @@
 
     <div style="padding:16px;">
       <input type="hidden" id="ed-id">
-      <div class="form-row">
-        <span class="form-label">หมวดหมู่ :</span>
-        <select id="ed-cat" style="width:160px;"><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option></select>
-        <span class="form-label" style="min-width:95px;">สถานะอุปกรณ์ :</span>
-        <select id="ed-status" style="width:200px;"><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option></select>
-      </div>
-      <div class="form-row">
-        <span class="form-label">ชื่อทรัพย์สิน * :</span>
-        <input type="text" id="ed-name" style="width:210px;">
-        <span class="form-label" style="min-width:85px;">Serial No. :</span>
-        <input type="text" id="ed-serial" oninput="this.value=this.value.toUpperCase()" style="width:170px;">
-      </div>
-      <div class="form-row">
-        <span class="form-label">วันที่ซื้อ (ค.ศ.) :</span>
-        <input type="text" id="ed-date" placeholder="เช่น 2026-12-25 (เว้นว่างได้)" style="width:160px;">
-        <span class="form-label" style="min-width:75px;">ราคาทุน :</span>
-        <input type="number" id="ed-cost" style="width:110px;">
-        <span class="form-label" style="min-width:85px;">อายุ(ปี) :</span>
-        <input type="number" id="ed-life" style="width:60px;">
-      </div>
-      <div class="form-row">
-        <span class="form-label">รหัสพนักงาน :</span>
-        <input type="text" id="ed-empid" style="width:130px;">
-        <span class="form-label" style="min-width:85px;">ผู้ถือครอง :</span>
-        <input type="text" id="ed-holder" style="width:210px;">
-      </div>
-      <div class="form-row">
-        <span class="form-label">แผนก :</span>
-        <input type="text" id="ed-dept" style="width:150px;">
-        <span class="form-label" style="min-width:85px;">สถานที่เก็บ :</span>
-        <input type="text" id="ed-loc" style="width:190px;">
-      </div>
-      <div class="form-row">
-        <span class="form-label">แนบรูปภาพเพิ่ม :</span>
-        <input type="file" id="ed-photos" accept="image/*" multiple style="font-size:13px;">
-        <span style="font-size:12px; color:#6b7280;">(เลือกเพิ่มได้ไม่จำกัดรูป)</span>
-      </div>
-      <div style="background:#fff7ed; border:1px solid #f7941d; padding:10px; border-radius:4px; margin-top:10px;">
-        <div style="font-weight:bold; color:#d95d14; margin-bottom:6px;">บันทึกประวัติตามมาตรฐาน ISO 55001 / 27001 (บังคับกรอก)</div>
-        <div class="form-row">
-          <span class="form-label">เหตุผลการแก้ไข * :</span>
-          <input type="text" id="ed-reason" placeholder="เช่น อัปเดตราคาทุนและสถานะการใช้งาน" style="width:360px;">
+      <div class="form-grid-modal">
+        <div class="form-field">
+          <span class="form-field-label">หมวดหมู่ :</span>
+          <div class="form-field-control"><select id="ed-cat"><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option></select></div>
         </div>
-        <div class="form-row" style="margin-bottom:0;">
-          <span class="form-label">ผู้ดำเนินการ * :</span>
-          <input type="text" id="ed-actor" placeholder="ระบุชื่อแอดมินผู้แก้ไข" style="width:220px;">
+        <div class="form-field">
+          <span class="form-field-label">สถานะอุปกรณ์ :</span>
+          <div class="form-field-control"><select id="ed-status"><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option></select></div>
+        </div>
+
+        <div class="form-field">
+          <span class="form-field-label">ชื่อทรัพย์สิน <span class="req-star">*</span> :</span>
+          <div class="form-field-control"><input type="text" id="ed-name"></div>
+        </div>
+        <div class="form-field">
+          <span class="form-field-label">Serial No. :</span>
+          <div class="form-field-control"><input type="text" id="ed-serial" oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase;"></div>
+        </div>
+
+        <div class="form-field">
+          <span class="form-field-label">วันที่ซื้อ (ค.ศ.) :</span>
+          <div class="form-field-control"><input type="text" id="ed-date" placeholder="เช่น 2026-12-25"></div>
+        </div>
+        <div class="form-field">
+          <span class="form-field-label">ราคาทุน :</span>
+          <div class="form-field-control"><input type="number" id="ed-cost"></div>
+        </div>
+
+        <div class="form-field">
+          <span class="form-field-label">อายุใช้งาน (ปี) :</span>
+          <div class="form-field-control"><input type="number" id="ed-life"></div>
+        </div>
+        <div class="form-field">
+          <span class="form-field-label">รหัสพนักงาน :</span>
+          <div class="form-field-control"><input type="text" id="ed-empid"></div>
+        </div>
+
+        <div class="form-field">
+          <span class="form-field-label">ผู้ถือครอง :</span>
+          <div class="form-field-control"><input type="text" id="ed-holder"></div>
+        </div>
+        <div class="form-field">
+          <span class="form-field-label">แผนก :</span>
+          <div class="form-field-control"><input type="text" id="ed-dept"></div>
+        </div>
+
+        <div class="form-field full">
+          <span class="form-field-label">สถานที่เก็บ :</span>
+          <div class="form-field-control"><input type="text" id="ed-loc"></div>
+        </div>
+
+        <div class="form-field full">
+          <span class="form-field-label">แนบรูปภาพเพิ่ม :</span>
+          <div class="form-field-control" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="file" id="ed-photos" accept="image/*" multiple style="font-size:13px;">
+            <span style="font-size:12px; color:#6b7280;">(เลือกเพิ่มได้ไม่จำกัดรูป)</span>
+          </div>
         </div>
       </div>
-      <div style="margin-top:14px; text-align:right;">
+
+      <div style="background:#fff7ed; border:1px solid #f7941d; padding:12px; border-radius:4px; margin-top:12px;">
+        <div style="font-weight:bold; color:#d95d14; margin-bottom:8px;">บันทึกประวัติตามมาตรฐาน ISO 55001 / 27001 (บังคับกรอก)</div>
+        <div class="form-grid-modal single-col">
+          <div class="form-field">
+            <span class="form-field-label">เหตุผลการแก้ไข <span class="req-star">*</span> :</span>
+            <div class="form-field-control"><input type="text" id="ed-reason" placeholder="เช่น อัปเดตราคาทุนและสถานะการใช้งาน"></div>
+          </div>
+          <div class="form-field">
+            <span class="form-field-label">ผู้ดำเนินการ <span class="req-star">*</span> :</span>
+            <div class="form-field-control"><input type="text" id="ed-actor" placeholder="ระบุชื่อแอดมินผู้แก้ไข"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; text-align:right; display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" class="btn" style="background:#6b7280; border-color:#4b5563;" onclick="closeEditAssetModal()">ยกเลิก</button>
         <button type="button" class="btn" id="btn-save-edit" onclick="submitEditAsset()">บันทึกการแก้ไขและเก็บประวัติ</button>
       </div>
