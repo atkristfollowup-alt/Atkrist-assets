@@ -177,20 +177,54 @@ function renderAdminAssets() {
     tdChk.appendChild(cb);
     tr.appendChild(tdChk);
 
-    [r.at(0), r.at(1), r.at(2), r.at(3), r.at(7), r.at(5) || '0', r.at(6) || '3', r.at(10)].forEach(function(val) {
-      const td = document.createElement('td'); td.innerText = val || ''; tr.appendChild(td);
+    const costNum = Number(String(r.at(5) || '0').replace(/,/g, '')) || 0;
+    const costFmt = costNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const statusText = r.at(10) || '-';
+    const stClassMap = {
+      'ใช้งานอยู่': 'st-active',
+      'ว่าง': 'st-free',
+      'รอตรวจสอบ': 'st-wait',
+      'รอซ่อม': 'st-repair',
+      'ตัดจำหน่าย': 'st-dispose'
+    };
+    const stClass = stClassMap[statusText] || 'st-wait';
+
+    const cols = [
+      { text: r.at(0) || '', cls: 'col-id', align: 'left' },
+      { text: r.at(1) || '', cls: '', align: 'center' },
+      { text: r.at(2) || '', cls: 'col-name', align: 'left' },
+      { text: r.at(3) || '-', cls: 'col-sn', align: 'left' },
+      { text: r.at(7) || '-', cls: '', align: 'left' },
+      { text: costFmt, cls: 'col-cost', align: 'right' },
+      { text: r.at(6) || '3', cls: '', align: 'center' }
+    ];
+
+    cols.forEach(function(c) {
+      const td = document.createElement('td');
+      td.innerText = c.text;
+      if (c.cls) td.className = c.cls;
+      td.style.textAlign = c.align;
+      tr.appendChild(td);
     });
-    tr.appendChild(buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || '')));
+
+    const tdSt = document.createElement('td');
+    tdSt.style.textAlign = 'center';
+    tdSt.innerHTML = '<span class="st-badge ' + stClass + '">' + escapeHtmlAsset(statusText) + '</span>';
+    tr.appendChild(tdSt);
+
+    const tdPic = buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || ''));
+    tdPic.style.textAlign = 'center';
+    tr.appendChild(tdPic);
 
     const tdAct = document.createElement('td');
-    tdAct.style.whiteSpace = 'nowrap';
+    tdAct.style.cssText = 'white-space:nowrap; text-align:center;';
     const btnEd = document.createElement('button');
-    btnEd.className = 'btn'; btnEd.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px;';
+    btnEd.className = 'btn'; btnEd.style.cssText = 'padding:4px 10px; font-size:12px; margin-right:4px;';
     btnEd.innerText = 'แก้ไข';
     btnEd.onclick = function() { openEditAssetModal(r); };
 
     const btnDel = document.createElement('button');
-    btnDel.className = 'btn'; btnDel.style.cssText = 'padding:4px 8px; font-size:12px; background:#dc2626; border-color:#991b1b;';
+    btnDel.className = 'btn'; btnDel.style.cssText = 'padding:4px 10px; font-size:12px; background:#dc2626; border-color:#991b1b;';
     btnDel.innerText = 'ลบ';
     btnDel.onclick = function() { promptDeleteAsset(r.at(0), r.at(2)); };
 
@@ -199,6 +233,7 @@ function renderAdminAssets() {
     tb.appendChild(tr);
   });
 }
+
 
 function openEditAssetModal(r) {
   document.getElementById('ed-id').value = r.at(0) || '';
