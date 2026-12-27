@@ -952,46 +952,26 @@ function printPurchaseRequestA4(pr) {
   const logoSrc = logoImg ? logoImg.src : '';
 
   let items = [];
-  if (Array.isArray(pr.items)) {
-    items = pr.items;
-  } else if (typeof pr.items === 'string' && pr.items.trim()) {
-    try { items = JSON.parse(pr.items); } catch (e) { items = []; }
-  }
-  if (!items.length && pr.itemName) {
-    items = [{
-      name: pr.itemName,
-      sku: pr.sku || '',
-      qty: pr.qty || 1,
-      unitPrice: pr.unitPrice || pr.netTotal || 0,
-      total: pr.netTotal || 0
-    }];
+  try {
+    const rawItems = pr.itemsJson || pr.items || '[]';
+    items = typeof rawItems === 'object' ? rawItems : JSON.parse(String(rawItems).trim());
+  } catch (e) {
+    items = [{ name: String(pr.itemsJson || 'รายการสินค้าตามใบขอซื้อ'), qty: 1, unitPrice: pr.subTotal || 0, total: pr.subTotal || 0 }];
   }
 
   const fmtMoney = function(val) {
-    return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return Number(String(val || 0).replace(/,/g, '')).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
-  const formatThaiShortDate = function(dStr) {
-    if (!dStr || dStr === '-') return '-';
-    if (/[ก-ฮ]/.test(dStr)) return dStr;
-    const parts = String(dStr).split('-');
-    if (parts.length !== 3) return dStr;
-    const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-    const y = parseInt(parts[0], 10);
-    const m = parseInt(parts[1], 10) - 1;
-    const d = parseInt(parts[2], 10);
-    const thaiYear = y < 2400 ? y + 543 : y;
-    return d + ' ' + (months[m] || '') + ' ' + thaiYear;
-  };
+  const reqType = String(pr.requestType || '');
+  const isReimburse = reqType.indexOf('คืนเงิน') !== -1 || reqType.indexOf('สำรองจ่าย') !== -1;
+  const isAdvance = !isReimburse;
 
-  const reqType = String(pr.requestType || 'ขอซื้อล่วงหน้า');
-  const isAdvance = reqType.indexOf('ล่วงหน้า') !== -1 || reqType.indexOf('Advance') !== -1;
-  const isReimburse = reqType.indexOf('สำรองจ่าย') !== -1 || reqType.indexOf('Reimburse') !== -1;
-
-  const purpose = String(pr.purpose || 'ซื้อใหม่');
-  const isNew = purpose.indexOf('ใหม่') !== -1;
+  const purpose = String(pr.objectiveType || pr.purpose || '');
+  const isNew = purpose.indexOf('ซื้อใหม่') !== -1;
   const isReplace = purpose.indexOf('ทดแทน') !== -1;
   const isProject = purpose.indexOf('โครงการ') !== -1;
+
 
   let itemsRowsHtml = '';
   items.forEach(function(it, idx) {
@@ -1019,28 +999,29 @@ function printPurchaseRequestA4(pr) {
       '</tr>';
   }
 
-  const subTotal = pr.subTotal !== undefined ? pr.subTotal : pr.netTotal;
-  const discount = pr.discount || 0;
-  const afterDiscount = pr.afterDiscount !== undefined ? pr.afterDiscount : (Number(subTotal || 0) - Number(discount || 0));
+  const subTotal = Number(String(pr.subTotal || 0).replace(/,/g, ''));
+  const discount = Number(String(pr.discount || 0).replace(/,/g, ''));
+  const afterDiscount = Math.max(0, subTotal - discount);
   const vatRate = pr.vatRate !== undefined ? pr.vatRate : 7;
-  const vatAmount = pr.vatAmount || 0;
+  const vatAmount = Number(String(pr.vatAmount || 0).replace(/,/g, ''));
   const whtRate = pr.whtRate !== undefined ? pr.whtRate : 0;
-  const whtAmount = pr.whtAmount || 0;
-  const netPayable = pr.netTotal || 0;
+  const whtAmount = Number(String(pr.whtAmount || 0).replace(/,/g, ''));
+  const netPayable = Number(String(pr.netTotal || 0).replace(/,/g, ''));
 
-  const thaiBahtStr = pr.netTotalText || (typeof numberToThaiBaht === 'function' ? numberToThaiBaht(netPayable) : '-');
+  const thaiBahtStr = typeof numberToThaiBaht === 'function' ? numberToThaiBaht(netPayable) : '-';
   const statusDisplay = escapeHtmlPR(pr.status || '-') + (pr.importedAssetIds ? ' (รหัส: ' + escapeHtmlPR(pr.importedAssetIds) + ')' : '');
-  const refNote = escapeHtmlPR(pr.refUrl || pr.note || '-');
+  const refNote = escapeHtmlPR(pr.referenceNote || pr.refUrl || '-');
 
-  const reqSigHtml = pr.requesterSig
-    ? '<img src="' + pr.requesterSig + '" class="sig-img">'
+  const reqSigHtml = pr.requesterSignUrl
+    ? '<img src="' + toDirectDriveImg(pr.requesterSignUrl) + '" class="sig-img">'
     : '<div class="sig-space"></div>';
-  const revSigHtml = pr.reviewerSig
-    ? '<img src="' + pr.reviewerSig + '" class="sig-img">'
+  const revSigHtml = pr.reviewerSignUrl
+    ? '<img src="' + toDirectDriveImg(pr.reviewerSignUrl) + '" class="sig-img">'
     : '<div class="sig-space"></div>';
-  const aprSigHtml = pr.approverSig
-    ? '<img src="' + pr.approverSig + '" class="sig-img">'
+  const aprSigHtml = pr.approverSignUrl
+    ? '<img src="' + toDirectDriveImg(pr.approverSignUrl) + '" class="sig-img">'
     : '<div class="sig-space"></div>';
+
 
   const revNameText = pr.reviewerName ? '(' + escapeHtmlPR(pr.reviewerName) + ')' : '(................................................)';
   const revDateText = pr.reviewDate ? 'วันที่ ' + formatThaiShortDate(pr.reviewDate) : 'วันที่ ......../......../........';
@@ -1138,10 +1119,11 @@ function printPurchaseRequestA4(pr) {
           '<tr>' +
             '<td style="width:58%; border-right:1px solid #374151;">' +
               '<b>ผู้เสนอขอซื้อ:</b> ' + escapeHtmlPR(pr.requesterName || '-') + '<br>' +
-              '<b>วันที่ต้องการใช้งาน:</b> ' + formatThaiShortDate(pr.neededDate) + '<br>' +
-              '<b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.category || '-') + '<br>' +
-              '<b>เหตุผลและความจำเป็น:</b> ' + escapeHtmlPR(pr.reason || '-') +
+              '<b>วันที่ต้องการใช้งาน:</b> ' + formatThaiShortDate(pr.requiredDate) + '<br>' +
+              '<b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.assetCategory || '-') + '<br>' +
+              '<b>เหตุผลและความจำเป็น:</b> ' + escapeHtmlPR(pr.reasonDetail || '-') +
             '</td>' +
+
             '<td style="width:42%;">' +
               '<b>หน่วยงาน:</b> ' + escapeHtmlPR(pr.department || '-') + '<br>' +
               '<b>เงื่อนไขการชำระเงิน:</b> ' + escapeHtmlPR(pr.paymentTerm || '-') + '<br>' +
