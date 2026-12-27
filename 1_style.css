@@ -296,16 +296,18 @@ table.adm-assets-table th,
 table.adm-assets-table td {
   white-space: nowrap;
   vertical-align: middle;
-  padding: 9px 10px;
+  padding: 7px 6px;
+  font-size: 12.5px;
 }
 
 table.adm-assets-table td.col-name {
   white-space: normal;
-  min-width: 190px;
-  max-width: 280px;
-  line-height: 1.4;
+  min-width: 145px;
+  max-width: 210px;
+  line-height: 1.35;
   color: #1f2937;
 }
+
 
 table.adm-assets-table td.col-id {
   font-weight: bold;
