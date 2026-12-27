@@ -7,6 +7,7 @@ let prCapturedPhotos = [];
 const signPadState = {};
 
 let pendingApprovePrId = '';
+let activeApproveSig = '';
 
 function initPurchasePRPage() {
   const todayStr = new Date().toISOString().split('T')[0];
@@ -25,26 +26,31 @@ function initPurchasePRPage() {
     if (pageId === 'page-pr-list') loadPurchaseRequests();
   };
 
-  // ตรวจสอบพารามิเตอร์ที่ส่งมาจากปุ่มกดใน LINE (ดูเอกสาร A4 หรือ เปิดหน้าอนุมัติ)
+  // ตรวจสอบพารามิเตอร์ที่ส่งมาจากปุ่มกดใน LINE
   const urlParams = new URLSearchParams(window.location.search);
   const viewPrId = urlParams.get('viewPr');
   const approvePrId = urlParams.get('approvePr');
+  const sigParam = urlParams.get('sig') || '';
+  if (sigParam) activeApproveSig = sigParam;
 
-  if (viewPrId) {
+  if (viewPrId || approvePrId) {
+    const targetId = viewPrId || approvePrId;
     const listMenu = document.querySelector('.menu-item[onclick*="page-pr-list"]');
     window.showPage('page-pr-list', listMenu);
     apiGet({ action: 'getPurchaseRequests' }).then(function(list) {
       allPurchaseRequests = Array.isArray(list) ? list : [];
       renderUserPRTable(allPurchaseRequests);
-      const target = allPurchaseRequests.find(function(x) { return x.prId === viewPrId; });
-      if (target) printPurchaseRequestA4(target);
+      const target = allPurchaseRequests.find(function(x) { return x.prId === targetId; });
+      if (!target) { alert('ไม่พบเอกสารเลขที่ ' + targetId); return; }
+      if (viewPrId) {
+        openPRA4Viewer(target);
+      } else if (approvePrId) {
+        openPRApproveModal(target);
+      }
     });
-  } else if (approvePrId) {
-    pendingApprovePrId = approvePrId;
-    const admMenu = document.querySelector('.menu-item[onclick*="page-admin"]');
-    window.showPage('page-admin', admMenu);
   }
 }
+
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initPurchasePRPage);
@@ -516,12 +522,14 @@ async function submitPRApproval() {
       token: adminToken,
       form: {
         prId: prId,
+        sig: activeApproveSig,
         newStatus: newStatus,
         approverName: approverName,
         approveRemark: approveRemark,
         approverSignBase64: signBase64
       }
     });
+
 
     const files = Array.from(document.getElementById('apr-extra-photos').files || []);
     for (let i = 0; i < files.length; i++) {
@@ -574,7 +582,7 @@ function formatThaiShortDate(dateStr) {
   return d + ' ' + mo + ' ' + y;
 }
 
-function printPurchaseRequestA4(pr) {
+function buildPRA4DocumentHtml(pr) {
   let items = [];
   try {
     const rawItems = pr.itemsJson || pr.items || '[]';
@@ -627,92 +635,71 @@ function printPurchaseRequestA4(pr) {
     ? '<img src="' + toDirectDriveImg(pr.approverSignUrl) + '" style="max-height:48px; max-width:170px; display:block; margin:4px auto;">'
     : '<div style="height:48px; line-height:48px;">ลงชื่อ........................................</div>';
 
-  const win = window.open('', '_blank', 'width=900,height=1150');
-  if (!win) { alert('กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์เอกสาร A4'); return; }
-
-  win.document.write(
-    '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>' + pr.prId + ' - FM-PUR-01</title>' +
-    '<style>' +
-      '@page { size: A4 portrait; margin: 12mm; }' +
-      'body { font-family: Tahoma, sans-serif; font-size: 12px; color: #111; margin: 0; padding: 0; }' +
-      '.a4-wrap { max-width: 780px; margin: 0 auto; }' +
-      '.head-box { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2c2e33; padding-bottom: 10px; margin-bottom: 10px; }' +
-      '.title-badge { border: 1.5px solid #111; padding: 5px 14px; text-align: center; margin-top: 6px; font-weight: bold; }' +
-      '.meta-box { border: 1px solid #9ca3af; padding: 8px 10px; margin-bottom: 10px; line-height: 1.75; }' +
-      'table.items { width: 100%; border-collapse: collapse; }' +
-      'table.items th { background: #2c2e33; color: #fff; padding: 7px 8px; border: 1px solid #2c2e33; }' +
-      'table.items td { padding: 6px 8px; border: 1px solid #9ca3af; height: 22px; vertical-align: top; }' +
-      'table.sum-tbl { width: 100%; border-collapse: collapse; border-top: none; }' +
-      'table.sum-tbl td { border: 1px solid #9ca3af; padding: 5px 8px; vertical-align: top; }' +
-      '.sign-grid { display: flex; justify-content: space-between; gap: 14px; margin-top: 22px; }' +
-      '.sign-box { flex: 1; text-align: center; line-height: 1.6; }' +
-      '@media print { .no-print { display: none !important; } }' +
-    '</style></head><body><div class="a4-wrap">' +
-    '<div class="no-print" style="text-align:right; margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 18px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🖨️ สั่งพิมพ์เอกสาร A4</button></div>' +
-    '<div class="head-box">' +
-      '<div style="display:flex; align-items:center; gap:14px;">' +
-        (logoSrc ? '<img src="' + logoSrc + '" style="height:82px; width:auto; object-fit:contain;">' : '') +
-        '<div style="line-height:1.45;">' +
-
-          '<b style="font-size:15px;">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</b><br>' +
-          '<span style="font-size:11px; color:#374151;">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา เขตวังทองหลาง กรุงเทพมหานคร 10310<br>' +
-          'โทร. 02-731-0019<br>เลขประจำตัวผู้เสียภาษี: 0105549034319</span>' +
+  return (
+    '<div class="a4-wrap" style="font-family:Tahoma,sans-serif; font-size:12px; color:#111; max-width:780px; margin:0 auto;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #2c2e33; padding-bottom:10px; margin-bottom:10px;">' +
+        '<div style="display:flex; align-items:center; gap:14px;">' +
+          (logoSrc ? '<img src="' + logoSrc + '" style="height:82px; width:auto; object-fit:contain;">' : '') +
+          '<div style="line-height:1.45;">' +
+            '<b style="font-size:15px;">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</b><br>' +
+            '<span style="font-size:11px; color:#374151;">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา เขตวังทองหลาง กรุงเทพมหานคร 10310<br>' +
+            'โทร. 02-731-0019<br>เลขประจำตัวผู้เสียภาษี: 0105549034319</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="text-align:right; font-size:11px; line-height:1.45;">' +
+          '<b>รหัสแบบฟอร์ม: FM-PUR-01 • Rev.00</b><br>' +
+          'วันที่มีผลบังคับใช้: 1 ม.ค. 2569<br>' +
+          'เลขที่เอกสาร: <b>' + escapeHtmlPR(pr.prId) + '</b><br>' +
+          'วันที่เอกสาร: ' + formatThaiShortDate(pr.docDate) + ' • หน้า 1/1' +
+          '<div style="border:1.5px solid #111; padding:5px 14px; text-align:center; margin-top:6px; font-weight:bold;">ใบเสนอขอซื้อทรัพย์สิน<br><span style="font-weight:normal; font-size:11px;">Purchase Requisition</span></div>' +
         '</div>' +
       '</div>' +
-      '<div style="text-align:right; font-size:11px; line-height:1.45;">' +
-        '<b>รหัสแบบฟอร์ม: FM-PUR-01 • Rev.00</b><br>' +
-        'วันที่มีผลบังคับใช้: 1 ม.ค. 2569<br>' +
-        'เลขที่เอกสาร: <b>' + escapeHtmlPR(pr.prId) + '</b><br>' +
-        'วันที่เอกสาร: ' + formatThaiShortDate(pr.docDate) + ' • หน้า 1/1' +
-        '<div class="title-badge">ใบเสนอขอซื้อทรัพย์สิน<br><span style="font-weight:normal; font-size:11px;">Purchase Requisition</span></div>' +
+      '<div style="border:1px solid #9ca3af; padding:8px 10px; margin-bottom:10px; line-height:1.75;">' +
+        '<div><b>ประเภทคำขอ:</b> &nbsp; ' + chkAdvance + ' ขอซื้อล่วงหน้า (Advance Purchase) &nbsp;&nbsp;&nbsp; ' + chkReimburse + ' ขอคืนเงินสำรองจ่าย (Reimbursement)</div>' +
+        '<div style="border-bottom:1px solid #d1d5db; padding-bottom:4px; margin-bottom:4px;"><b>วัตถุประสงค์การจัดหา:</b> &nbsp; ' + chkNew + ' ซื้อใหม่ &nbsp;&nbsp; ' + chkReplace + ' ทดแทนของเดิม &nbsp;&nbsp; ' + chkProject + ' ใช้ในโครงการ</div>' +
+        '<table style="width:100%; border-collapse:collapse;">' +
+          '<tr><td width="50%"><b>ผู้เสนอขอซื้อ:</b> ' + escapeHtmlPR(pr.requesterName) + '</td><td width="50%"><b>หน่วยงาน:</b> ' + escapeHtmlPR(pr.department) + '</td></tr>' +
+          '<tr><td><b>วันที่ต้องการใช้งาน:</b> ' + formatThaiShortDate(pr.requiredDate) + '</td><td><b>เงื่อนไขการชำระเงิน:</b> ' + escapeHtmlPR(pr.paymentTerm || '-') + '</td></tr>' +
+          '<tr><td><b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.assetCategory) + '</td><td><b>ผู้ขาย/คู่ค้า:</b> ' + escapeHtmlPR(pr.vendorName || '-') + '</td></tr>' +
+          '<tr><td colspan="2"><b>เหตุผลและความจำเป็น:</b> ' + escapeHtmlPR(pr.reasonDetail) + '</td></tr>' +
+        '</table>' +
       '</div>' +
-    '</div>' +
-    '<div class="meta-box">' +
-      '<div><b>ประเภทคำขอ:</b> &nbsp; ' + chkAdvance + ' ขอซื้อล่วงหน้า (Advance Purchase) &nbsp;&nbsp;&nbsp; ' + chkReimburse + ' ขอคืนเงินสำรองจ่าย (Reimbursement)</div>' +
-      '<div style="border-bottom:1px solid #d1d5db; padding-bottom:4px; margin-bottom:4px;"><b>วัตถุประสงค์การจัดหา:</b> &nbsp; ' + chkNew + ' ซื้อใหม่ &nbsp;&nbsp; ' + chkReplace + ' ทดแทนของเดิม &nbsp;&nbsp; ' + chkProject + ' ใช้ในโครงการ</div>' +
       '<table style="width:100%; border-collapse:collapse;">' +
-        '<tr><td width="50%"><b>ผู้เสนอขอซื้อ:</b> ' + escapeHtmlPR(pr.requesterName) + '</td><td width="50%"><b>หน่วยงาน:</b> ' + escapeHtmlPR(pr.department) + '</td></tr>' +
-        '<tr><td><b>วันที่ต้องการใช้งาน:</b> ' + formatThaiShortDate(pr.requiredDate) + '</td><td><b>เงื่อนไขการชำระเงิน:</b> ' + escapeHtmlPR(pr.paymentTerm || '-') + '</td></tr>' +
-        '<tr><td><b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.assetCategory) + '</td><td><b>ผู้ขาย/คู่ค้า:</b> ' + escapeHtmlPR(pr.vendorName || '-') + '</td></tr>' +
-        '<tr><td colspan="2"><b>เหตุผลและความจำเป็น:</b> ' + escapeHtmlPR(pr.reasonDetail) + '</td></tr>' +
+        '<thead><tr>' +
+          '<th width="45" style="background:#2c2e33; color:#fff; padding:7px 8px; border:1px solid #2c2e33;">ลำดับ</th>' +
+          '<th style="background:#2c2e33; color:#fff; padding:7px 8px; border:1px solid #2c2e33; text-align:left;">รายการสินค้าและรหัส SKU</th>' +
+          '<th width="65" style="background:#2c2e33; color:#fff; padding:7px 8px; border:1px solid #2c2e33;">จำนวน</th>' +
+          '<th width="105" style="background:#2c2e33; color:#fff; padding:7px 8px; border:1px solid #2c2e33; text-align:right;">ราคาต่อหน่วย</th>' +
+          '<th width="115" style="background:#2c2e33; color:#fff; padding:7px 8px; border:1px solid #2c2e33; text-align:right;">จำนวนเงิน</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rowsHtml.replace(/<td>/g, '<td style="padding:6px 8px; border:1px solid #9ca3af; height:22px; vertical-align:top;">').replace(/<td align="center">/g, '<td align="center" style="padding:6px 8px; border:1px solid #9ca3af; height:22px; vertical-align:top;">').replace(/<td align="right">/g, '<td align="right" style="padding:6px 8px; border:1px solid #9ca3af; height:22px; vertical-align:top;">') + '</tbody>' +
       '</table>' +
-    '</div>' +
-    '<table class="items">' +
-      '<thead><tr><th width="45">ลำดับ</th><th>รายการสินค้าและรหัส SKU</th><th width="65">จำนวน</th><th width="105" style="text-align:right;">ราคาต่อหน่วย</th><th width="115" style="text-align:right;">จำนวนเงิน</th></tr></thead>' +
-      '<tbody>' + rowsHtml + '</tbody>' +
-    '</table>' +
-    '<table class="sum-tbl">' +
-      '<tr>' +
-        '<td width="51%" rowspan="3" style="vertical-align:middle; text-align:center;">' +
-          '<b>ยอดสุทธิตัวอักษรไทย (NET TOTAL IN WORDS)</b><br>' +
-          '<div style="font-size:13px; font-weight:bold; margin:4px 0;">(' + numberToThaiBaht(netTotal) + ')</div>' +
-          '<span style="font-size:11px; color:#4b5563;">สถานะเอกสาร: <b>' + escapeHtmlPR(pr.status) + '</b></span>' +
-        '</td>' +
-        '<td width="31%" style="white-space:nowrap;">รวมราคาสินค้า / SUB TOTAL</td><td width="18%" align="right"><b>' + fmtMoney(subTotal) + '</b></td>' +
-      '</tr>' +
+      '<table style="width:100%; border-collapse:collapse;">' +
+        '<tr>' +
+          '<td width="51%" rowspan="3" style="border:1px solid #9ca3af; border-top:none; padding:5px 8px; vertical-align:middle; text-align:center;">' +
+            '<b>ยอดสุทธิตัวอักษรไทย (NET TOTAL IN WORDS)</b><br>' +
+            '<div style="font-size:13px; font-weight:bold; margin:4px 0;">(' + numberToThaiBaht(netTotal) + ')</div>' +
+            '<span style="font-size:11px; color:#4b5563;">สถานะเอกสาร: <b>' + escapeHtmlPR(pr.status) + '</b></span>' +
+          '</td>' +
+          '<td width="31%" style="border:1px solid #9ca3af; border-top:none; padding:5px 8px; white-space:nowrap;">รวมราคาสินค้า / SUB TOTAL</td>' +
+          '<td width="18%" align="right" style="border:1px solid #9ca3af; border-top:none; padding:5px 8px;"><b>' + fmtMoney(subTotal) + '</b></td>' +
+        '</tr>' +
+        '<tr><td style="border:1px solid #9ca3af; padding:5px 8px;">ส่วนลดท้ายบิล / DISCOUNT</td><td align="right" style="border:1px solid #9ca3af; padding:5px 8px;">-' + fmtMoney(discount) + '</td></tr>' +
+        '<tr><td style="border:1px solid #9ca3af; padding:5px 8px;"><b>ยอดหลังหักส่วนลด</b></td><td align="right" style="border:1px solid #9ca3af; padding:5px 8px;"><b>' + fmtMoney(afterDiscount) + '</b></td></tr>' +
+        '<tr>' +
+          '<td rowspan="3" style="border:1px solid #9ca3af; padding:5px 8px; font-size:11px; vertical-align:top;"><b>หมายเหตุ / ลิงก์อ้างอิงสินค้า (Reference URL):</b><br><div style="margin-top:3px; white-space:pre-wrap; word-break:break-all; color:#1d4ed8;">' + escapeHtmlPR(pr.referenceNote || '-') + '</div></td>' +
+          '<td style="border:1px solid #9ca3af; padding:5px 8px;">ภาษีมูลค่าเพิ่ม (7%)</td><td align="right" style="border:1px solid #9ca3af; padding:5px 8px;">' + fmtMoney(vatAmount) + '</td>' +
+        '</tr>' +
+        '<tr><td style="border:1px solid #9ca3af; padding:5px 8px;">หัก ภาษี ณ ที่จ่าย (' + (pr.whtRate || 0) + '%)</td><td align="right" style="border:1px solid #9ca3af; padding:5px 8px;">-' + fmtMoney(whtAmount) + '</td></tr>' +
+        '<tr style="background:#f3f4f6;"><td style="border:1px solid #9ca3af; padding:5px 8px;"><b>ยอดจ่ายชำระสุทธิ / NET PAYABLE</b></td><td align="right" style="border:1px solid #9ca3af; padding:5px 8px;"><b style="font-size:13px;">' + fmtMoney(netTotal) + '</b></td></tr>' +
+      '</table>' +
+      '<div style="display:flex; justify-content:space-between; gap:14px; margin-top:22px;">' +
+        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้เสนอขอซื้อ / ผู้เบิก</b>' + reqSignHtml + '<div>(' + escapeHtmlPR(pr.requesterName) + ')</div><div>วันที่ ' + formatThaiShortDate(pr.docDate) + '</div></div>' +
+        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี</b><div style="height:48px; line-height:48px;">ลงชื่อ........................................</div><div>(...........................................)</div><div>วันที่ ......../......../........</div></div>' +
+        '<div style="flex:1; text-align:center; line-height:1.6;"><b>ผู้อนุมัติสั่งซื้อ / จ่ายเงิน</b>' + appSignHtml + '<div>(' + escapeHtmlPR(pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน') + ')</div><div>กรรมการผู้จัดการ</div></div>' +
+      '</div>' +
+    '</div>'
 
-      '<tr><td>ส่วนลดท้ายบิล / DISCOUNT</td><td align="right">-' + fmtMoney(discount) + '</td></tr>' +
-      '<tr><td><b>ยอดหลังหักส่วนลด</b></td><td align="right"><b>' + fmtMoney(afterDiscount) + '</b></td></tr>' +
-      '<tr>' +
-        '<td rowspan="3" style="font-size:11px;"><b>หมายเหตุ / ลิงก์อ้างอิงสินค้า (Reference URL):</b><br><div style="margin-top:3px; white-space:pre-wrap; word-break:break-all; color:#1d4ed8;">' + escapeHtmlPR(pr.referenceNote || '-') + '</div></td>' +
-        '<td>ภาษีมูลค่าเพิ่ม (7%)</td><td align="right">' + fmtMoney(vatAmount) + '</td>' +
-      '</tr>' +
-      '<tr><td>หัก ภาษี ณ ที่จ่าย (' + (pr.whtRate || 0) + '%)</td><td align="right">-' + fmtMoney(whtAmount) + '</td></tr>' +
-      '<tr style="background:#f3f4f6;"><td><b>ยอดจ่ายชำระสุทธิ / NET PAYABLE</b></td><td align="right"><b style="font-size:13px;">' + fmtMoney(netTotal) + '</b></td></tr>' +
-    '</table>' +
-    '<div class="sign-grid">' +
-      '<div class="sign-box"><b>ผู้เสนอขอซื้อ / ผู้เบิก</b>' + reqSignHtml + '<div>(' + escapeHtmlPR(pr.requesterName) + ')</div><div>วันที่ ' + formatThaiShortDate(pr.docDate) + '</div></div>' +
-      '<div class="sign-box"><b>ผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี</b><div style="height:48px; line-height:48px;">ลงชื่อ........................................</div><div>(...........................................)</div><div>วันที่ ......../......../........</div></div>' +
-      '<div class="sign-box"><b>ผู้อนุมัติสั่งซื้อ / จ่ายเงิน</b>' + appSignHtml + '<div>(' + escapeHtmlPR(pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน') + ')</div><div>กรรมการผู้จัดการ</div></div>' +
-    '</div>' +
-    '</div></body></html>'
-  );
-  win.document.close();
-}
-
-function escapeHtmlPR(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 
 
