@@ -948,23 +948,294 @@ function closePRA4Viewer() {
 }
 
 function printPurchaseRequestA4(pr) {
-  const docHtml = buildPRA4DocumentHtml(pr);
-  const win = window.open('', '_blank', 'width=900,height=1150');
-  if (!win) { alert('กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์เอกสาร A4'); return; }
+  const logoImg = document.querySelector('#logo-container img');
+  const logoSrc = logoImg ? logoImg.src : '';
+
+  let items = [];
+  if (Array.isArray(pr.items)) {
+    items = pr.items;
+  } else if (typeof pr.items === 'string' && pr.items.trim()) {
+    try { items = JSON.parse(pr.items); } catch (e) { items = []; }
+  }
+  if (!items.length && pr.itemName) {
+    items = [{
+      name: pr.itemName,
+      sku: pr.sku || '',
+      qty: pr.qty || 1,
+      unitPrice: pr.unitPrice || pr.netTotal || 0,
+      total: pr.netTotal || 0
+    }];
+  }
+
+  const fmtMoney = function(val) {
+    return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  const formatThaiShortDate = function(dStr) {
+    if (!dStr || dStr === '-') return '-';
+    if (/[ก-ฮ]/.test(dStr)) return dStr;
+    const parts = String(dStr).split('-');
+    if (parts.length !== 3) return dStr;
+    const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
+    const thaiYear = y < 2400 ? y + 543 : y;
+    return d + ' ' + (months[m] || '') + ' ' + thaiYear;
+  };
+
+  const reqType = String(pr.requestType || 'ขอซื้อล่วงหน้า');
+  const isAdvance = reqType.indexOf('ล่วงหน้า') !== -1 || reqType.indexOf('Advance') !== -1;
+  const isReimburse = reqType.indexOf('สำรองจ่าย') !== -1 || reqType.indexOf('Reimburse') !== -1;
+
+  const purpose = String(pr.purpose || 'ซื้อใหม่');
+  const isNew = purpose.indexOf('ใหม่') !== -1;
+  const isReplace = purpose.indexOf('ทดแทน') !== -1;
+  const isProject = purpose.indexOf('โครงการ') !== -1;
+
+  let itemsRowsHtml = '';
+  items.forEach(function(it, idx) {
+    const skuTag = it.sku ? ' (SKU: ' + escapeHtmlPR(it.sku) + ')' : '';
+    const snTag = it.serialNo ? '<div style="font-size:10.5px; color:#4b5563;">S/N: ' + escapeHtmlPR(it.serialNo) + '</div>' : '';
+    const qty = Number(it.qty || 1);
+    const uPrice = Number(it.unitPrice || 0);
+    const lineTotal = it.total !== undefined ? Number(it.total) : (qty * uPrice);
+
+    itemsRowsHtml +=
+      '<tr>' +
+        '<td style="text-align:center; vertical-align:top;">' + (idx + 1) + '</td>' +
+        '<td style="text-align:left; vertical-align:top;">' + escapeHtmlPR(it.name || '-') + skuTag + snTag + '</td>' +
+        '<td style="text-align:center; vertical-align:top;">' + qty + '</td>' +
+        '<td style="text-align:right; vertical-align:top;">฿' + fmtMoney(uPrice) + '</td>' +
+        '<td style="text-align:right; vertical-align:top;">฿' + fmtMoney(lineTotal) + '</td>' +
+      '</tr>';
+  });
+
+  const minRows = 9;
+  for (let i = items.length; i < minRows; i++) {
+    itemsRowsHtml +=
+      '<tr class="filler-row">' +
+        '<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>' +
+      '</tr>';
+  }
+
+  const subTotal = pr.subTotal !== undefined ? pr.subTotal : pr.netTotal;
+  const discount = pr.discount || 0;
+  const afterDiscount = pr.afterDiscount !== undefined ? pr.afterDiscount : (Number(subTotal || 0) - Number(discount || 0));
+  const vatRate = pr.vatRate !== undefined ? pr.vatRate : 7;
+  const vatAmount = pr.vatAmount || 0;
+  const whtRate = pr.whtRate !== undefined ? pr.whtRate : 0;
+  const whtAmount = pr.whtAmount || 0;
+  const netPayable = pr.netTotal || 0;
+
+  const thaiBahtStr = pr.netTotalText || (typeof numberToThaiBaht === 'function' ? numberToThaiBaht(netPayable) : '-');
+  const statusDisplay = escapeHtmlPR(pr.status || '-') + (pr.importedAssetIds ? ' (รหัส: ' + escapeHtmlPR(pr.importedAssetIds) + ')' : '');
+  const refNote = escapeHtmlPR(pr.refUrl || pr.note || '-');
+
+  const reqSigHtml = pr.requesterSig
+    ? '<img src="' + pr.requesterSig + '" class="sig-img">'
+    : '<div class="sig-space"></div>';
+  const revSigHtml = pr.reviewerSig
+    ? '<img src="' + pr.reviewerSig + '" class="sig-img">'
+    : '<div class="sig-space"></div>';
+  const aprSigHtml = pr.approverSig
+    ? '<img src="' + pr.approverSig + '" class="sig-img">'
+    : '<div class="sig-space"></div>';
+
+  const revNameText = pr.reviewerName ? '(' + escapeHtmlPR(pr.reviewerName) + ')' : '(................................................)';
+  const revDateText = pr.reviewDate ? 'วันที่ ' + formatThaiShortDate(pr.reviewDate) : 'วันที่ ......../......../........';
+  const aprNameText = pr.approverName ? '(' + escapeHtmlPR(pr.approverName) + ')' : '(นายกฤษฎา วิวัฒน์เวคิน)';
+  const aprPosText = pr.approverPosition || 'กรรมการผู้จัดการ';
+
+  const win = window.open('', '_blank', 'width=900,height=1100');
+  if (!win) {
+    alert('กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์เอกสาร A4');
+    return;
+  }
+
   win.document.write(
-    '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>' + pr.prId + ' - FM-PUR-01</title>' +
-    '<style>@page { size: A4 portrait; margin: 12mm; } body { margin: 0; padding: 0; } @media print { .no-print { display: none !important; } }</style>' +
-    '</head><body>' +
-    '<div class="no-print" style="text-align:right; max-width:780px; margin:10px auto;"><button onclick="window.print()" style="padding:8px 18px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🖨️ สั่งพิมพ์เอกสาร A4</button></div>' +
-    docHtml +
+    '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">' +
+    '<title>' + escapeHtmlPR(pr.prId) + ' - FM-PUR-01</title>' +
+    '<style>' +
+      '@page { size: A4 portrait; margin: 10mm; }' +
+      '* { box-sizing: border-box; }' +
+      'body { font-family: Tahoma, "Sarabun", sans-serif; font-size: 11.5px; color: #111827; margin: 0; padding: 16px; background: #525659; }' +
+      '.page-a4 { width: 190mm; min-height: 277mm; margin: 0 auto; background: #fff; padding: 8mm 9mm; box-shadow: 0 4px 16px rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; }' +
+      'table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
+      '.hdr-table td { vertical-align: middle; padding: 0; }' +
+      '.company-name { font-size: 14.5px; font-weight: bold; color: #111827; line-height: 1.3; }' +
+      '.company-sub { font-size: 10.5px; color: #374151; line-height: 1.4; }' +
+      '.doc-meta { text-align: right; font-size: 10px; color: #1f2937; line-height: 1.38; margin-bottom: 4px; }' +
+      '.doc-title-box { border: 1.5px solid #111827; background: #f9fafb; padding: 4px 6px; text-align: center; }' +
+      '.doc-title-th { font-size: 12.5px; font-weight: bold; color: #111827; }' +
+      '.doc-title-en { font-size: 10px; color: #4b5563; }' +
+      '.box-grid { border: 1px solid #374151; margin-top: 7px; }' +
+      '.box-grid td { padding: 5px 8px; font-size: 11px; line-height: 1.55; vertical-align: top; }' +
+      '.items-table { margin-top: 7px; border: 1px solid #374151; }' +
+      '.items-table th { background: #1f2937; color: #ffffff; font-weight: bold; font-size: 11px; padding: 6px 7px; border: 1px solid #374151; }' +
+      '.items-table td { padding: 6px 7px; font-size: 11px; border-left: 1px solid #374151; border-right: 1px solid #374151; line-height: 1.4; }' +
+      '.items-table tr.filler-row td { padding: 5px 7px; height: 22px; }' +
+      '.sum-table { border: 1px solid #374151; border-top: none; }' +
+      '.sum-table td { border: 1px solid #374151; padding: 4.5px 8px; font-size: 11px; vertical-align: middle; }' +
+      '.sum-lbl { text-align: left; color: #1f2937; }' +
+      '.sum-val { text-align: right; font-weight: normal; width: 95px; }' +
+      '.sum-net-row td { background: #f3f4f6; font-weight: bold; font-size: 11.5px; }' +
+      '.sig-table { margin-top: 14px; }' +
+      '.sig-table td { width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 6px; font-size: 11px; line-height: 1.45; }' +
+      '.sig-img { height: 42px; max-width: 140px; object-fit: contain; display: block; margin: 4px auto 2px auto; }' +
+      '.sig-space { height: 46px; }' +
+      '.sig-line { border-top: 1px dotted #4b5563; width: 82%; margin: 2px auto 4px auto; }' +
+      '.doc-footer { margin-top: 10px; padding-top: 5px; border-top: 1px solid #d1d5db; font-size: 9.5px; color: #6b7280; text-align: center; }' +
+      '@media print {' +
+        'body { background: #fff; padding: 0; }' +
+        '.no-print { display: none !important; }' +
+        '.page-a4 { width: 100%; min-height: auto; padding: 0; box-shadow: none; margin: 0; }' +
+        '.items-table th { background: #1f2937 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+        '.sum-net-row td { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+      '}' +
+    '</style></head><body>' +
+    '<div class="no-print" style="width:190mm; margin:0 auto 10px auto; display:flex; justify-content:space-between; align-items:center; background:#2c2e33; color:#fff; padding:8px 14px; border-radius:4px; border-bottom:3px solid #f7941d;">' +
+      '<div><b style="color:#f7941d;">📄 ตัวอย่างเอกสาร FM-PUR-01 Rev.00 (A4 แนวตั้ง)</b><br><small>ตรวจสอบความถูกต้องเรียบร้อยแล้ว กดปุ่มสั่งพิมพ์ด้านขวา</small></div>' +
+      '<button onclick="window.print()" style="padding:7px 16px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer; font-size:12.5px;">🖨️ สั่งพิมพ์เอกสาร A4</button>' +
+    '</div>' +
+
+    '<div class="page-a4">' +
+      '<div>' +
+        '<table class="hdr-table">' +
+          '<tr>' +
+            '<td style="width:82px;">' + (logoSrc ? '<img src="' + logoSrc + '" style="height:62px; width:auto; object-fit:contain; display:block;">' : '') + '</td>' +
+            '<td style="padding-left:10px;">' +
+              '<div class="company-name">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</div>' +
+              '<div class="company-sub">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา เขตวังทองหลาง กรุงเทพมหานคร 10310</div>' +
+              '<div class="company-sub">โทร. 02-731-0019</div>' +
+              '<div class="company-sub">เลขประจำตัวผู้เสียภาษี: 0105549034319</div>' +
+            '</td>' +
+            '<td style="width:215px; vertical-align:top;">' +
+              '<div class="doc-meta">' +
+                'รหัสแบบฟอร์ม: <b>FM-PUR-01 • Rev.00</b><br>' +
+                'วันที่มีผลบังคับใช้: 1 ม.ค. 2569<br>' +
+                'เลขที่เอกสาร: <b>' + escapeHtmlPR(pr.prId) + '</b><br>' +
+                'วันที่เอกสาร: ' + formatThaiShortDate(pr.docDate) + ' • หน้า 1/1' +
+              '</div>' +
+              '<div class="doc-title-box">' +
+                '<div class="doc-title-th">ใบเสนอขอซื้อทรัพย์สิน</div>' +
+                '<div class="doc-title-en">Purchase Requisition</div>' +
+              '</div>' +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+
+        '<table class="box-grid">' +
+          '<tr>' +
+            '<td>' +
+              '<b>ประเภทคำขอ:</b> &nbsp;[ ' + (isAdvance ? '✓' : '&nbsp;&nbsp;') + ' ] ขอซื้อล่วงหน้า (Advance Purchase) &nbsp;&nbsp;&nbsp;&nbsp;[ ' + (isReimburse ? '✓' : '&nbsp;&nbsp;') + ' ] ขอคืนเงินสำรองจ่าย (Reimbursement)<br>' +
+              '<b>วัตถุประสงค์การจัดหา:</b> &nbsp;[ ' + (isNew ? '✓' : '&nbsp;&nbsp;') + ' ] ซื้อใหม่ &nbsp;&nbsp;&nbsp;&nbsp;[ ' + (isReplace ? '✓' : '&nbsp;&nbsp;') + ' ] ทดแทนของเดิม &nbsp;&nbsp;&nbsp;&nbsp;[ ' + (isProject ? '✓' : '&nbsp;&nbsp;') + ' ] ใช้ในโครงการ' +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+
+        '<table class="box-grid">' +
+          '<tr>' +
+            '<td style="width:58%; border-right:1px solid #374151;">' +
+              '<b>ผู้เสนอขอซื้อ:</b> ' + escapeHtmlPR(pr.requesterName || '-') + '<br>' +
+              '<b>วันที่ต้องการใช้งาน:</b> ' + formatThaiShortDate(pr.neededDate) + '<br>' +
+              '<b>หมวดทรัพย์สิน:</b> ' + escapeHtmlPR(pr.category || '-') + '<br>' +
+              '<b>เหตุผลและความจำเป็น:</b> ' + escapeHtmlPR(pr.reason || '-') +
+            '</td>' +
+            '<td style="width:42%;">' +
+              '<b>หน่วยงาน:</b> ' + escapeHtmlPR(pr.department || '-') + '<br>' +
+              '<b>เงื่อนไขการชำระเงิน:</b> ' + escapeHtmlPR(pr.paymentTerm || '-') + '<br>' +
+              '<b>ผู้ขาย/คู่ค้า:</b> ' + escapeHtmlPR(pr.vendorName || '-') +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+
+        '<table class="items-table">' +
+          '<thead>' +
+            '<tr>' +
+              '<th style="width:44px; text-align:center;">ลำดับ</th>' +
+              '<th style="text-align:left;">รายการสินค้าและรหัส SKU</th>' +
+              '<th style="width:56px; text-align:center;">จำนวน</th>' +
+              '<th style="width:92px; text-align:right;">ราคาต่อหน่วย</th>' +
+              '<th style="width:95px; text-align:right;">จำนวนเงิน</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + itemsRowsHtml + '</tbody>' +
+        '</table>' +
+
+        '<table class="sum-table">' +
+          '<tr>' +
+            '<td rowspan="3" style="text-align:center; vertical-align:middle;">' +
+              '<div style="font-weight:bold; font-size:11px;">ยอดสุทธิตัวอักษรไทย (NET TOTAL IN WORDS)</div>' +
+              '<div style="font-weight:bold; font-size:12px; margin:3px 0;">(' + escapeHtmlPR(thaiBahtStr) + ')</div>' +
+              '<div style="font-size:10.5px; color:#374151;">สถานะเอกสาร: ' + statusDisplay + '</div>' +
+            '</td>' +
+            '<td class="sum-lbl" style="width:165px;">รวมราคาสินค้า / SUB TOTAL</td>' +
+            '<td class="sum-val">฿' + fmtMoney(subTotal) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td class="sum-lbl">ส่วนลดท้ายบิล / DISCOUNT</td>' +
+            '<td class="sum-val">-฿' + fmtMoney(discount) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td class="sum-lbl">ยอดหลังหักส่วนลด</td>' +
+            '<td class="sum-val">฿' + fmtMoney(afterDiscount) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td rowspan="3" style="text-align:left; vertical-align:top;">' +
+              '<b>หมายเหตุ / ลิงก์อ้างอิงสินค้า (Reference URL):</b><br>' +
+              '<span style="font-size:10.5px; color:#374151; word-break:break-all;">' + refNote + '</span>' +
+            '</td>' +
+            '<td class="sum-lbl">ภาษีมูลค่าเพิ่ม (' + vatRate + '%)</td>' +
+            '<td class="sum-val">฿' + fmtMoney(vatAmount) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td class="sum-lbl">หัก ภาษี ณ ที่จ่าย (' + whtRate + '%)</td>' +
+            '<td class="sum-val">฿' + fmtMoney(whtAmount) + '</td>' +
+          '</tr>' +
+          '<tr class="sum-net-row">' +
+            '<td class="sum-lbl">ยอดจ่ายชำระสุทธิ / NET PAYABLE</td>' +
+            '<td class="sum-val">฿' + fmtMoney(netPayable) + '</td>' +
+          '</tr>' +
+        '</table>' +
+      '</div>' +
+
+      '<div>' +
+        '<table class="sig-table">' +
+          '<tr>' +
+            '<td>' +
+              '<b>ผู้เสนอขอซื้อ / ผู้เบิก</b>' +
+              reqSigHtml +
+              '<div class="sig-line"></div>' +
+              '(' + escapeHtmlPR(pr.requesterName || '................................................') + ')<br>' +
+              'วันที่ ' + formatThaiShortDate(pr.docDate) +
+            '</td>' +
+            '<td>' +
+              '<b>ผู้ตรวจสอบ / ฝ่ายจัดซื้อ-บัญชี</b>' +
+              revSigHtml +
+              '<div class="sig-line"></div>' +
+              revNameText + '<br>' +
+              revDateText +
+            '</td>' +
+            '<td>' +
+              '<b>ผู้อนุมัติสั่งซื้อ / จ่ายเงิน</b>' +
+              aprSigHtml +
+              '<div class="sig-line"></div>' +
+              aprNameText + '<br>' +
+              escapeHtmlPR(aprPosText) +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+        '<div class="doc-footer">' +
+          'เอกสารนี้จัดทำและลงนามผ่านระบบบริหารจัดการทรัพย์สินอิเล็กทรอนิกส์ ATKRIST Fixed Asset Portal (ISO 9001 / 55001)' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
     '</body></html>'
   );
   win.document.close();
 }
 
-function escapeHtmlPR(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 
 
