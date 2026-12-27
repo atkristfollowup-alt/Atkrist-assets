@@ -31,8 +31,15 @@ window.onload = function() {
   setInterval(updateClock, 1000);
   setThaiDate();
   loadLogo();
+  const urlParams = new URLSearchParams(window.location.search);
+  const qrAssetId = urlParams.get('assetId');
+  if (qrAssetId) {
+    const sIdEl = document.getElementById('s-id');
+    if (sIdEl) sIdEl.value = qrAssetId.toUpperCase();
+  }
   loadAssets();
 };
+
 
 function loadLogo() {
   apiGet({ action: "getLogo" }).then(function(res) {
