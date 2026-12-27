@@ -19,6 +19,8 @@ function initPurchasePRPage() {
   }
   initSignCanvas('pr-req-sign-canvas');
   initSignCanvas('pr-app-sign-canvas');
+  initSignCanvas('pr-rev-sign-canvas');
+
 
   const origShowPage = window.showPage;
   window.showPage = function(pageId, el) {
