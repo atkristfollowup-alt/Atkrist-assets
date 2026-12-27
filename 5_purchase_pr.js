@@ -366,14 +366,30 @@ function loadPurchaseRequests() {
   });
 }
 
+function filterUserPRTable() {
+  const stEl = document.getElementById('pr-filter-status');
+  const kwEl = document.getElementById('pr-filter-search');
+  const stVal = stEl ? stEl.value.trim() : '';
+  const kwVal = kwEl ? kwEl.value.trim().toLowerCase() : '';
+
+  const filtered = (allPurchaseRequests || []).filter(function(pr) {
+    const matchSt = !stVal || String(pr.status || '') === stVal;
+    const hay = [pr.prId, pr.requesterName, pr.department, pr.vendorName, pr.requestType].join(' ').toLowerCase();
+    const matchKw = !kwVal || hay.indexOf(kwVal) !== -1;
+    return matchSt && matchKw;
+  });
+  renderUserPRTable(filtered);
+}
+
 function renderUserPRTable(list) {
   const tb = document.getElementById('tb-pr-list');
   if (!tb) return;
   tb.innerHTML = '';
   if (!list.length) {
-    tb.innerHTML = '<tr><td colspan="9" align="center">ยังไม่มีรายการใบเสนอขอซื้อ</td></tr>';
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#6b7280;">ไม่พบรายการใบเสนอขอซื้อที่ตรงกับเงื่อนไข</td></tr>';
     return;
   }
+
   list.forEach(function(pr) {
     const tr = document.createElement('tr');
     const netFmt = Number(pr.netTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
