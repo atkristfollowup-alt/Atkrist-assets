@@ -685,6 +685,13 @@ function printPurchaseRequestA4(pr) {
     '</div>' +
     '</div></body></html>'
   );
+  win.document.close();
+}
+
+function escapeHtmlPR(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 
 
 
