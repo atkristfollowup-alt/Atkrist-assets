@@ -407,24 +407,39 @@
 
       <div id="page-pr-list" class="section-page">
         <div class="page-title">ติดตามใบเสนอขอซื้อ &amp; พิมพ์เอกสาร A4 (FM-PUR-01)</div>
-        <button type="button" class="btn" onclick="loadPurchaseRequests()">รีเฟรชรายการล่าสุด</button>
-        <table class="erp-table">
-          <thead>
-            <tr>
-              <th>เลขที่ PR</th>
-              <th>วันที่</th>
-              <th>ประเภท</th>
-              <th>ผู้ขอซื้อ / แผนก</th>
-              <th>ร้านค้า</th>
-              <th style="text-align:right;">ยอดสุทธิ</th>
-              <th>สถานะ</th>
-              <th>หลักฐาน</th>
-              <th>เอกสาร A4</th>
-            </tr>
-          </thead>
-          <tbody id="tb-pr-list"><tr><td colspan="9" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
-        </table>
+        <div class="filter-bar">
+          <span class="filter-label">สถานะ :</span>
+          <select id="pr-filter-status" onchange="filterUserPRTable()">
+            <option value="">ทั้งหมด</option>
+            <option value="รออนุมัติ">รออนุมัติ</option>
+            <option value="อนุมัติสั่งซื้อ">อนุมัติสั่งซื้อ</option>
+            <option value="จัดซื้อเสร็จแล้ว">จัดซื้อเสร็จแล้ว</option>
+            <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+          </select>
+          <span class="filter-label">คำค้นหา :</span>
+          <input type="text" id="pr-filter-search" placeholder="เลขที่ PR / ผู้ขอซื้อ / ร้านค้า" oninput="filterUserPRTable()">
+          <button type="button" class="btn" onclick="loadPurchaseRequests()">รีเฟรชรายการล่าสุด</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">เลขที่ PR</th>
+                <th style="text-align:center;">วันที่</th>
+                <th>ประเภท</th>
+                <th>ผู้ขอซื้อ / แผนก</th>
+                <th>ร้านค้า</th>
+                <th style="text-align:right;">ยอดสุทธิ</th>
+                <th style="text-align:center;">สถานะ</th>
+                <th style="text-align:center;">หลักฐาน</th>
+                <th style="text-align:center;">เอกสาร A4</th>
+              </tr>
+            </thead>
+            <tbody id="tb-pr-list"><tr><td colspan="9" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+          </table>
+        </div>
       </div>
+
 
       <div id="page-admin" class="section-page">
         <div class="page-title">จัดการทะเบียนทรัพย์สินและคำร้อง (Admin Only)</div>
