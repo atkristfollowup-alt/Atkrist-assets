@@ -1,0 +1,448 @@
+/**
+ * 5_purchase_pr.js : ระบบใบเสนอขอซื้อทรัพย์สินมาตรฐาน ISO (FM-PUR-01)
+ */
+
+let allPurchaseRequests = [];
+let prCapturedPhotos = [];
+const signPadState = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const docDateEl = document.getElementById('pr-doc-date');
+  if (docDateEl) docDateEl.value = todayStr;
+
+  if (document.getElementById('tb-pr-items') && document.getElementById('tb-pr-items').children.length === 0) {
+    addPRItemRow();
+  }
+  initSignCanvas('pr-req-sign-canvas');
+  initSignCanvas('pr-app-sign-canvas');
+
+  const origShowPage = window.showPage;
+  window.showPage = function(pageId, el) {
+    if (typeof origShowPage === 'function') origShowPage(pageId, el);
+    if (pageId === 'page-pr-list') loadPurchaseRequests();
+  };
+});
+
+// --- 1. ระบบกล่องวาดลายเซ็น (Signature Pad รองรับทั้งเมาส์และสัมผัสหน้าจอ) ---
+function initSignCanvas(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1e3a8a';
+  signPadState[canvasId] = { drawing: false, hasInk: false };
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (canvas.width / rect.width),
+      y: (clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    signPadState[canvasId].drawing = true;
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+  }
+
+  function moveDraw(e) {
+    if (!signPadState[canvasId].drawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    signPadState[canvasId].hasInk = true;
+  }
+
+  function endDraw() {
+    signPadState[canvasId].drawing = false;
+  }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  canvas.addEventListener('touchend', endDraw);
+}
+
+function clearSignCanvas(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (signPadState[canvasId]) signPadState[canvasId].hasInk = false;
+}
+
+// --- 2. ตารางรายการสินค้า 5 คอลัมน์ & คำนวณภาษี ---
+function addPRItemRow(nameVal, qtyVal, priceVal) {
+  const tb = document.getElementById('tb-pr-items');
+  if (!tb) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td align="center" class="pr-row-no">1</td>' +
+    '<td><input type="text" class="pr-item-name" placeholder="ระบุชื่อสินค้า / รุ่น / รหัส SKU" value="' + (nameVal || '') + '" style="width:100%;"></td>' +
+    '<td><input type="number" class="pr-item-qty" value="' + (qtyVal || 1) + '" min="1" oninput="recalcPRTotals()" style="width:100%; text-align:center;"></td>' +
+    '<td><input type="number" class="pr-item-price" value="' + (priceVal || 0) + '" min="0" step="0.01" oninput="recalcPRTotals()" style="width:100%; text-align:right;"></td>' +
+    '<td align="right" class="pr-item-total" style="font-weight:bold;">0.00</td>' +
+    '<td align="center"><button type="button" onclick="removePRItemRow(this)" style="background:#dc2626; color:#fff; border:none; border-radius:3px; padding:3px 8px; cursor:pointer;">X</button></td>';
+  tb.appendChild(tr);
+  recalcPRTotals();
+}
+
+function removePRItemRow(btn) {
+  const tb = document.getElementById('tb-pr-items');
+  if (tb.children.length <= 1) { alert('ต้องมีรายการสินค้าอย่างน้อย 1 รายการ'); return; }
+  btn.closest('tr').remove();
+  recalcPRTotals();
+}
+
+function recalcPRTotals() {
+  const rows = Array.from(document.querySelectorAll('#tb-pr-items tr'));
+  let subTotal = 0;
+  rows.forEach(function(tr, idx) {
+    tr.querySelector('.pr-row-no').innerText = idx + 1;
+    const qty = Math.max(0, parseFloat(tr.querySelector('.pr-item-qty').value) || 0);
+    const price = Math.max(0, parseFloat(tr.querySelector('.pr-item-price').value) || 0);
+    const lineTotal = qty * price;
+    tr.querySelector('.pr-item-total').innerText = lineTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    subTotal += lineTotal;
+  });
+
+  const discount = Math.max(0, parseFloat(document.getElementById('pr-discount').value) || 0);
+  const afterDiscount = Math.max(0, subTotal - discount);
+  const vatMode = document.getElementById('pr-vat-mode').value;
+  const whtRate = parseFloat(document.getElementById('pr-wht-rate').value) || 0;
+
+  let baseBeforeVat = afterDiscount;
+  let vatAmount = 0;
+  if (vatMode === 'exclude') {
+    vatAmount = afterDiscount * 0.07;
+  } else if (vatMode === 'include') {
+    baseBeforeVat = afterDiscount / 1.07;
+    vatAmount = afterDiscount - baseBeforeVat;
+  }
+
+  const whtAmount = baseBeforeVat * (whtRate / 100);
+  const netTotal = (vatMode === 'exclude' ? afterDiscount + vatAmount : afterDiscount) - whtAmount;
+
+  document.getElementById('pr-lbl-subtotal').innerText = subTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('pr-lbl-vat').innerText = vatAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('pr-lbl-wht').innerText = whtAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('pr-lbl-net').innerText = netTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' บาท';
+  document.getElementById('pr-lbl-thai-baht').innerText = '(' + numberToThaiBaht(netTotal) + ')';
+
+  return { subTotal, discount, afterDiscount, vatMode, vatAmount, whtRate, whtAmount, netTotal };
+}
+
+function numberToThaiBaht(amount) {
+  const num = Number(amount || 0).toFixed(2);
+  if (Number(num) === 0) return 'ศูนย์บาทถ้วน';
+  const txtNum = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+  const txtUnit = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+  function readInt(str) {
+    let res = '';
+    const len = str.length;
+    for (let i = 0; i < len; i++) {
+      const n = parseInt(str.charAt(i), 10);
+      const pos = (len - i - 1) % 6;
+      if (n !== 0) {
+        if (pos === 1 && n === 1) res += '';
+        else if (pos === 1 && n === 2) res += 'ยี่';
+        else if (pos === 0 && n === 1 && len > 1 && str.charAt(i - 1) !== '0') res += 'เอ็ด';
+        else res += txtNum[n];
+        res += txtUnit[pos];
+      }
+      if (pos === 0 && len - i - 1 > 0) res += 'ล้าน';
+    }
+    return res;
+  }
+  const parts = num.split('.');
+  let out = readInt(parts[0]) + 'บาท';
+  if (parts[1] === '00') out += 'ถ้วน';
+  else out += readInt(parts[1]) + 'สตางค์';
+  return out;
+}
+
+// --- 3. แนบรูปภาพหลักฐานไม่จำกัดจำนวน ---
+function previewPRFiles(input) {
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  files.forEach(function(file) {
+    compressImage(file, function(b64, fname) {
+      prCapturedPhotos.push({ base64: b64, name: fname });
+      renderPRPhotoPreview();
+    });
+  });
+  input.value = '';
+}
+
+function renderPRPhotoPreview() {
+  const box = document.getElementById('pr-photo-preview');
+  const lbl = document.getElementById('pr-photo-count');
+  if (lbl) lbl.innerText = prCapturedPhotos.length ? 'แนบแล้ว ' + prCapturedPhotos.length + ' รูป' : '';
+  if (!box) return;
+  box.innerHTML = '';
+  prCapturedPhotos.forEach(function(p, idx) {
+    const div = document.createElement('div');
+    div.style.cssText = 'position:relative; border:2px solid #f7941d; border-radius:4px; padding:2px; background:#fff;';
+    div.innerHTML = '<img src="' + p.base64 + '" style="height:85px; display:block;">' +
+      '<button type="button" onclick="prCapturedPhotos.splice(' + idx + ',1);renderPRPhotoPreview();" style="position:absolute; top:2px; right:2px; background:#dc2626; color:#fff; border:none; border-radius:3px; cursor:pointer; font-size:11px; padding:1px 5px;">X</button>';
+    box.appendChild(div);
+  });
+}
+
+
+
+// --- 4. บันทึกใบเสนอขอซื้อเข้าระบบ ---
+async function submitPurchaseRequest() {
+  const requesterName = document.getElementById('pr-requester').value.trim();
+  const department = document.getElementById('pr-dept').value.trim();
+  const reasonDetail = document.getElementById('pr-reason').value.trim();
+
+  if (!requesterName || !department || !reasonDetail) {
+    alert('กรุณากรอก ชื่อผู้ขอซื้อ, แผนก และ เหตุผลความจำเป็น ให้ครบถ้วน');
+    return;
+  }
+
+  const itemRows = Array.from(document.querySelectorAll('#tb-pr-items tr'));
+  const items = [];
+  for (let i = 0; i < itemRows.length; i++) {
+    const name = itemRows[i].querySelector('.pr-item-name').value.trim();
+    const qty = parseInt(itemRows[i].querySelector('.pr-item-qty').value, 10) || 0;
+    const unitPrice = parseFloat(itemRows[i].querySelector('.pr-item-price').value) || 0;
+    if (!name || qty <= 0) {
+      alert('กรุณาระบุชื่อสินค้าและจำนวนให้ครบถ้วนในแถวที่ ' + (i + 1));
+      return;
+    }
+    items.push({ name: name, qty: qty, unitPrice: unitPrice, total: qty * unitPrice });
+  }
+
+  if (!signPadState['pr-req-sign-canvas'] || !signPadState['pr-req-sign-canvas'].hasInk) {
+    alert('กรุณาวาดลายมือชื่อผู้เสนอขอซื้อก่อนบันทึกเอกสาร');
+    return;
+  }
+
+  const totals = recalcPRTotals();
+  const signBase64 = document.getElementById('pr-req-sign-canvas').toDataURL('image/png');
+  const btn = document.getElementById('btn-submit-pr');
+  btn.disabled = true;
+  btn.innerText = 'กำลังบันทึกใบเสนอขอซื้อ...';
+
+  try {
+    const form = {
+      docDate: document.getElementById('pr-doc-date').value.trim(),
+      requestType: document.getElementById('pr-req-type').value,
+      objectiveType: document.getElementById('pr-obj-type').value,
+      requesterName: requesterName,
+      department: department,
+      assetCategory: document.getElementById('pr-cat').value,
+      vendorName: document.getElementById('pr-vendor').value.trim(),
+      requiredDate: document.getElementById('pr-req-date').value.trim(),
+      paymentTerm: document.getElementById('pr-pay-term').value,
+      reasonDetail: reasonDetail,
+      referenceNote: document.getElementById('pr-ref-note').value.trim(),
+      items: items,
+      subTotal: totals.subTotal,
+      discount: totals.discount,
+      vatMode: totals.vatMode,
+      vatAmount: totals.vatAmount,
+      whtRate: totals.whtRate,
+      whtAmount: totals.whtAmount,
+      netTotal: totals.netTotal,
+      requesterSignBase64: signBase64
+    };
+
+    const res = await apiPost({ action: 'createPurchaseRequest', form: form });
+    const prId = res.prId;
+
+    for (let i = 0; i < prCapturedPhotos.length; i++) {
+      btn.innerText = 'กำลังอัปโหลดหลักฐาน (' + (i + 1) + '/' + prCapturedPhotos.length + ')...';
+      await apiPost({
+        action: 'appendPRPhoto',
+        prId: prId,
+        photoBase64: prCapturedPhotos[i].base64,
+        photoName: prCapturedPhotos[i].name
+      });
+    }
+
+    btn.disabled = false;
+    btn.innerText = 'บันทึกใบเสนอขอซื้อเข้าระบบ';
+    alert('บันทึกใบเสนอขอซื้อสำเร็จ!\nเลขที่เอกสาร: ' + prId);
+
+    // รีเซ็ตฟอร์ม
+    document.getElementById('pr-vendor').value = '';
+    document.getElementById('pr-reason').value = '';
+    document.getElementById('pr-ref-note').value = '';
+    document.getElementById('pr-discount').value = '0';
+    document.getElementById('tb-pr-items').innerHTML = '';
+    addPRItemRow();
+    prCapturedPhotos = [];
+    renderPRPhotoPreview();
+    clearSignCanvas('pr-req-sign-canvas');
+    loadPurchaseRequests();
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerText = 'บันทึกใบเสนอขอซื้อเข้าระบบ';
+    alert(err.message);
+  }
+}
+
+// --- 5. โหลดรายการใบเสนอขอซื้อ (ทั้งหน้าติดตามและหน้า Admin) ---
+function loadPurchaseRequests() {
+  const tbUser = document.getElementById('tb-pr-list');
+  const tbAdm = document.getElementById('tb-admin-pr');
+  if (tbUser) tbUser.innerHTML = '<tr><td colspan="9" align="center">กำลังโหลดข้อมูล...</td></tr>';
+  if (tbAdm) tbAdm.innerHTML = '<tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr>';
+
+  apiGet({ action: 'getPurchaseRequests' }).then(function(list) {
+    allPurchaseRequests = Array.isArray(list) ? list : [];
+    renderUserPRTable(allPurchaseRequests);
+    renderAdminPRTable(allPurchaseRequests);
+  }).catch(function(err) {
+    if (tbUser) tbUser.innerHTML = '<tr><td colspan="9" align="center">' + err.message + '</td></tr>';
+  });
+}
+
+function renderUserPRTable(list) {
+  const tb = document.getElementById('tb-pr-list');
+  if (!tb) return;
+  tb.innerHTML = '';
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="9" align="center">ยังไม่มีรายการใบเสนอขอซื้อ</td></tr>';
+    return;
+  }
+  list.forEach(function(pr) {
+    const tr = document.createElement('tr');
+    const netFmt = Number(pr.netTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    tr.innerHTML =
+      '<td><b>' + pr.prId + '</b></td>' +
+      '<td>' + pr.docDate + '</td>' +
+      '<td>' + pr.requestType + '</td>' +
+      '<td>' + pr.requesterName + ' (' + pr.department + ')</td>' +
+      '<td>' + (pr.vendorName || '-') + '</td>' +
+      '<td align="right"><b>' + netFmt + '</b></td>' +
+      '<td><b>' + pr.status + '</b></td>';
+
+    tr.appendChild(buildPhotoCell(pr.attachmentUrls, pr.prId));
+
+    const tdPrint = document.createElement('td');
+    const btnPrint = document.createElement('button');
+    btnPrint.className = 'btn btn-scan';
+    btnPrint.style.cssText = 'padding:4px 10px; font-size:12px;';
+    btnPrint.innerText = '🖨️ พิมพ์ A4';
+    btnPrint.onclick = function() { printPurchaseRequestA4(pr); };
+    tdPrint.appendChild(btnPrint);
+    tr.appendChild(tdPrint);
+
+    tb.appendChild(tr);
+  });
+}
+
+function renderAdminPRTable(list) {
+  const tb = document.getElementById('tb-admin-pr');
+  if (!tb) return;
+  tb.innerHTML = '';
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="8" align="center">ยังไม่มีรายการใบเสนอขอซื้อ</td></tr>';
+    return;
+  }
+  list.forEach(function(pr) {
+    const tr = document.createElement('tr');
+    const netFmt = Number(pr.netTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    tr.innerHTML =
+      '<td><b>' + pr.prId + '</b></td>' +
+      '<td>' + pr.docDate + '</td>' +
+      '<td>' + pr.requesterName + ' (' + pr.department + ')</td>' +
+      '<td>' + (pr.vendorName || '-') + '</td>' +
+      '<td align="right"><b>' + netFmt + '</b></td>' +
+      '<td><b>' + pr.status + '</b>' + (pr.importedAssetIds ? '<br><small style="color:#007a5e;">รหัส: ' + pr.importedAssetIds + '</small>' : '') + '</td>';
+
+    tr.appendChild(buildPhotoCell(pr.attachmentUrls, pr.prId));
+
+    const tdAct = document.createElement('td');
+    tdAct.style.whiteSpace = 'nowrap';
+
+    const btnApr = document.createElement('button');
+    btnApr.className = 'btn';
+    btnApr.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px;';
+    btnApr.innerText = 'อนุมัติ/เซ็น';
+    btnApr.onclick = function() { openPRApproveModal(pr); };
+    tdAct.appendChild(btnApr);
+
+    const btnPrt = document.createElement('button');
+    btnPrt.className = 'btn btn-scan';
+    btnPrt.style.cssText = 'padding:4px 8px; font-size:12px; margin-right:4px;';
+    btnPrt.innerText = 'A4';
+    btnPrt.onclick = function() { printPurchaseRequestA4(pr); };
+    tdAct.appendChild(btnPrt);
+
+    if ((pr.status === 'จัดซื้อเสร็จแล้ว' || pr.status === 'อนุมัติสั่งซื้อ') && !pr.importedAssetIds) {
+      const btnImp = document.createElement('button');
+      btnImp.className = 'btn';
+      btnImp.style.cssText = 'padding:4px 8px; font-size:12px; background:#059669; border-color:#047857;';
+      btnImp.innerText = '📥 โอนเข้าทรัพย์สิน';
+      btnImp.onclick = function() { importPRToAssetDB(pr.prId); };
+      tdAct.appendChild(btnImp);
+    }
+
+    tr.appendChild(tdAct);
+    tb.appendChild(tr);
+  });
+}
+
+// --- 6. หน้าต่างอนุมัติและลงนาม Admin ---
+function openPRApproveModal(pr) {
+  document.getElementById('apr-pr-id').value = pr.prId;
+  document.getElementById('apr-pr-title').innerText = pr.prId + ' (' + pr.requesterName + ')';
+  document.getElementById('apr-status').value = pr.status === 'รออนุมัติ' ? 'อนุมัติสั่งซื้อ' : pr.status;
+  document.getElementById('apr-name').value = pr.approverName || 'นายกฤษฎา วิวัฒน์เวคิน';
+  document.getElementById('apr-remark').value = pr.approveRemark || '';
+  document.getElementById('apr-extra-photos').value = '';
+  clearSignCanvas('pr-app-sign-canvas');
+  document.getElementById('pr-approve-modal').style.display = 'flex';
+}
+
+function closePRApproveModal() {
+  document.getElementById('pr-approve-modal').style.display = 'none';
+}
+
+async function submitPRApproval() {
+  const prId = document.getElementById('apr-pr-id').value;
+  const newStatus = document.getElementById('apr-status').value;
+  const approverName = document.getElementById('apr-name').value.trim();
+  const approveRemark = document.getElementById('apr-remark').value.trim();
+
+  if (!approverName) { alert('กรุณาระบุชื่อผู้อนุมัติ'); return; }
+
+  const btn = document.getElementById('btn-save-apr');
+  btn.disabled = true;
+  btn.innerText = 'กำลังบันทึก...';
+
+  try {
+    const hasNewSign = signPadState['pr-app-sign-canvas'] && signPadState['pr-app-sign-canvas'].hasInk;
+    const signBase64 = hasNewSign ? document.getElementById('pr-app-sign-canvas').toDataURL('image/png') : '';
+
+    await apiPost({
+      action: 'approvePurchaseRequest',
+      token: adminToken,
+      form: {
+        prId: prId,
+        newStatus: newStatus,
+        approverName: approverName,
+        approveRemark: approveRemark,
+        approverSignBase64: signBase64
+      }
+    });
+
+    const files = Array.from(document.getElementById('apr-extra-photos').files || []);
+    for (let i = 0; i < files.length; i++) {
+      btn.innerText = 'อัปโหลดหลักฐานเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
+      const img = await compressFileAsync(files[i]);
