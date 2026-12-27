@@ -1,6 +1,8 @@
 let currentEbookPage = 0;
 let isEbookFullscreen = false;
-const AI_AVATAR_URL = "https://drive." + "https://google.com";
+const AVATAR_FILE_ID = "11_qPuM9TjXlU8Xzi098Pn5Ltbh8ONO6x";
+const AI_AVATAR_URL = "https://drive." + "https://google.com" + AVATAR_FILE_ID + "&sz=w256";
+
 
 function toggleEbookFullscreen() {
   isEbookFullscreen = !isEbookFullscreen;
