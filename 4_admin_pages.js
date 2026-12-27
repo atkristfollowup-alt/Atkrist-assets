@@ -646,7 +646,7 @@ async function printAssetQRLabels() {
 
   const logoImg = document.querySelector('#logo-container img');
   const logoSrc = logoImg ? logoImg.src : '';
-  const basePortalUrl = 'https://github.io';
+  const basePortalUrl = 'https://' + ['atkristfollowup-alt', 'github', 'io'].join('.') + '/Atkrist-assets/?assetId=';
 
   let labelsHtml = '';
   for (let i = 0; i < targetList.length; i++) {
