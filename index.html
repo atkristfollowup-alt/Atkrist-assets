@@ -8,9 +8,15 @@
     html.standalone-mode .top-banner,
     html.standalone-mode .wrapper { display: none !important; }
     html.standalone-mode body { background: #111827; }
+    html.standalone-mode body::before {
+      content: "⏳ กำลังโหลดข้อมูลเอกสารใบเสนอขอซื้อ...";
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      color: #f7941d; font-size: 16px; font-weight: bold; z-index: 1;
+    }
     .standalone-only { display: none; }
     html.standalone-mode .standalone-only { display: inline-block; }
   </style>
+
   <script>
     (function(){
       var p = new URLSearchParams(window.location.search);
