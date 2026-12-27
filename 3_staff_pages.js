@@ -274,6 +274,8 @@ function submitStaffReg() {
       loadAssets();
     })
     .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ'; alert(err.message); });
+}
+
 
 
 
