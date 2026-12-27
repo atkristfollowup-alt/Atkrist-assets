@@ -519,15 +519,19 @@
             <button class="btn" id="btn-save-asset" onclick="saveNewAsset()">บันทึกทรัพย์สินใหม่</button>
           </div>
 
-          <b>2. อนุมัติ / อัปเดตสถานะคำร้องพนักงาน</b>
-          <table class="erp-table" style="margin-bottom:24px;">
-            <thead><tr><th>เลขที่คำร้อง</th><th>ประเภท</th><th>ทรัพย์สิน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
-            <tbody id="tb-admin-req"></tbody>
-          </table>
+          <div class="reg-card" style="max-width:100%;">
+            <div class="admin-sec-title">2. อนุมัติ / อัปเดตสถานะคำร้องพนักงาน</div>
+            <div class="table-scroll-wrap">
+              <table class="erp-table">
+                <thead><tr><th>เลขที่คำร้อง</th><th>ประเภท</th><th>ทรัพย์สิน</th><th>เหตุผล</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+                <tbody id="tb-admin-req"></tbody>
+              </table>
+            </div>
+          </div>
 
           <div class="reg-card" style="max-width:100%;">
-            <b>3. จัดการทะเบียนทรัพย์สินทั้งหมด (แก้ไขข้อมูลบัญชี / เพิ่มรูปภาพ / ลบรายการ - ISO Audit Trail)</b>
-            <div class="form-row" style="margin-top:10px; flex-wrap:wrap;">
+            <div class="admin-sec-title">3. จัดการทะเบียนทรัพย์สินทั้งหมด (แก้ไขข้อมูลบัญชี / เพิ่มรูปภาพ / ลบรายการ - ISO Audit Trail)</div>
+            <div class="form-row" style="flex-wrap:wrap; margin-bottom:10px;">
               <input type="text" id="adm-search-kw" placeholder="ค้นหารหัส, ชื่ออุปกรณ์, S/N หรือผู้ถือครอง..." oninput="renderAdminAssets()" style="width:260px;">
               <select id="adm-search-cat" onchange="renderAdminAssets()" style="width:140px;">
                 <option value="">ทุกหมวดหมู่</option><option>IT</option><option>เฟอร์นิเจอร์</option><option>เครื่องมือ/อุปกรณ์</option><option>ยานพาหนะ</option><option>อื่นๆ</option>
@@ -536,29 +540,33 @@
                 <option value="">ทุกสถานะ</option><option>รอตรวจสอบ</option><option>ใช้งานอยู่</option><option>ว่าง</option><option>รอซ่อม</option><option>ตัดจำหน่าย</option>
               </select>
             </div>
-            <table class="erp-table">
-              <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>ราคาทุน</th><th>อายุ(ปี)</th><th>สถานะ</th><th>รูปภาพ</th><th>จัดการ</th></tr></thead>
-              <tbody id="tb-admin-assets"><tr><td colspan="10" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
-            </table>
+            <div class="table-scroll-wrap">
+              <table class="erp-table">
+                <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>ราคาทุน</th><th>อายุ(ปี)</th><th>สถานะ</th><th>รูปภาพ</th><th>จัดการ</th></tr></thead>
+                <tbody id="tb-admin-assets"><tr><td colspan="10" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="reg-card" style="max-width:100%; margin-top:20px;">
-            <b>4. อนุมัติใบเสนอขอซื้อ (FM-PUR-01) &amp; โอนเข้าทะเบียนทรัพย์สินอัตโนมัติ</b>
-            <table class="erp-table">
-              <thead>
-                <tr>
-                  <th>เลขที่ PR</th>
-                  <th>วันที่</th>
-                  <th>ผู้ขอซื้อ / แผนก</th>
-                  <th>ร้านค้า</th>
-                  <th style="text-align:right;">ยอดสุทธิ</th>
-                  <th>สถานะ</th>
-                  <th>หลักฐาน</th>
-                  <th>จัดการ (อนุมัติ / พิมพ์ / โอนเข้าทรัพย์สิน)</th>
-                </tr>
-              </thead>
-              <tbody id="tb-admin-pr"><tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
-            </table>
+          <div class="reg-card" style="max-width:100%;">
+            <div class="admin-sec-title">4. อนุมัติใบเสนอขอซื้อ (FM-PUR-01) &amp; โอนเข้าทะเบียนทรัพย์สินอัตโนมัติ</div>
+            <div class="table-scroll-wrap">
+              <table class="erp-table">
+                <thead>
+                  <tr>
+                    <th style="white-space:nowrap;">เลขที่ PR</th>
+                    <th style="white-space:nowrap;">วันที่</th>
+                    <th>ผู้ขอซื้อ / แผนก</th>
+                    <th>ร้านค้า</th>
+                    <th style="text-align:right; white-space:nowrap;">ยอดสุทธิ</th>
+                    <th style="text-align:center; white-space:nowrap;">สถานะ</th>
+                    <th style="text-align:center; white-space:nowrap;">หลักฐาน</th>
+                    <th style="white-space:nowrap;">จัดการ (บัญชีตรวจ / อนุมัติ / พิมพ์ / โอนเข้าทรัพย์สิน)</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-admin-pr"><tr><td colspan="8" align="center">กำลังโหลดข้อมูล...</td></tr></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -568,13 +576,14 @@
 
 <div id="pr-approve-modal" onclick="if(event.target===this && !document.documentElement.classList.contains('standalone-mode')) closePRApproveModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:9998; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
   <div style="background:#ffffff; border:2px solid #f7941d; border-radius:6px; max-width:650px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
-    <div style="background:#2c2e33; color:#ffffff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f7941d;">
-      <b style="color:#f7941d; font-size:15px;"><span id="apr-modal-heading">พิจารณาอนุมัติใบเสนอขอซื้อ</span> : <span id="apr-pr-title"></span></b>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" id="btn-apr-view-a4" class="btn btn-scan" style="padding:4px 10px; font-size:12px;">📄 ดูเอกสาร A4</button>
-        <button type="button" id="btn-apr-close" onclick="closePRApproveModal()" style="background:#dc2626; color:#fff; border:none; border-radius:3px; padding:4px 10px; font-weight:bold; cursor:pointer;">ปิด [X]</button>
+    <div style="background:#2c2e33; color:#ffffff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:2px solid #f7941d;">
+      <b style="color:#f7941d; font-size:14px; line-height:1.35; flex:1; min-width:0;"><span id="apr-modal-heading">พิจารณาอนุมัติใบเสนอขอซื้อ</span> : <span id="apr-pr-title"></span></b>
+      <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+        <button type="button" id="btn-apr-view-a4" class="btn btn-scan" style="padding:5px 10px; font-size:12px; white-space:nowrap;">📄 ดูเอกสาร A4</button>
+        <button type="button" id="btn-apr-close" class="btn-modal-close" onclick="closePRApproveModal()">ปิด [X]</button>
       </div>
     </div>
+
     <div style="padding:16px;">
       <input type="hidden" id="apr-pr-id">
       <input type="hidden" id="apr-role-mode" value="approve">
