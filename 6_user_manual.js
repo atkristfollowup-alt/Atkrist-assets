@@ -1,88 +1,144 @@
-window.EBOOK_PAGES = [
-  {
-    tab: "หน้าปกคู่มือ",
-    isCover: true
-  },
-  {
-    tab: "1. ค้นหาทรัพย์สิน",
-    title: "บทที่ 1 : การค้นหาทะเบียนทรัพย์สิน",
-    purpose: "ตรวจสอบสถานะ ข้อมูลจำเพาะ ผู้ถือครอง และรูปภาพประกอบของทรัพย์สินทั้งหมดในบริษัทได้ทันที",
-    items: [
-      { label: "เลือกหมวดหมู่ / สถานะ", desc: "กรองประเภทอุปกรณ์และสถานะการใช้งาน" },
-      { label: "พิมพ์รหัส หรือ ชื่อ / S/N", desc: "ค้นหาจากรหัส เช่น IT-001 หรือเลขเครื่อง" },
-      { label: "สแกน QR / บาร์โค้ด", desc: "ใช้กล้องสแกนป้าย QR บนตัวอุปกรณ์", isBtn: true },
-      { label: "กดลิงก์ ดูรูป (จำนวน)", desc: "เปิดดูภาพถ่ายหลักฐานอุปกรณ์ขนาดเต็ม" }
-    ],
-    steps: "ขั้นตอนใช้งาน: เลือกเงื่อนไขตัวกรองหรือกดสแกน QR Code ระบบจะแสดงตารางรายการทรัพย์สินพร้อมปุ่มกดดูรูปภาพทันที"
-  },
-  {
-    tab: "2. ลงทะเบียน",
-    title: "บทที่ 2 : ลงทะเบียนทรัพย์สิน (พนักงาน)",
-    purpose: "บันทึกข้อมูลอุปกรณ์ที่พนักงานถือครองเข้าสู่ฐานข้อมูลกลาง พร้อมแนบเลข S/N และรูปภาพยืนยัน",
-    items: [
-      { label: "รหัสพนักงาน / ชื่อ / แผนก *", desc: "กรอกข้อมูลผู้ถือครองและสถานที่เก็บให้ครบ" },
-      { label: "หมวดหมู่ / ชื่ออุปกรณ์ *", desc: "เลือกจากรายการหรือระบุชื่ออุปกรณ์เอง" },
-      { label: "สแกนบาร์โค้ด / + เพิ่ม S/N", desc: "สแกนเลขเครื่อง (รองรับอุปกรณ์หลายชิ้น)" },
-      { label: "ถ่ายรูป / แนบรูป *", desc: "แนบภาพถ่ายอุปกรณ์จริงอย่างน้อย 1 รูป", isBtn: true }
-    ],
-    steps: "ขั้นตอนใช้งาน: กรอกข้อมูลในช่องที่มีเครื่องหมาย * ให้ครบ ถ่ายรูปอุปกรณ์จริง แล้วกดปุ่มบันทึก ระบบจะออกรหัสทรัพย์สินให้อัตโนมัติ"
-  },
-  {
-    tab: "3. ตรวจรายบุคคล",
-    title: "บทที่ 3 : ตรวจสอบตามผู้ถือครอง",
-    purpose: "ตรวจสอบรายการทรัพย์สินทั้งหมดที่อยู่ภายใต้ความรับผิดชอบของพนักงานแต่ละคน",
-    items: [
-      { label: "ชื่อ-สกุล / รหัสพนักงาน", desc: "พิมพ์ชื่อเล่น ชื่อจริง หรือรหัสพนักงาน" },
-      { label: "เลือกจำนวนแสดงผลสูงสุด", desc: "กำหนดจำนวนรายการ (25 / 50 / 100)" },
-      { label: "กดปุ่ม ค้นหา", desc: "แสดงรายการอุปกรณ์ที่ถือครองทั้งหมด", isBtn: true }
-    ],
-    steps: "ขั้นตอนใช้งาน: พิมพ์ชื่อหรือรหัสพนักงานในช่องค้นหาแล้วกดปุ่ม ค้นหา เพื่อตรวจเช็กความถูกต้องของอุปกรณ์ที่ถือครอง"
-  },
-  {
-    tab: "4. คำร้อง & ตรวจนับ",
-    title: "บทที่ 4 : ยื่นคำร้อง & บันทึกตรวจนับ",
-    purpose: "แจ้งขอเบิก โอนย้าย แจ้งซ่อม ตัดจำหน่าย ติดตามสถานะคำร้อง และบันทึกผลตรวจนับประจำรอบ",
-    items: [
-      { label: "เลือกประเภทคำร้อง & รหัส", desc: "ระบุประเภทคำร้อง รหัสอุปกรณ์ และเหตุผล" },
-      { label: "ระบุข้อมูลติดต่อ *", desc: "ใส่ชื่อและเบอร์โทร/อีเมลเพื่อรับแจ้งผล" },
-      { label: "เมนู ติดตามสถานะคำร้อง", desc: "ตรวจสอบสถานะอนุมัติคำร้องแบบเรียลไทม์" },
-      { label: "เมนู บันทึกผลตรวจนับ/แจ้งซ่อม", desc: "ส่งรายงานตรวจนับหรือแจ้งอุปกรณ์ชำรุด", isBtn: true }
-    ],
-    steps: "ขั้นตอนใช้งาน: เลือกเมนูยื่นคำร้องกรอกรายละเอียดแล้วกดส่ง สามารถติดตามผลได้ที่เมนูติดตามสถานะคำร้องได้ตลอดเวลา"
-  },
-  {
-    tab: "5. ใบเสนอขอซื้อ PR",
-    title: "บทที่ 5 : สร้างใบเสนอขอซื้อ (FM-PUR-01)",
-    purpose: "จัดทำใบเสนอขอซื้อทรัพย์สินตามมาตรฐาน ISO พร้อมคำนวณภาษี VAT / WHT และลงลายเซ็นดิจิทัล",
-    items: [
-      { label: "ประเภทคำขอ & วัตถุประสงค์ *", desc: "เลือกรูปแบบขอซื้อล่วงหน้าหรือคืนเงินสำรอง" },
-      { label: "ตารางรายการสินค้า 5 คอลัมน์", desc: "กรอกชื่อสินค้า จำนวน ราคา และส่วนลด/VAT" },
-      { label: "เลือกรูปหลักฐาน / ใบเสนอราคา", desc: "แนบไฟล์ใบเสนอราคาหรือบิลประกอบ" },
-      { label: "วาดหรือแนบรูปลายเซ็น *", desc: "ลงลายมือชื่อผู้ขอซื้อก่อนกดบันทึกเอกสาร", isBtn: true }
-    ],
-    steps: "ขั้นตอนใช้งาน: กรอกข้อมูลผู้ขอซื้อ เพิ่มรายการสินค้า แนบใบเสนอราคา ลงลายมือชื่อ แล้วกดบันทึก ระบบจะส่งแจ้งเตือนเข้า LINE ทันที"
-  },
-  {
-    tab: "6. ติดตาม & พิมพ์ A4",
-    title: "บทที่ 6 : ติดตามใบขอซื้อ & พิมพ์ A4",
-    purpose: "ติดตามสถานะการตรวจสอบและอนุมัติใบเสนอขอซื้อ พร้อมสั่งพิมพ์แบบฟอร์ม A4 (FM-PUR-01 Rev.00)",
-    items: [
-      { label: "ตัวกรองสถานะ & คำค้นหา", desc: "ค้นหาจากเลขที่ PR ชื่อผู้ขอซื้อ หรือร้านค้า" },
-      { label: "คอลัมน์ สถานะ & หลักฐาน", desc: "ตรวจสอบความคืบหน้าและเปิดดูไฟล์แนบ" },
-      { label: "กดปุ่ม พิมพ์ A4", desc: "เปิดหน้าเอกสาร FM-PUR-01 พร้อมลายเซ็น", isBtn: true }
-    ],
-    steps: "ขั้นตอนใช้งาน: ค้นหาเลขที่ใบขอซื้อที่ต้องการ กดปุ่ม พิมพ์ A4 เพื่อตรวจทานเอกสารและสั่งพิมพ์หรือบันทึกเป็นไฟล์ PDF"
-  },
-  {
-    tab: "7. ระบบ Admin",
-    title: "บทที่ 7 : การจัดการสำหรับผู้ดูแลระบบ (Admin)",
-    purpose: "บริหารทะเบียนทรัพย์สิน พิมพ์สติกเกอร์ QR Export รายงานบัญชี TAS 16 และอนุมัติใบขอซื้อ",
-    items: [
-      { label: "หมวด 1-2: เพิ่มทรัพย์สิน & คำร้อง", desc: "เพิ่มรายการใหม่เข้าระบบและอนุมัติคำร้อง" },
-      { label: "หมวด 3: พิมพ์ QR & Export รายงาน", desc: "พิมพ์สติกเกอร์ 5x2.5 ซม. / Excel / PDF" },
-      { label: "แก้ไข / ลบ (ISO Audit Trail)", desc: "บันทึกประวัติการแก้ไขและเหตุผลทุกครั้ง" },
-      { label: "หมวด 4: ตรวจ / อนุมัติ / โอน PR", desc: "ลงนามบัญชี-ผู้บริหาร และโอนเข้าทะเบียน", isBtn: true }
-    ],
-    steps: "ขั้นตอนใช้งาน: เข้าสู่ระบบด้วยรหัสผ่าน Admin เลือกจัดการทะเบียนทรัพย์สิน พิมพ์สติกเกอร์ QR หรืออนุมัติและโอนใบขอซื้อเข้าคลังอัตโนมัติ"
+let currentEbookPage = 0;
+let isEbookFullscreen = false;
+let cachedAiAvatar = sessionStorage.getItem('ATKRIST_AI_AVATAR') || '';
+
+function fetchAiAvatarOnce() {
+  if (cachedAiAvatar || typeof apiGet !== 'function') return;
+  apiGet({ action: 'getAvatar' }).then(function(res) {
+    if (res && res.avatar) {
+      cachedAiAvatar = res.avatar;
+      sessionStorage.setItem('ATKRIST_AI_AVATAR', cachedAiAvatar);
+      renderManualEbook(currentEbookPage);
+    }
+  });
+}
+
+function toggleEbookFullscreen() {
+  isEbookFullscreen = !isEbookFullscreen;
+  renderManualEbook(currentEbookPage);
+}
+
+function createEl(tag, cls, txt) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (txt !== undefined) el.textContent = txt;
+  return el;
+}
+
+function buildTopAiHeader(boldText, speechText) {
+  const topWrap = createEl('div', 'ebook-ai-top');
+  const barRow = createEl('div', 'ebook-top-bar');
+  const lbl = createEl('span', '', 'คู่มือการใช้งานระบบ (Interactive E-Book)');
+  lbl.style.cssText = 'font-size:13px; font-weight:bold; color:#94a3b8;';
+  const fsBtn = createEl('button', 'ebook-fs-btn', isEbookFullscreen ? 'ย่อกลับปกติ' : 'ขยายเต็มหน้าจอ');
+  fsBtn.type = 'button';
+  fsBtn.onclick = toggleEbookFullscreen;
+  barRow.appendChild(lbl);
+  barRow.appendChild(fsBtn);
+
+  const banner = createEl('div', 'ai-banner-wrap');
+  const box = createEl('div', 'ai-box');
+  if (cachedAiAvatar) {
+    const img = createEl('img', 'ai-avatar-img');
+    img.src = cachedAiAvatar;
+    img.alt = 'ATKRIST AI';
+    box.appendChild(img);
   }
-];
+
+  const speech = createEl('div', 'ai-speech');
+  if (boldText) {
+    const b = createEl('b', '', boldText + ' ');
+    b.style.color = '#fbbf24';
+    speech.appendChild(b);
+  }
+  speech.appendChild(document.createTextNode(speechText));
+  box.appendChild(speech);
+  box.appendChild(createEl('span', 'ai-triangle', '▼'));
+  banner.appendChild(box);
+
+  topWrap.appendChild(barRow);
+  topWrap.appendChild(banner);
+  return topWrap;
+}
+
+function renderManualEbook(pageIdx) {
+  const root = document.getElementById('ebook-manual-root');
+  if (!root) return;
+  const pages = window.EBOOK_PAGES || [];
+  if (!pages.length) {
+    root.innerHTML = '<div style="padding:24px; text-align:center; color:#4b4f56; font-weight:bold;">⏳ กำลังโหลดข้อมูลคู่มือการใช้งานระบบ...</div>';
+    setTimeout(function() { renderManualEbook(pageIdx); }, 300);
+    return;
+  }
+  if (!cachedAiAvatar) fetchAiAvatarOnce();
+
+  currentEbookPage = Math.max(0, Math.min(pages.length - 1, Number(pageIdx) || 0));
+  const page = pages[currentEbookPage];
+  root.innerHTML = '';
+
+  const shell = createEl('div', 'ebook-shell' + (isEbookFullscreen ? ' is-fullscreen' : ''));
+  const aiBold = page.isCover ? 'สวัสดีครับ!' : page.title + ' —';
+  const aiText = page.isCover ? 'ยินดีต้อนรับสู่คู่มือการใช้งานระบบบริหารจัดการทรัพย์สินออนไลน์ เลือกบทเรียนด้านล่างหรือกดเริ่มอ่านได้เลยครับ' : page.purpose;
+  shell.appendChild(buildTopAiHeader(aiBold, aiText));
+
+  const tocGrid = createEl('div', 'ebook-toc-grid');
+  pages.forEach(function(p, idx) {
+    const btn = createEl('button', 'ebook-toc-btn' + (idx === currentEbookPage ? ' active' : ''), p.tab);
+    btn.type = 'button';
+    btn.onclick = function() { renderManualEbook(idx); };
+    tocGrid.appendChild(btn);
+  });
+  shell.appendChild(tocGrid);
+
+  const body = createEl('div', 'ebook-body');
+  if (page.isCover) {
+    const cover = createEl('div', 'ebook-cover');
+    const h1 = createEl('div', '', 'คู่มือการใช้งานระบบบริหารจัดการทรัพย์สินออนไลน์');
+    h1.style.cssText = 'font-size:21px; font-weight:bold; margin-bottom:10px;';
+    const sub = createEl('div', '', 'ATKRIST Fixed Asset Management Portal (ISO 55001 / 9001 / 27001 & TAS 16)');
+    sub.style.cssText = 'font-size:13.5px; color:#cbd5e1; margin-bottom:20px;';
+    const startBtn = createEl('button', 'ebook-ui-mock is-btn', '▶ เริ่มอ่านคู่มือ (หน้าที่ 1)');
+    startBtn.type = 'button';
+    startBtn.style.cssText = 'display:inline-flex; padding:0 28px; height:44px; font-size:14px; cursor:pointer;';
+    startBtn.onclick = function() { renderManualEbook(1); };
+    cover.appendChild(h1);
+    cover.appendChild(sub);
+    cover.appendChild(startBtn);
+    body.appendChild(cover);
+  } else {
+    const listEl = createEl('div', 'ebook-callout-list');
+    page.items.forEach(function(it, i) {
+      const row = createEl('div', 'ebook-callout-row');
+      const mock = createEl('div', 'ebook-ui-mock' + (it.isBtn ? ' is-btn' : ''));
+      mock.appendChild(createEl('span', '', it.label));
+      mock.appendChild(createEl('span', 'ebook-dot'));
+      const rail = createEl('div', 'ebook-rail');
+      rail.appendChild(createEl('div', 'ebook-line'));
+      const badge = createEl('div', 'ebook-badge');
+      badge.appendChild(createEl('span', 'ebook-num', String(i + 1)));
+      badge.appendChild(createEl('span', '', it.desc));
+      rail.appendChild(badge);
+      row.appendChild(mock);
+      row.appendChild(rail);
+      listEl.appendChild(row);
+    });
+    body.appendChild(listEl);
+    body.appendChild(createEl('div', 'ebook-steps', page.steps));
+  }
+  shell.appendChild(body);
+
+  const footer = createEl('div', 'ebook-footer');
+  const prevBtn = createEl('button', 'ebook-nav-btn', '◀ หน้าก่อนหน้า');
+  prevBtn.disabled = currentEbookPage === 0;
+  prevBtn.onclick = function() { renderManualEbook(currentEbookPage - 1); };
+  const pageInd = createEl('span', '', 'หน้า ' + (currentEbookPage + 1) + ' จาก ' + pages.length);
+  pageInd.style.cssText = 'font-weight:bold; color:#cbd5e1; font-size:13.5px;';
+  const nextBtn = createEl('button', 'ebook-nav-btn', 'หน้าถัดไป ▶');
+  nextBtn.disabled = currentEbookPage === pages.length - 1;
+  nextBtn.onclick = function() { renderManualEbook(currentEbookPage + 1); };
+  footer.appendChild(prevBtn);
+  footer.appendChild(pageInd);
+  footer.appendChild(nextBtn);
+  shell.appendChild(footer);
+  root.appendChild(shell);
+}
