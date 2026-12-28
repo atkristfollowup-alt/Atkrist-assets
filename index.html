@@ -1003,16 +1003,14 @@
 </div>
 
 <script>
-  ['2_core_scanner.js', '3_staff_pages.js', '4_admin_pages.js', '5_purchase_pr.js', '6_user_manual.js', '6_manual_data.js'].forEach(function(file) {
-
-
-
+  ['2_core_scanner.js', '3_staff_pages.js', '4_admin_pages.js', '5_purchase_pr.js', '6_manual_data.js', '6_user_manual.js'].forEach(function(file) {
     var sc = document.createElement('script');
     sc.src = file + '?v=' + (window._APP_V || Date.now());
     sc.async = false;
     document.body.appendChild(sc);
   });
 </script>
+
 </body>
 
 </html>
