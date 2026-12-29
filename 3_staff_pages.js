@@ -254,7 +254,7 @@ function resetToNameSelect() {
 
 document.addEventListener('DOMContentLoaded', updateAssetNameOptions);
 
-function submitStaffReg() {
+async function submitStaffReg() {
   const empId = document.getElementById('reg-empid').value.trim();
   const holder = document.getElementById('reg-holder').value.trim();
   const dept = document.getElementById('reg-dept').value.trim();
@@ -274,32 +274,48 @@ function submitStaffReg() {
   if (!capturedPhotos.length) { alert('กรุณากดปุ่ม ถ่ายรูป / แนบรูป เพื่อเลือกรูปภาพอุปกรณ์อย่างน้อย 1 รูปก่อนบันทึก'); return; }
 
   const btn = document.getElementById('btn-staff-reg');
-  btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
+  const allPics = capturedPhotos.slice(0, 10);
+  const firstBatch = allPics.slice(0, 3);
+  btn.disabled = true;
+  btn.innerText = 'กำลังบันทึกข้อมูลและรูปชุดแรก (1-' + firstBatch.length + '/' + allPics.length + ')...';
 
-  const form = {
-    empId: empId || '-',
-    holderName: holder || 'คลังพัสดุ',
-    department: dept,
-    location: loc,
-    category: document.getElementById('reg-cat').value,
-    assetName: name,
-    serialNo: serial,
-    status: selectedStatus,
-    photos: capturedPhotos.slice(0, 6)
-  };
-  apiPost({ action: "registerStaff", form: form })
-    .then(function(res) {
-      btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
-      alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(แนบรูปทั้งหมด ' + form.photos.length + ' รูป)');
-      updateAssetNameOptions();
-      document.getElementById('reg-photo').value = '';
-      capturedPhotos = [];
-      renderPhotoPreviews();
-      loadAssets();
-    })
-    .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ'; alert(err.message); });
-
+  try {
+    const form = {
+      empId: empId || '-',
+      holderName: holder || 'คลังพัสดุ',
+      department: dept,
+      location: loc,
+      category: document.getElementById('reg-cat').value,
+      assetName: name,
+      serialNo: serial,
+      status: selectedStatus,
+      photos: firstBatch
+    };
+    const res = await apiPost({ action: "registerStaff", form: form });
+    for (let i = firstBatch.length; i < allPics.length; i++) {
+      btn.innerText = 'กำลังอัปโหลดรูปที่ ' + (i + 1) + '/' + allPics.length + '...';
+      await apiPost({
+        action: "appendAssetPhoto",
+        assetId: res.assetId,
+        photoBase64: allPics[i].base64,
+        photoName: allPics[i].name
+      });
+    }
+    btn.disabled = false;
+    btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
+    alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(แนบรูปทั้งหมด ' + allPics.length + ' รูป)');
+    updateAssetNameOptions();
+    document.getElementById('reg-photo').value = '';
+    capturedPhotos = [];
+    renderPhotoPreviews();
+    loadAssets();
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
+    alert(err.message);
+  }
 }
+
 
 
 
