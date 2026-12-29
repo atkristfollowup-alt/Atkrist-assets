@@ -150,7 +150,7 @@ async function compressImage(file, callback) {
   if (!file) { callback("", ""); return; }
   const rawName = file.name || "photo";
   const outName = rawName.replace(/\.[^/.]+$/, "") + ".jpg";
-  const maxW = 720;
+  const maxW = 640;
 
   function drawToJpeg(source, w, h) {
     if (!w || !h) return "";
@@ -162,8 +162,9 @@ async function compressImage(file, callback) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(source, 0, 0, w, h);
-    return canvas.toDataURL("image/jpeg", 0.68);
+    return canvas.toDataURL("image/jpeg", 0.62);
   }
+
 
   function decodeViaImg(blob) {
     return new Promise(function(resolve) {
