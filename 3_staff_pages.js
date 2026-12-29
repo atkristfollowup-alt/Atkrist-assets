@@ -275,9 +275,10 @@ async function submitStaffReg() {
 
   const btn = document.getElementById('btn-staff-reg');
   const allPics = capturedPhotos.slice(0, 10);
-  const firstBatch = allPics.slice(0, 3);
+  const firstBatch = allPics.slice(0, 5);
+  const secondBatch = allPics.slice(5, 10);
   btn.disabled = true;
-  btn.innerText = 'กำลังบันทึกข้อมูลและรูปชุดแรก (1-' + firstBatch.length + '/' + allPics.length + ')...';
+  btn.innerText = 'กำลังบันทึกข้อมูลและรูปชุดที่ 1 (1-' + firstBatch.length + '/' + allPics.length + ')...';
 
   try {
     const form = {
@@ -292,15 +293,15 @@ async function submitStaffReg() {
       photos: firstBatch
     };
     const res = await apiPost({ action: "registerStaff", form: form });
-    for (let i = firstBatch.length; i < allPics.length; i++) {
-      btn.innerText = 'กำลังอัปโหลดรูปที่ ' + (i + 1) + '/' + allPics.length + '...';
+    if (secondBatch.length > 0) {
+      btn.innerText = 'กำลังอัปโหลดรูปชุดที่ 2 (' + (firstBatch.length + 1) + '-' + allPics.length + '/' + allPics.length + ')...';
       await apiPost({
         action: "appendAssetPhoto",
         assetId: res.assetId,
-        photoBase64: allPics[i].base64,
-        photoName: allPics[i].name
+        photos: secondBatch
       });
     }
+
     btn.disabled = false;
     btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
     alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(แนบรูปทั้งหมด ' + allPics.length + ' รูป)');
