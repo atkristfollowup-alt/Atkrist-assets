@@ -312,17 +312,24 @@ function numberToThaiBaht(amount) {
 }
 
 // --- 3. แนบรูปภาพหลักฐานไม่จำกัดจำนวน ---
-function previewPRFiles(input) {
+async function previewPRFiles(input) {
   const files = Array.from(input.files || []);
   if (!files.length) return;
-  files.forEach(function(file) {
-    compressImage(file, function(b64, fname) {
-      prCapturedPhotos.push({ base64: b64, name: fname });
-      renderPRPhotoPreview();
+  const lbl = document.getElementById('pr-photo-count');
+  for (let i = 0; i < files.length; i++) {
+    if (lbl) lbl.innerText = '⏳ กำลังประมวลผลรูปที่ ' + (i + 1) + '/' + files.length + '...';
+    const res = await new Promise(function(resolve) {
+      compressImage(files[i], function(b64, fname) { resolve({ b64: b64, fname: fname }); });
     });
-  });
-  input.value = '';
+    if (res.b64) {
+      prCapturedPhotos.push({ base64: res.b64, name: res.fname });
+      renderPRPhotoPreview();
+    }
+  }
+  try { input.value = ''; } catch (e) {}
+  renderPRPhotoPreview();
 }
+
 
 function renderPRPhotoPreview() {
   const box = document.getElementById('pr-photo-preview');
