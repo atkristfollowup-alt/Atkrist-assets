@@ -146,9 +146,21 @@ function stopScanner() {
   }
 }
 
-function compressImage(file, callback) {
+async function compressImage(file, callback) {
   if (!file) { callback("", ""); return; }
-  const outName = (file.name || "photo").replace(/\.[^/.]+$/, "") + ".jpg";
+  const rawName = file.name || "photo";
+  const outName = rawName.replace(/\.[^/.]+$/, "") + ".jpg";
+  const isHeic = /\.(heic|heif)$/i.test(rawName) || /heic|heif/i.test(file.type || "");
+  if (isHeic && typeof window.heic2any === "function") {
+    try {
+      const converted = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.75 });
+      file = Array.isArray(converted) ? converted[0] : converted;
+    } catch (err) {
+      callback("", outName);
+      return;
+    }
+  }
+
   let finished = false;
   function done(b64) {
     if (finished) return;
