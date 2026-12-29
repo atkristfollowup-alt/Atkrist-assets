@@ -192,16 +192,30 @@ async function compressImage(file, callback) {
     return await decodeViaImg(blob);
   }
 
-  let dataUrl = await fastDecode(file);
+  const isHeic = /\.(heic|heif)$/i.test(rawName) || /heic|heif/i.test(file.type || "");
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  let dataUrl = "";
+
+  if (isHeic && !isSafari && typeof window.heic2any === "function") {
+    try {
+      const converted = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.65 });
+      const jpgBlob = Array.isArray(converted) ? converted[0] : converted;
+      dataUrl = await fastDecode(jpgBlob);
+    } catch (e) {}
+  }
+  if (!dataUrl) {
+    dataUrl = await fastDecode(file);
+  }
   if (!dataUrl && typeof window.heic2any === "function") {
     try {
-      const converted = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.72 });
+      const converted = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.65 });
       const jpgBlob = Array.isArray(converted) ? converted[0] : converted;
       dataUrl = await fastDecode(jpgBlob);
     } catch (e) {}
   }
   callback(dataUrl || "", outName);
 }
+
 
 
 
