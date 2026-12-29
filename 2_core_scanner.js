@@ -191,31 +191,35 @@ async function compressImage(file, callback) {
     return await decodeViaImg(blob);
   }
 
-  let dataUrl = await fastDecode(file);
-  if (dataUrl) {
-    callback(dataUrl, outName);
-    return;
-  }
-
   const isHeic = /\.(heic|heif)$/i.test(rawName) || /heic|heif/i.test(file.type || "");
-  if (isHeic) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      let b64 = String(e.target.result || "");
-      if (b64.startsWith("data:application/octet-stream")) {
-        b64 = b64.replace("data:application/octet-stream", "data:image/heic");
-      }
-      const extMatch = rawName.match(/\.(heic|heif)$/i);
-      const keepName = rawName.replace(/\.[^/.]+$/, "") + (extMatch ? extMatch[0].toLowerCase() : ".heic");
-      callback(b64, keepName);
-    };
-    reader.onerror = function() { callback("", outName); };
-    reader.readAsDataURL(file);
-    return;
+  if (!isHeic) {
+    const dataUrl = await fastDecode(file);
+    if (dataUrl) {
+      callback(dataUrl, outName);
+      return;
+    }
   }
 
-  callback("", outName);
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    let b64 = String(e.target.result || "");
+    if (!b64 || !b64.startsWith("data:")) {
+      callback("", outName);
+      return;
+    }
+    if (isHeic) {
+      b64 = b64.replace(/^data:[^;]+;/, "data:image/heic;");
+    }
+    const extMatch = rawName.match(/\.[a-z0-9]+$/i);
+    const keepName = isHeic
+      ? rawName.replace(/\.[^/.]+$/, "") + (extMatch ? extMatch[0].toLowerCase() : ".heic")
+      : outName;
+    callback(b64, keepName);
+  };
+  reader.onerror = function() { callback("", outName); };
+  reader.readAsDataURL(file);
 }
+
 
 
 
