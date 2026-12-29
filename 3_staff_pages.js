@@ -1,3 +1,5 @@
+let isConvertingPhotos = false;
+
 async function previewSelectedFiles(input) {
   const rawFiles = Array.from(input.files || []);
   if (!rawFiles.length) return;
@@ -10,20 +12,25 @@ async function previewSelectedFiles(input) {
   const files = rawFiles.slice(0, remain);
   const lbl = document.getElementById('photo-count-label');
   const failed = [];
+  isConvertingPhotos = true;
 
-  for (let i = 0; i < files.length; i++) {
-    if (lbl) lbl.innerText = '⚡ กำลังแปลงรูปที่ ' + (i + 1) + '/' + files.length + '...';
-    const res = await new Promise(function(resolve) {
-      compressImage(files[i], function(b64, fname) {
-        resolve({ b64: b64, fname: fname });
+  try {
+    for (let i = 0; i < files.length; i++) {
+      if (lbl) lbl.innerText = '⚡ กำลังแปลงรูปที่ ' + (i + 1) + '/' + files.length + ' (แปลงเสร็จแล้ว ' + capturedPhotos.length + ' รูป)...';
+      const res = await new Promise(function(resolve) {
+        compressImage(files[i], function(b64, fname) {
+          resolve({ b64: b64, fname: fname });
+        });
       });
-    });
-    if (res.b64) {
-      capturedPhotos.push({ base64: res.b64, name: res.fname });
-      renderPhotoPreviews();
-    } else {
-      failed.push(files[i].name || ('รูปที่ ' + (i + 1)));
+      if (res.b64) {
+        capturedPhotos.push({ base64: res.b64, name: res.fname });
+        renderPhotoPreviews();
+      } else {
+        failed.push(files[i].name || ('รูปที่ ' + (i + 1)));
+      }
     }
+  } finally {
+    isConvertingPhotos = false;
   }
 
   try { input.value = ''; } catch (e) {}
@@ -35,6 +42,7 @@ async function previewSelectedFiles(input) {
     alert('ไม่สามารถอ่านไฟล์รูปภาพ: ' + failed.join(', ') + '\n(กรุณาลองเลือกไฟล์ใหม่อีกครั้ง)');
   }
 }
+
 
 
 
