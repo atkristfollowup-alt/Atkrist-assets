@@ -259,8 +259,6 @@ function submitStaffReg() {
   const btn = document.getElementById('btn-staff-reg');
   btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูลและรูปภาพ...';
 
-  const firstBatch = capturedPhotos.slice(0, 2);
-  const extraBatch = capturedPhotos.slice(2);
   const form = {
     empId: empId || '-',
     holderName: holder || 'คลังพัสดุ',
@@ -270,16 +268,12 @@ function submitStaffReg() {
     assetName: name,
     serialNo: serial,
     status: selectedStatus,
-    photos: firstBatch
+    photos: capturedPhotos.slice(0, 6)
   };
   apiPost({ action: "registerStaff", form: form })
-    .then(async function(res) {
-      for (let i = 0; i < extraBatch.length; i++) {
-        btn.innerText = 'กำลังอัปโหลดรูปเพิ่มเติม (' + (i + 3) + '/' + capturedPhotos.length + ')...';
-        await apiPost({ action: "appendAssetPhoto", assetId: res.assetId, photoBase64: extraBatch[i].base64, photoName: extraBatch[i].name });
-      }
+    .then(function(res) {
       btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
-      alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(แนบรูปทั้งหมด ' + capturedPhotos.length + ' รูป)');
+      alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(แนบรูปทั้งหมด ' + form.photos.length + ' รูป)');
       updateAssetNameOptions();
       document.getElementById('reg-photo').value = '';
       capturedPhotos = [];
@@ -287,6 +281,7 @@ function submitStaffReg() {
       loadAssets();
     })
     .catch(function(err) { btn.disabled = false; btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ'; alert(err.message); });
+
 }
 
 
