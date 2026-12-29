@@ -316,19 +316,27 @@ async function previewPRFiles(input) {
   const files = Array.from(input.files || []);
   if (!files.length) return;
   const lbl = document.getElementById('pr-photo-count');
-  for (let i = 0; i < files.length; i++) {
-    if (lbl) lbl.innerText = '⏳ กำลังประมวลผลรูปที่ ' + (i + 1) + '/' + files.length + '...';
-    const res = await new Promise(function(resolve) {
-      compressImage(files[i], function(b64, fname) { resolve({ b64: b64, fname: fname }); });
+  let doneCount = 0;
+  if (lbl) lbl.innerText = '⏳ กำลังประมวลผลรูปภาพ 0/' + files.length + ' รูป...';
+
+  const results = await Promise.all(files.map(function(file) {
+    return new Promise(function(resolve) {
+      compressImage(file, function(b64, fname) {
+        doneCount++;
+        if (lbl) lbl.innerText = '⏳ กำลังประมวลผลรูปภาพ ' + doneCount + '/' + files.length + ' รูป...';
+        resolve({ b64: b64, fname: fname });
+      });
     });
-    if (res.b64) {
-      prCapturedPhotos.push({ base64: res.b64, name: res.fname });
-      renderPRPhotoPreview();
-    }
-  }
+  }));
+
+  results.forEach(function(res) {
+    if (res.b64) prCapturedPhotos.push({ base64: res.b64, name: res.fname });
+  });
+
   try { input.value = ''; } catch (e) {}
   renderPRPhotoPreview();
 }
+
 
 
 function renderPRPhotoPreview() {
