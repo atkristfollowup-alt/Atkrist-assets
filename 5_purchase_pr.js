@@ -346,7 +346,11 @@ function renderPRPhotoPreview() {
   prCapturedPhotos.forEach(function(p, idx) {
     const div = document.createElement('div');
     div.style.cssText = 'position:relative; border:2px solid #f7941d; border-radius:4px; padding:2px; background:#fff;';
-    div.innerHTML = '<img src="' + p.base64 + '" style="height:85px; display:block;">' +
+    const isHeicData = /^data:image\/(heic|heif)/i.test(p.base64) || /\.(heic|heif)$/i.test(p.name || '');
+    const previewHtml = isHeicData
+      ? '<div style="height:85px; width:82px; background:#1e293b; color:#38bdf8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:11.5px; border-radius:2px;"><span>HEIC #' + (idx + 1) + '</span><span style="color:#fbbf24; font-size:9.5px; margin-top:3px;">พร้อมส่งตรง</span></div>'
+      : '<img src="' + p.base64 + '" style="height:85px; display:block;">';
+    div.innerHTML = previewHtml +
       '<button type="button" onclick="prCapturedPhotos.splice(' + idx + ',1);renderPRPhotoPreview();" style="position:absolute; top:2px; right:2px; background:#dc2626; color:#fff; border:none; border-radius:3px; cursor:pointer; font-size:11px; padding:1px 5px;">X</button>';
     box.appendChild(div);
   });
