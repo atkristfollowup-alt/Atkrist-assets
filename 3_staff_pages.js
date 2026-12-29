@@ -1,35 +1,31 @@
 async function previewSelectedFiles(input) {
-  const files = Array.from(input.files || []);
+  const files = Array.from(input.files || []).slice(0, 6);
   if (!files.length) return;
   const lbl = document.getElementById('photo-count-label');
   const failed = [];
-  let doneCount = 0;
-  if (lbl) lbl.innerText = '⏳ กำลังประมวลผลรูปภาพ 0/' + files.length + ' รูป...';
 
-  const results = await Promise.all(files.map(function(file, idx) {
-    return new Promise(function(resolve) {
-      compressImage(file, function(b64, fname) {
-        doneCount++;
-        if (lbl) lbl.innerText = '⏳ กำลังประมวลผลรูปภาพ ' + doneCount + '/' + files.length + ' รูป...';
-        resolve({ b64: b64, fname: fname, rawName: file.name || ('รูปที่ ' + (idx + 1)) });
+  for (let i = 0; i < files.length; i++) {
+    if (lbl) lbl.innerText = '⚡ กำลังแปลงรูปที่ ' + (i + 1) + '/' + files.length + '...';
+    const res = await new Promise(function(resolve) {
+      compressImage(files[i], function(b64, fname) {
+        resolve({ b64: b64, fname: fname });
       });
     });
-  }));
-
-  results.forEach(function(res) {
     if (res.b64) {
       capturedPhotos.push({ base64: res.b64, name: res.fname });
+      renderPhotoPreviews();
     } else {
-      failed.push(res.rawName);
+      failed.push(files[i].name || ('รูปที่ ' + (i + 1)));
     }
-  });
+  }
 
   try { input.value = ''; } catch (e) {}
   renderPhotoPreviews();
   if (failed.length) {
-    alert('ไม่สามารถอ่านไฟล์รูปภาพ: ' + failed.join(', ') + '\n(แนะนำให้แคปหน้าจอรูปภาพแล้วแนบใหม่ หากเป็นไฟล์นามสกุล HEIC/RAW)');
+    alert('ไม่สามารถอ่านไฟล์รูปภาพ: ' + failed.join(', ') + '\n(กรุณาลองเลือกไฟล์ใหม่อีกครั้ง)');
   }
 }
+
 
 
 
