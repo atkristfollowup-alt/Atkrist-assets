@@ -150,64 +150,57 @@ async function compressImage(file, callback) {
   if (!file) { callback("", ""); return; }
   const rawName = file.name || "photo";
   const outName = rawName.replace(/\.[^/.]+$/, "") + ".jpg";
-  const isHeic = /\.(heic|heif)$/i.test(rawName) || /heic|heif/i.test(file.type || "");
-  if (isHeic && typeof window.heic2any === "function") {
-    try {
-      const converted = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.75 });
-      file = Array.isArray(converted) ? converted[0] : converted;
-    } catch (err) {
-      callback("", outName);
-      return;
-    }
+  const maxW = 720;
+
+  function drawToJpeg(source, w, h) {
+    if (!w || !h) return "";
+    if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(source, 0, 0, w, h);
+    return canvas.toDataURL("image/jpeg", 0.68);
   }
 
-  let finished = false;
-  function done(b64) {
-    if (finished) return;
-    finished = true;
-    callback(b64, outName);
+  function decodeViaImg(blob) {
+    return new Promise(function(resolve) {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = function() {
+        const res = drawToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+        URL.revokeObjectURL(url);
+        resolve(res);
+      };
+      img.onerror = function() { URL.revokeObjectURL(url); resolve(""); };
+      img.src = url;
+    });
   }
-  function processImg(srcUrl, revokeFn) {
-    const img = new Image();
-    img.onload = function() {
+
+  async function fastDecode(blob) {
+    if (typeof createImageBitmap === "function") {
       try {
-        const canvas = document.createElement('canvas');
-        const maxW = 720;
-        let w = img.naturalWidth || img.width;
-        let h = img.naturalHeight || img.height;
-        if (!w || !h) { if (revokeFn) revokeFn(); done(""); return; }
-        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
-        if (revokeFn) revokeFn();
-        done(dataUrl);
-      } catch (e) {
-        if (revokeFn) revokeFn();
-        done("");
-      }
-    };
-    img.onerror = function() {
-      if (revokeFn) revokeFn();
-      done("");
-    };
-    img.src = srcUrl;
+        const bmp = await createImageBitmap(blob, { resizeWidth: maxW, resizeQuality: "medium" });
+        const res = drawToJpeg(bmp, bmp.width, bmp.height);
+        if (bmp.close) bmp.close();
+        if (res) return res;
+      } catch (e) {}
+    }
+    return await decodeViaImg(blob);
   }
-  if (window.URL && URL.createObjectURL) {
+
+  let dataUrl = await fastDecode(file);
+  if (!dataUrl && typeof window.heic2any === "function") {
     try {
-      const objUrl = URL.createObjectURL(file);
-      processImg(objUrl, function() { try { URL.revokeObjectURL(objUrl); } catch (e) {} });
-      return;
+      const converted = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.72 });
+      const jpgBlob = Array.isArray(converted) ? converted[0] : converted;
+      dataUrl = await fastDecode(jpgBlob);
     } catch (e) {}
   }
-  const reader = new FileReader();
-  reader.onload = function(e) { processImg(e.target.result, null); };
-  reader.onerror = function() { done(""); };
-  reader.readAsDataURL(file);
+  callback(dataUrl || "", outName);
 }
+
 
 
