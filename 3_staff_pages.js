@@ -279,16 +279,28 @@ async function submitStaffReg() {
     alert('กรณีสถานะ "ใช้งานอยู่" กรุณากรอก รหัสพนักงาน และ ชื่อ-สกุล ผู้ถือครองให้ครบถ้วน');
     return;
   }
-  if (!capturedPhotos.length) { alert('กรุณากดปุ่ม ถ่ายรูป / แนบรูป เพื่อเลือกรูปภาพอุปกรณ์อย่างน้อย 1 รูปก่อนบันทึก'); return; }
+  if (!capturedPhotos.length && !isConvertingPhotos) {
+    alert('กรุณากดปุ่ม ถ่ายรูป / แนบรูป เพื่อเลือกรูปภาพอุปกรณ์อย่างน้อย 1 รูปก่อนบันทึก');
+    return;
+  }
 
   const btn = document.getElementById('btn-staff-reg');
-  const allPics = capturedPhotos.slice(0, 10);
-  const firstBatch = allPics.slice(0, 5);
-  const secondBatch = allPics.slice(5, 10);
   btn.disabled = true;
-  btn.innerText = 'กำลังบันทึกข้อมูลและรูปชุดที่ 1 (1-' + firstBatch.length + '/' + allPics.length + ')...';
 
   try {
+    while (capturedPhotos.length === 0 && isConvertingPhotos) {
+      btn.innerText = '⏳ กำลังเตรียมรูปภาพใบแรก...';
+      await new Promise(function(r) { setTimeout(r, 250); });
+    }
+    if (!capturedPhotos.length) {
+      btn.disabled = false;
+      btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
+      alert('ไม่พบรูปภาพที่พร้อมอัปโหลด กรุณาเลือกรูปใหม่อีกครั้ง');
+      return;
+    }
+
+    const firstBatch = capturedPhotos.slice(0, 5);
+    btn.innerText = 'กำลังบันทึกข้อมูลและรูปชุดที่ 1 (' + firstBatch.length + ' รูป)...';
     const form = {
       empId: empId || '-',
       holderName: holder || 'คลังพัสดุ',
@@ -301,6 +313,14 @@ async function submitStaffReg() {
       photos: firstBatch
     };
     const res = await apiPost({ action: "registerStaff", form: form });
+
+    while (isConvertingPhotos) {
+      btn.innerText = '⏳ รอแปลงรูปที่เหลือให้ครบ (' + capturedPhotos.length + ' รูป)...';
+      await new Promise(function(r) { setTimeout(r, 250); });
+    }
+
+    const allPics = capturedPhotos.slice(0, 10);
+    const secondBatch = allPics.slice(firstBatch.length, 10);
     if (secondBatch.length > 0) {
       btn.innerText = 'กำลังอัปโหลดรูปชุดที่ 2 (' + (firstBatch.length + 1) + '-' + allPics.length + '/' + allPics.length + ')...';
       await apiPost({
@@ -313,6 +333,7 @@ async function submitStaffReg() {
     btn.disabled = false;
     btn.innerText = 'บันทึกข้อมูลทรัพย์สินเข้าระบบ';
     alert('ลงทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินของคุณคือ: ' + res.assetId + '\n(แนบรูปทั้งหมด ' + allPics.length + ' รูป)');
+
     updateAssetNameOptions();
     document.getElementById('reg-photo').value = '';
     capturedPhotos = [];
