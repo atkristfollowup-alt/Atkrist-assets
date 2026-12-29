@@ -1,14 +1,27 @@
-function previewSelectedFiles(input) {
+async function previewSelectedFiles(input) {
   const files = Array.from(input.files || []);
   if (!files.length) return;
-  files.forEach(function(file) {
-    compressImage(file, function(b64, fname) {
-      capturedPhotos.push({ base64: b64, name: fname });
-      renderPhotoPreviews();
+  const lbl = document.getElementById('photo-count-label');
+  const failed = [];
+  for (let i = 0; i < files.length; i++) {
+    if (lbl) lbl.innerText = '⏳ กำลังประมวลผลรูปที่ ' + (i + 1) + '/' + files.length + '...';
+    const res = await new Promise(function(resolve) {
+      compressImage(files[i], function(b64, fname) { resolve({ b64: b64, fname: fname }); });
     });
-  });
-  input.value = '';
+    if (res.b64) {
+      capturedPhotos.push({ base64: res.b64, name: res.fname });
+      renderPhotoPreviews();
+    } else {
+      failed.push(files[i].name || ('รูปที่ ' + (i + 1)));
+    }
+  }
+  try { input.value = ''; } catch (e) {}
+  renderPhotoPreviews();
+  if (failed.length) {
+    alert('ไม่สามารถอ่านไฟล์รูปภาพ: ' + failed.join(', ') + '\n(แนะนำให้แคปหน้าจอรูปภาพแล้วแนบใหม่ หากเป็นไฟล์นามสกุล HEIC/RAW)');
+  }
 }
+
 
 const previewSelectedFile = previewSelectedFiles;
 
