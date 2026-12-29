@@ -148,20 +148,54 @@ function stopScanner() {
 
 function compressImage(file, callback) {
   if (!file) { callback("", ""); return; }
-  const reader = new FileReader();
-  reader.onload = function(e) {
+  const outName = (file.name || "photo").replace(/\.[^/.]+$/, "") + ".jpg";
+  let finished = false;
+  function done(b64) {
+    if (finished) return;
+    finished = true;
+    callback(b64, outName);
+  }
+  function processImg(srcUrl, revokeFn) {
     const img = new Image();
     img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const maxW = 800;
-      let w = img.width, h = img.height;
-      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      callback(canvas.toDataURL('image/jpeg', 0.75), file.name.replace(/\.[^/.]+$/, "") + ".jpg");
+      try {
+        const canvas = document.createElement('canvas');
+        const maxW = 720;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (!w || !h) { if (revokeFn) revokeFn(); done(""); return; }
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+        if (revokeFn) revokeFn();
+        done(dataUrl);
+      } catch (e) {
+        if (revokeFn) revokeFn();
+        done("");
+      }
     };
-    img.src = e.target.result;
-  };
+    img.onerror = function() {
+      if (revokeFn) revokeFn();
+      done("");
+    };
+    img.src = srcUrl;
+  }
+  if (window.URL && URL.createObjectURL) {
+    try {
+      const objUrl = URL.createObjectURL(file);
+      processImg(objUrl, function() { try { URL.revokeObjectURL(objUrl); } catch (e) {} });
+      return;
+    } catch (e) {}
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) { processImg(e.target.result, null); };
+  reader.onerror = function() { done(""); };
   reader.readAsDataURL(file);
 }
+
 
