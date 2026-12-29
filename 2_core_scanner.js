@@ -192,18 +192,31 @@ async function compressImage(file, callback) {
   }
 
   let dataUrl = await fastDecode(file);
-  if (!dataUrl && typeof window.heic2any === "function") {
-    try {
-      const converted = await Promise.race([
-        window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.6 }),
-        new Promise(function(_, reject) { setTimeout(function() { reject(new Error("timeout")); }, 3500); })
-      ]);
-      const jpgBlob = Array.isArray(converted) ? converted[0] : converted;
-      dataUrl = await fastDecode(jpgBlob);
-    } catch (e) {}
+  if (dataUrl) {
+    callback(dataUrl, outName);
+    return;
   }
-  callback(dataUrl || "", outName);
+
+  const isHeic = /\.(heic|heif)$/i.test(rawName) || /heic|heif/i.test(file.type || "");
+  if (isHeic) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      let b64 = String(e.target.result || "");
+      if (b64.startsWith("data:application/octet-stream")) {
+        b64 = b64.replace("data:application/octet-stream", "data:image/heic");
+      }
+      const extMatch = rawName.match(/\.(heic|heif)$/i);
+      const keepName = rawName.replace(/\.[^/.]+$/, "") + (extMatch ? extMatch[0].toLowerCase() : ".heic");
+      callback(b64, keepName);
+    };
+    reader.onerror = function() { callback("", outName); };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  callback("", outName);
 }
+
 
 
 
