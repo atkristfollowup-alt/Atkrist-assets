@@ -1,6 +1,13 @@
 async function previewSelectedFiles(input) {
-  const files = Array.from(input.files || []).slice(0, 6);
-  if (!files.length) return;
+  const rawFiles = Array.from(input.files || []);
+  if (!rawFiles.length) return;
+  const remain = Math.max(0, 10 - capturedPhotos.length);
+  if (remain === 0) {
+    alert('แนบรูปภาพครบสูงสุด 10 รูปแล้ว (หากต้องการเปลี่ยนรูป กรุณากดปุ่ม X ลบรูปเดิมออกก่อน)');
+    try { input.value = ''; } catch (e) {}
+    return;
+  }
+  const files = rawFiles.slice(0, remain);
   const lbl = document.getElementById('photo-count-label');
   const failed = [];
 
@@ -21,10 +28,14 @@ async function previewSelectedFiles(input) {
 
   try { input.value = ''; } catch (e) {}
   renderPhotoPreviews();
+  if (rawFiles.length > remain) {
+    alert('ระบบจำกัดสูงสุด 10 รูปต่อรายการ (ระบบนำเข้าให้ ' + files.length + ' รูปแรกเรียบร้อยแล้ว)');
+  }
   if (failed.length) {
     alert('ไม่สามารถอ่านไฟล์รูปภาพ: ' + failed.join(', ') + '\n(กรุณาลองเลือกไฟล์ใหม่อีกครั้ง)');
   }
 }
+
 
 
 
