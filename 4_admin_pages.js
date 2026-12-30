@@ -300,6 +300,10 @@ function openEditAssetModal(r) {
   document.getElementById('ed-loc').value = r.at(9) || '';
   document.getElementById('ed-status').value = r.at(10) || 'ใช้งานอยู่';
   document.getElementById('ed-empid').value = r.at(13) || '';
+  const dueEl = document.getElementById('ed-due-date');
+  if (dueEl) dueEl.value = r.at(15) || '';
+  const actorEl = document.getElementById('ed-actor');
+  if (actorEl && currentAdminUser.name && currentAdminUser.name !== 'Admin') actorEl.value = currentAdminUser.name;
   document.getElementById('ed-photos').value = '';
   document.getElementById('ed-reason').value = '';
   document.getElementById('edit-asset-modal').style.display = 'flex';
@@ -324,7 +328,9 @@ async function submitEditAsset() {
       purchaseDate: document.getElementById('ed-date').value.trim(), cost: document.getElementById('ed-cost').value,
       lifeYears: document.getElementById('ed-life').value, empId: document.getElementById('ed-empid').value.trim(),
       holderName: document.getElementById('ed-holder').value.trim(), department: document.getElementById('ed-dept').value.trim(),
-      location: document.getElementById('ed-loc').value.trim(), status: document.getElementById('ed-status').value,
+      location: document.getElementById('ed-loc').value.trim(),
+      nextDueDate: (document.getElementById('ed-due-date')?.value || '').trim(),
+      status: document.getElementById('ed-status').value,
       reason: reason, actor: actor
     };
     await apiPost({ action: "editAsset", form: form, token: adminToken });
@@ -333,16 +339,19 @@ async function submitEditAsset() {
     for (let i = 0; i < files.length; i++) {
       btn.innerText = 'กำลังอัปโหลดรูปเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
       const img = await compressFileAsync(files[i]);
-      await apiPost({ action: "appendAssetPhoto", assetId: assetId, photoBase64: img.base64, photoName: img.name });
+      await apiPost({ action: "appendAssetPhoto", assetId: assetId, photoBase64: img.base64, photoName: img.name, token: adminToken });
     }
     btn.disabled = false; btn.innerText = 'บันทึกการแก้ไขและเก็บประวัติ';
     closeEditAssetModal();
     alert('แก้ไขข้อมูล ' + assetId + ' และบันทึกประวัติลง Audit_Logs เรียบร้อยแล้ว');
-    apiGet({ action: "getAssets" }).then(function(data) { allAssets = data || []; renderAssets(allAssets); renderAdminAssets(); });
+    loadAdminAuditLogs();
+    apiGet({ action: "getAssets" }).then(function(data) { allAssets = data || []; renderAssets(allAssets); renderAdminAssets(); renderCalibrationAlerts(allAssets); });
   } catch (err) {
     btn.disabled = false; btn.innerText = 'บันทึกการแก้ไขและเก็บประวัติ'; alert(err.message);
   }
 }
+
+
 
 function promptDeleteAsset(assetId, assetName) {
   const reason = prompt('⚠️ ยืนยันการลบทรัพย์สิน: ' + assetId + ' (' + assetName + ')\n\n[มาตรฐาน ISO 27001 / 55001] กรุณาระบุเหตุผลในการลบ (เช่น ข้อมูลทดสอบระบบ / ลงซ้ำ):');
