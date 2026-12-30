@@ -356,7 +356,8 @@ async function submitStaffReg() {
       await apiPost({
         action: "appendAssetPhoto",
         assetId: res.assetId,
-        photos: secondBatch
+        photos: secondBatch,
+        uploadTicket: res.uploadTicket || ""
       });
     }
 
@@ -383,12 +384,53 @@ async function submitStaffReg() {
 
 
 
+function renderCalibrationAlerts(list) {
+  const box = document.getElementById('calibration-alert-box');
+  if (!box) return;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const msDay = 86400000;
+  const alerts = [];
+
+  (list || []).forEach(function(r) {
+    const dueStr = String(r.at(15) || '').trim();
+    const st = String(r.at(10) || '').trim();
+    if (!dueStr || st === 'ตัดจำหน่าย') return;
+    const m = dueStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return;
+    const dueDate = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    const diffDays = Math.round((dueDate - today) / msDay);
+    if (diffDays <= 30) {
+      alerts.push({ id: r.at(0), name: r.at(2), sn: r.at(3), holder: r.at(7), dueStr: dueStr, diffDays: diffDays });
+    }
+  });
+
+  if (!alerts.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  alerts.sort(function(a, b) { return a.diffDays - b.diffDays; });
+
+  const itemsHtml = alerts.map(function(a) {
+    const badge = a.diffDays < 0
+      ? '<span style="color:#dc2626; font-weight:bold;">เกินกำหนดแล้ว ' + Math.abs(a.diffDays) + ' วัน (' + a.dueStr + ')</span>'
+      : (a.diffDays === 0
+        ? '<span style="color:#dc2626; font-weight:bold;">ครบกำหนดวันนี้ (' + a.dueStr + ')</span>'
+        : '<span style="color:#d97706; font-weight:bold;">ครบกำหนด ' + a.dueStr + ' (เหลืออีก ' + a.diffDays + ' วัน)</span>');
+    return '<li><b>' + a.id + '</b> : ' + a.name + ' (S/N: ' + (a.sn || '-') + ' | ผู้ถือครอง: ' + (a.holder || '-') + ') — ' + badge + '</li>';
+  }).join('');
+
+  box.innerHTML =
+    '<b style="color:#b91c1c; font-size:13.5px;">🔔 แจ้งเตือนอุปกรณ์ครบกำหนดสอบเทียบ (Calibration) / หมดประกัน (ภายใน 30 วัน):</b>' +
+    '<ul style="margin:6px 0 0 20px; line-height:1.65; font-size:13px;">' + itemsHtml + '</ul>';
+  box.style.display = 'block';
+}
+
 function loadAssets() {
   apiGet({ action: "getAssets" }).then(function(data) {
     allAssets = data || [];
     renderAssets(allAssets);
+    renderCalibrationAlerts(allAssets);
   });
 }
+
 
 let modalPhotoUrls = [];
 let modalPhotoIndex = 0;
@@ -558,17 +600,26 @@ function filterAssets() {
 }
 const searchAssets = filterAssets;
 
+let currentHolderPrintRows = [];
+
 function searchByHolder() {
   const kw = document.getElementById('h-name').value.toLowerCase().trim();
   const limit = parseInt(document.getElementById('h-limit').value, 10);
   const tb = document.getElementById('tb-holder');
+  const btnPrint = document.getElementById('btn-print-handover');
   tb.innerHTML = '';
+  currentHolderPrintRows = [];
+  if (btnPrint) btnPrint.style.display = 'none';
   if (!kw) { tb.innerHTML = '<tr><td colspan="8" align="center">กรุณาระบุชื่อหรือรหัสพนักงาน</td></tr>'; return; }
 
   const filtered = allAssets.filter(function(r) {
     return (r.at(7) || '').toLowerCase().includes(kw) || (r.at(13) || '').toLowerCase().includes(kw);
   }).slice(0, limit);
   if (!filtered.length) { tb.innerHTML = '<tr><td colspan="8" align="center">ไม่พบทรัพย์สินของผู้ถือครองรายนี้</td></tr>'; return; }
+
+  currentHolderPrintRows = filtered;
+  if (btnPrint) btnPrint.style.display = 'inline-block';
+
   filtered.forEach(function(r) {
     const tr = document.createElement('tr');
     [r.at(13), r.at(7), r.at(8), r.at(0), r.at(2), r.at(3), r.at(10)].forEach(function(val) {
@@ -580,6 +631,68 @@ function searchByHolder() {
     tb.appendChild(tr);
   });
 }
+
+function printHolderHandoverA4() {
+  if (!currentHolderPrintRows.length) return;
+  const first = currentHolderPrintRows[0];
+  const empId = first.at(13) || '-';
+  const holderName = first.at(7) || '-';
+  const dept = first.at(8) || '-';
+  const logoImg = document.querySelector('#logo-container img');
+  const logoSrc = logoImg ? logoImg.src : '';
+  const todayTh = document.getElementById('thai-date')?.innerText || new Date().toLocaleDateString('th-TH');
+
+  let rowsHtml = '';
+  currentHolderPrintRows.forEach(function(r, idx) {
+    rowsHtml +=
+      '<tr>' +
+        '<td align="center" style="padding:6px; border:1px solid #111;">' + (idx + 1) + '</td>' +
+        '<td style="padding:6px; border:1px solid #111; white-space:nowrap;"><b>' + (r.at(0) || '') + '</b></td>' +
+        '<td style="padding:6px; border:1px solid #111;">' + (r.at(2) || '') + '</td>' +
+        '<td style="padding:6px; border:1px solid #111; font-family:Consolas,monospace;">' + (r.at(3) || '-') + '</td>' +
+        '<td style="padding:6px; border:1px solid #111;">' + (r.at(9) || '-') + '</td>' +
+        '<td align="center" style="padding:6px; border:1px solid #111;">[ &nbsp; ] ปกติ &nbsp; [ &nbsp; ] ชำรุด</td>' +
+      '</tr>';
+  });
+
+  const win = window.open('', '_blank', 'width=900,height=1100');
+  if (!win) { alert('กรุณาอนุญาต Pop-up เพื่อเปิดหน้าพิมพ์ใบส่งมอบทรัพย์สิน'); return; }
+  win.document.write(
+    '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">' +
+    '<title>FM-AST-02 ใบส่งมอบ/รับคืนทรัพย์สิน - ' + holderName + '</title>' +
+    '<style>' +
+      '@page { size: A4 portrait; margin: 12mm; }' +
+      'body { font-family: Tahoma, sans-serif; font-size: 11.5px; color: #111; margin: 0; padding: 14px; }' +
+      'table { width: 100%; border-collapse: collapse; }' +
+      'th { background: #2c2e33; color: #fff; padding: 7px 6px; border: 1px solid #111; font-size: 11px; }' +
+      '@media print { .no-print { display: none !important; } body { padding: 0; } th { background: #2c2e33 !important; color: #fff !important; -webkit-print-color-adjust: exact; } }' +
+    '</style></head><body>' +
+    '<div class="no-print" style="text-align:right; margin-bottom:10px;">' +
+      '<button onclick="window.print()" style="padding:8px 18px; background:#f7941d; color:#fff; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🖨️ สั่งพิมพ์ใบส่งมอบ / รับคืน (A4)</button>' +
+    '</div>' +
+    '<div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #111; padding-bottom:8px; margin-bottom:10px;">' +
+      '<div style="display:flex; align-items:center; gap:12px;">' +
+        (logoSrc ? '<img src="' + logoSrc + '" style="height:68px; width:auto; object-fit:contain;">' : '') +
+        '<div style="line-height:1.45;"><b style="font-size:14px;">บริษัท แอทคริสต์ จำกัด (ATKRIST CO., LTD.)</b><br><span style="font-size:10.5px;">37/17 ซอยลาดพร้าว 124 (สวัสดิการ) แขวงพลับพลา เขตวังทองหลาง กรุงเทพฯ 10310<br>โทร. 02-731-0019 | เลขประจำตัวผู้เสียภาษี: 0105549034319</span></div>' +
+      '</div>' +
+      '<div style="text-align:right; font-size:10.5px; line-height:1.45;"><b>รหัสแบบฟอร์ม: FM-AST-02 • Rev.00</b><br>มาตรฐานอ้างอิง: ISO 55001 / 9001<div style="border:1.5px solid #111; padding:4px 12px; text-align:center; margin-top:4px; font-weight:bold;">ใบส่งมอบ / รับคืนทรัพย์สินประจำตัวพนักงาน<br><span style="font-weight:normal; font-size:10px;">Employee Asset Handover / Return Form</span></div></div>' +
+    '</div>' +
+    '<div style="border:1px solid #111; padding:8px 10px; margin-bottom:10px; line-height:1.7;">' +
+      '<b>ประเภทเอกสาร:</b> &nbsp; [ &nbsp; ] ส่งมอบทรัพย์สิน (เบิกใช้งานใหม่) &nbsp;&nbsp;&nbsp; [ &nbsp; ] รับคืนทรัพย์สิน (โอนย้าย / ลาออก / ส่งซ่อม)<br>' +
+      '<b>ชื่อ-สกุล ผู้ถือครอง:</b> ' + holderName + ' &nbsp;&nbsp;&nbsp;&nbsp; <b>รหัสพนักงาน:</b> ' + empId + ' &nbsp;&nbsp;&nbsp;&nbsp; <b>แผนก/ฝ่าย:</b> ' + dept + '<br>' +
+      '<b>วันที่ทำรายการ:</b> ' + todayTh +
+    '</div>' +
+    '<table><thead><tr><th width="42">ลำดับ</th><th width="75">รหัสทรัพย์สิน</th><th>รายการทรัพย์สิน</th><th width="135">Serial No.</th><th width="110">สถานที่เก็บ</th><th width="115">สภาพอุปกรณ์</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    '<div style="margin-top:10px; font-size:10.5px; line-height:1.5; color:#374151;">ข้าพเจ้าได้รับมอบ/ส่งคืนรายการทรัพย์สินข้างต้นครบถ้วนถูกต้อง และตกลงที่จะดูแลรักษาอุปกรณ์ให้อยู่ในสภาพพร้อมใช้งานตามระเบียบของบริษัท แอทคริสต์ จำกัด หากเกิดการสูญหายหรือเสียหายจากการใช้งานผิดประเภท ข้าพเจ้ายินดีรับผิดชอบตามเงื่อนไขของบริษัท</div>' +
+    '<table style="width:100%; table-layout:fixed; margin-top:28px;"><tr>' +
+      '<td style="width:33.33%; text-align:center; line-height:1.7;"><b>ผู้ส่งมอบ (ฝ่ายพัสดุ / Admin)</b><br><br>ลงชื่อ................................................<br>(................................................)<br>วันที่ ......../......../........</td>' +
+      '<td style="width:33.33%; text-align:center; line-height:1.7;"><b>ผู้รับมอบ (พนักงานผู้ถือครอง)</b><br><br>ลงชื่อ................................................<br>(' + holderName + ')<br>วันที่ ......../......../........</td>' +
+      '<td style="width:33.33%; text-align:center; line-height:1.7;"><b>ผู้อนุมัติ (หัวหน้าแผนก / ผู้บริหาร)</b><br><br>ลงชื่อ................................................<br>(................................................)<br>วันที่ ......../......../........</td>' +
+    '</tr></table></body></html>'
+  );
+  win.document.close();
+}
+
 
 
 function sendRequest() {
