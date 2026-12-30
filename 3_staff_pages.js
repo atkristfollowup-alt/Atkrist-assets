@@ -298,7 +298,18 @@ async function submitStaffReg() {
     alert('กรณีสถานะ "ใช้งานอยู่" กรุณากรอก รหัสพนักงาน และ ชื่อ-สกุล ผู้ถือครองให้ครบถ้วน');
     return;
   }
+  if (serial !== '-' && Array.isArray(allAssets)) {
+    const dup = allAssets.find(function(r) {
+      const existingSn = String(r.at(3) || '').trim().toUpperCase();
+      return existingSn && existingSn !== '-' && existingSn === serial.toUpperCase();
+    });
+    if (dup) {
+      const okDup = confirm('⚠️ พบเลข Serial No. "' + serial + '" อยู่ในระบบแล้ว!\n\nรหัสทรัพย์สิน: ' + dup.at(0) + ' (' + dup.at(2) + ')\nผู้ถือครองปัจจุบัน: ' + (dup.at(7) || '-') + '\n\nคุณยืนยันที่จะลงทะเบียนซ้ำหรือไม่?');
+      if (!okDup) return;
+    }
+  }
   if (!capturedPhotos.length && !isConvertingPhotos) {
+
     alert('กรุณากดปุ่ม ถ่ายรูป / แนบรูป เพื่อเลือกรูปภาพอุปกรณ์อย่างน้อย 1 รูปก่อนบันทึก');
     return;
   }
