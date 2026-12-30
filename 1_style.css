@@ -399,6 +399,35 @@ table.adm-assets-table td.col-cost {
 .ebook-nav-btn { height: 44px; padding: 0 24px; font-size: 13.5px; font-weight: bold; background: #1e293b; color: #fbbf24; border: 1px solid #f59e0b; border-radius: 6px; cursor: pointer; font-family: Tahoma, sans-serif; }
 .ebook-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
+/* จัดระเบียบตารางหน้าค้นหาทะเบียนทรัพย์สิน (Auto-Grouping & No-Wrap) */
+tr.cat-group-header td {
+  background: linear-gradient(90deg, #2c2e33 0%, #43464d 100%) !important;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 8px 12px;
+  border-top: 2px solid #f7941d;
+  border-bottom: 2px solid #f7941d;
+  cursor: pointer;
+  user-select: none;
+}
+tr.cat-group-header:hover td {
+  background: linear-gradient(90deg, #3c3f46 0%, #565a62 100%) !important;
+}
+.cat-group-badge {
+  display: inline-block;
+  background: #f7941d;
+  color: #111827;
+  font-size: 11.5px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+}
+#tb-assets td.col-nowrap {
+  white-space: nowrap !important;
+}
+
+
 
 
 
