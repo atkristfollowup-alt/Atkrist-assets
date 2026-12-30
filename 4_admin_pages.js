@@ -403,7 +403,7 @@ function openEditAssetModal(r) {
   const dueEl = document.getElementById('ed-due-date');
   if (dueEl) dueEl.value = r.at(15) || '';
   const actorEl = document.getElementById('ed-actor');
-  if (actorEl && currentAdminUser.name && currentAdminUser.name !== 'Admin') actorEl.value = currentAdminUser.name;
+  if (actorEl) actorEl.value = 'Admin';
   document.getElementById('ed-photos').value = '';
   document.getElementById('ed-reason').value = '';
   document.getElementById('edit-asset-modal').style.display = 'flex';
