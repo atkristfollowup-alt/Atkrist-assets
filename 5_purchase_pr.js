@@ -8,6 +8,8 @@ const signPadState = {};
 
 let pendingApprovePrId = '';
 let activeApproveSig = '';
+let activeApproveExp = '';
+
 
 function escapeHtmlPR(str) {
   return String(str || '')
@@ -42,7 +44,10 @@ function initPurchasePRPage() {
   const viewPrId = urlParams.get('viewPr');
   const approvePrId = urlParams.get('approvePr');
   const sigParam = urlParams.get('sig') || '';
+  const expParam = urlParams.get('exp') || '';
   if (sigParam) activeApproveSig = sigParam;
+  if (expParam) activeApproveExp = expParam;
+
 
   if (viewPrId || approvePrId) {
     document.documentElement.classList.add('standalone-mode');
@@ -432,6 +437,7 @@ async function submitPurchaseRequest() {
 
     const res = await apiPost({ action: 'createPurchaseRequest', form: form });
     const prId = res.prId;
+    const upTicket = res.uploadTicket || '';
 
     for (let i = 0; i < prCapturedPhotos.length; i++) {
       btn.innerText = 'กำลังอัปโหลดหลักฐาน (' + (i + 1) + '/' + prCapturedPhotos.length + ')...';
@@ -439,9 +445,11 @@ async function submitPurchaseRequest() {
         action: 'appendPRPhoto',
         prId: prId,
         photoBase64: prCapturedPhotos[i].base64,
-        photoName: prCapturedPhotos[i].name
+        photoName: prCapturedPhotos[i].name,
+        uploadTicket: upTicket
       });
     }
+
 
     btn.disabled = false;
     btn.innerText = 'บันทึกใบเสนอขอซื้อเข้าระบบ';
@@ -713,6 +721,7 @@ async function submitPRApproval() {
         form: {
           prId: prId,
           sig: activeApproveSig,
+          exp: activeApproveExp,
           signRole: 'review',
           reviewerName: reviewerName,
           reviewDate: reviewDate,
@@ -726,8 +735,9 @@ async function submitPRApproval() {
       for (let i = 0; i < files.length; i++) {
         btn.innerText = 'อัปโหลดหลักฐานเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
         const img = await compressFileAsync(files[i]);
-        await apiPost({ action: 'appendPRPhoto', prId: prId, photoBase64: img.base64, photoName: img.name });
+        await apiPost({ action: 'appendPRPhoto', prId: prId, photoBase64: img.base64, photoName: img.name, token: adminToken });
       }
+
 
       btn.disabled = false;
       btn.innerText = '💾 บันทึกผลการตรวจสอบ (บัญชี)';
@@ -761,6 +771,7 @@ async function submitPRApproval() {
       form: {
         prId: prId,
         sig: activeApproveSig,
+        exp: activeApproveExp,
         signRole: 'approve',
         newStatus: newStatus,
         approverName: approverName,
@@ -773,8 +784,9 @@ async function submitPRApproval() {
     for (let i = 0; i < files.length; i++) {
       btn.innerText = 'อัปโหลดหลักฐานเพิ่ม (' + (i + 1) + '/' + files.length + ')...';
       const img = await compressFileAsync(files[i]);
-      await apiPost({ action: 'appendPRPhoto', prId: prId, photoBase64: img.base64, photoName: img.name });
+      await apiPost({ action: 'appendPRPhoto', prId: prId, photoBase64: img.base64, photoName: img.name, token: adminToken });
     }
+
 
     btn.disabled = false;
     btn.innerText = '✅ บันทึกผลการอนุมัติ';
@@ -799,25 +811,95 @@ async function submitPRApproval() {
 
 
 
-// --- 7. โอนรายการจัดซื้อเข้าทะเบียนทรัพย์สินอัตโนมัติ ---
+// --- 7. หน้าต่างยืนยันรับเข้าทรัพย์สินพร้อม S/N ตอนโอน PR ---
 function importPRToAssetDB(prId) {
-  if (!confirm('ยืนยันการโอนรายการสินค้าจากใบขอซื้อ ' + prId + ' เข้าสู่ทะเบียนทรัพย์สินบริษัท (Assets)?')) return;
-  const actor = prompt('ระบุชื่อแอดมินผู้ดำเนินการโอนข้อมูล:', 'Admin');
-  if (!actor || !actor.trim()) return;
+  const pr = (allPurchaseRequests || []).find(function(x) { return x.prId === prId; });
+  if (!pr) { alert('ไม่พบข้อมูลใบเสนอขอซื้อ ' + prId); return; }
 
-  apiPost({ action: 'importPRToAssets', prId: prId, actor: actor.trim(), token: adminToken })
-    .then(function(res) {
-      const newIds = res.createdAssetIds || (Array.isArray(res.assetIds) ? res.assetIds.join(', ') : '-');
-      alert('โอนเข้าทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินที่สร้างใหม่: ' + newIds);
-      loadPurchaseRequests();
-      apiGet({ action: 'getAssets' }).then(function(data) {
-        allAssets = data || [];
-        if (typeof renderAssets === 'function') renderAssets(allAssets);
-        if (typeof renderAdminAssets === 'function') renderAdminAssets();
-      });
-    })
-    .catch(function(err) { alert(err.message); });
+  let items = [];
+  try {
+    items = typeof pr.itemsJson === 'object' ? pr.itemsJson : JSON.parse(String(pr.itemsJson || '[]'));
+  } catch (e) { items = []; }
+
+  const tb = document.getElementById('tb-rcv-items');
+  if (!tb) return;
+  tb.innerHTML = '';
+  document.getElementById('rcv-pr-id').value = prId;
+  document.getElementById('rcv-pr-title').innerText = prId + ' (' + (pr.requesterName || '-') + ')';
+
+  let seq = 0;
+  items.forEach(function(it) {
+    const qty = Math.max(1, parseInt(it.qty || 1, 10));
+    for (let i = 0; i < qty; i++) {
+      seq++;
+      const tr = document.createElement('tr');
+      tr.className = 'rcv-item-row';
+      tr.innerHTML =
+        '<td align="center"><b>' + seq + '</b></td>' +
+        '<td><input type="text" class="rcv-name" value="' + escapeHtmlPR(it.name || '') + '" style="width:100%;"></td>' +
+        '<td><input type="text" class="rcv-sn" placeholder="ระบุ S/N หรือ -" oninput="this.value=this.value.toUpperCase()" style="width:100%; text-transform:uppercase;"></td>' +
+        '<td><input type="text" class="rcv-holder" value="' + escapeHtmlPR(pr.requesterName || '') + '" placeholder="คลังพัสดุ" style="width:100%;"></td>' +
+        '<td><input type="text" class="rcv-dept" value="' + escapeHtmlPR(pr.department || '') + '" style="width:100%;"></td>' +
+        '<td><input type="text" class="rcv-loc" value="ส่วนกลาง" style="width:100%;"></td>' +
+        '<td><input type="text" class="rcv-due" placeholder="YYYY-MM-DD" style="width:100%;"></td>';
+      tb.appendChild(tr);
+    }
+  });
+
+  document.getElementById('pr-receive-modal').style.display = 'flex';
 }
+
+function closePRReceiveModal() {
+  const m = document.getElementById('pr-receive-modal');
+  if (m) m.style.display = 'none';
+}
+
+async function submitPRReceiveToAssets() {
+  const prId = document.getElementById('rcv-pr-id').value;
+  const rows = Array.from(document.querySelectorAll('#tb-rcv-items .rcv-item-row'));
+  const receivedItems = rows.map(function(tr) {
+    return {
+      assetName: tr.querySelector('.rcv-name').value.trim(),
+      serialNo: tr.querySelector('.rcv-sn').value.trim() || '-',
+      holderName: tr.querySelector('.rcv-holder').value.trim() || 'คลังพัสดุ',
+      department: tr.querySelector('.rcv-dept').value.trim() || '-',
+      location: tr.querySelector('.rcv-loc').value.trim() || 'ส่วนกลาง',
+      nextDueDate: tr.querySelector('.rcv-due').value.trim()
+    };
+  });
+
+  const btn = document.getElementById('btn-confirm-rcv');
+  btn.disabled = true;
+  btn.innerText = 'กำลังบันทึกเข้าทะเบียนทรัพย์สิน...';
+  try {
+    const actorName = (typeof currentAdminUser !== 'undefined' && currentAdminUser.name) ? currentAdminUser.name : 'Admin';
+    const res = await apiPost({
+      action: 'importPRToAssets',
+      prId: prId,
+      actor: actorName,
+      token: adminToken,
+      receivedItems: receivedItems
+    });
+    btn.disabled = false;
+    btn.innerText = '✅ ยืนยันรับเข้าทะเบียนทรัพย์สิน';
+    closePRReceiveModal();
+    const newIds = res.createdAssetIds || '-';
+    alert('ตรวจรับและโอนเข้าทะเบียนทรัพย์สินสำเร็จ!\nรหัสทรัพย์สินที่สร้างใหม่: ' + newIds);
+    loadPurchaseRequests();
+    if (typeof loadAdminAuditLogs === 'function') loadAdminAuditLogs();
+    apiGet({ action: 'getAssets' }).then(function(data) {
+      allAssets = data || [];
+      if (typeof renderAssets === 'function') renderAssets(allAssets);
+      if (typeof renderAdminAssets === 'function') renderAdminAssets();
+      if (typeof renderCalibrationAlerts === 'function') renderCalibrationAlerts(allAssets);
+    });
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerText = '✅ ยืนยันรับเข้าทะเบียนทรัพย์สิน';
+    alert(err.message);
+  }
+}
+
 
 // --- 8. พิมพ์เอกสารใบเสนอขอซื้อขนาด A4 (FM-PUR-01 Rev.00 ตามแบบฟอร์มต้นฉบับ) ---
 function formatThaiShortDate(dateStr) {
