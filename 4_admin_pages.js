@@ -36,19 +36,67 @@ function compressFileAsync(file) {
   });
 }
 
+let currentAdminUser = { name: "Admin", role: "ผู้ดูแลระบบ" };
+let allAuditLogs = [];
+
 function unlockAdmin() {
   const pin = document.getElementById('admin-pin').value;
   apiPost({ action: "verifyPin", pin: pin }).then(function(res) {
     if (!res.ok) { alert(res.msg); return; }
     adminToken = res.token;
+    if (res.user && res.user.name) currentAdminUser = res.user;
     document.getElementById('admin-lock').style.display = 'none';
     document.getElementById('admin-panel').style.display = 'block';
     genNextId();
     loadAdminRequests();
     renderAdminAssets();
+    loadAdminAuditLogs();
     if (typeof loadPurchaseRequests === 'function') loadPurchaseRequests();
   });
 }
+
+function loadAdminAuditLogs() {
+  const tb = document.getElementById('tb-admin-audit');
+  if (!tb) return;
+  tb.innerHTML = '<tr><td colspan="7" align="center">กำลังโหลดประวัติ ISO Audit Trail...</td></tr>';
+  apiGet({ action: "getAuditLogs", token: adminToken }).then(function(list) {
+    allAuditLogs = Array.isArray(list) ? list : [];
+    renderAdminAuditLogs();
+  }).catch(function(err) {
+    tb.innerHTML = '<tr><td colspan="7" align="center">' + err.message + '</td></tr>';
+  });
+}
+
+function renderAdminAuditLogs() {
+  const tb = document.getElementById('tb-admin-audit');
+  if (!tb) return;
+  const kw = (document.getElementById('audit-filter-kw')?.value || '').toLowerCase().trim();
+  const filtered = (allAuditLogs || []).filter(function(r) {
+    if (!kw) return true;
+    return [r.at(0), r.at(1), r.at(2), r.at(3), r.at(4), r.at(5), r.at(6)].some(function(v) {
+      return String(v || '').toLowerCase().indexOf(kw) !== -1;
+    });
+  });
+
+  tb.innerHTML = '';
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="7" align="center">ไม่พบประวัติการทำรายการที่ตรงกับเงื่อนไข</td></tr>';
+    return;
+  }
+  filtered.forEach(function(r) {
+    const tr = document.createElement('tr');
+    [r.at(0), r.at(1), r.at(2), r.at(3), r.at(4), r.at(5), r.at(6)].forEach(function(val, idx) {
+      const td = document.createElement('td');
+      td.innerText = val || '-';
+      if (idx === 0 || idx === 1 || idx === 3 || idx === 6) td.style.whiteSpace = 'nowrap';
+      if (idx === 2 || idx === 6) td.style.fontWeight = 'bold';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+
 
 
 function genNextId() {
@@ -75,16 +123,19 @@ async function saveNewAsset() {
       purchaseDate: document.getElementById('n-date').value.trim(), cost: document.getElementById('n-cost').value,
       lifeYears: document.getElementById('n-life').value, empId: document.getElementById('n-empid').value.trim(),
       holderName: document.getElementById('n-holder').value.trim(), department: document.getElementById('n-dept').value.trim(),
-      location: document.getElementById('n-loc').value.trim(), photoBase64: firstImg.base64, photoName: firstImg.name,
-      actor: "Admin"
+      location: document.getElementById('n-loc').value.trim(),
+      nextDueDate: (document.getElementById('n-due-date')?.value || '').trim(),
+      photoBase64: firstImg.base64, photoName: firstImg.name,
+      actor: currentAdminUser.name || "Admin"
     };
 
     const res = await apiPost({ action: "addAsset", form: form, token: adminToken });
     for (let i = 1; i < files.length; i++) {
       btn.innerText = 'กำลังอัปโหลดรูปที่ ' + (i + 1) + '/' + files.length + '...';
       const img = await compressFileAsync(files[i]);
-      await apiPost({ action: "appendAssetPhoto", assetId: res.assetId, photoBase64: img.base64, photoName: img.name });
+      await apiPost({ action: "appendAssetPhoto", assetId: res.assetId, photoBase64: img.base64, photoName: img.name, token: adminToken });
     }
+
     btn.disabled = false; btn.innerText = 'บันทึกทรัพย์สินใหม่';
     alert('เพิ่มทรัพย์สินสำเร็จ รหัส: ' + res.assetId + (files.length ? ' (แนบ ' + files.length + ' รูป)' : ''));
     document.getElementById('n-name').value = ''; document.getElementById('n-serial').value = '';
