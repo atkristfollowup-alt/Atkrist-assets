@@ -540,9 +540,11 @@ function renderAssets(list) {
     trHead.onclick = function() { toggleAssetCategoryGroup(gKey); };
     trHead.innerHTML =
       '<td colspan="9">' +
-        '<span id="cat-icon-' + gKey + '" style="color:#f7941d; margin-right:8px;">' + (isCollapsed ? '▶' : '▼') + '</span>' +
-        '<span>หมวดหมู่ : ' + cat + '</span>' +
-        '<span class="cat-group-badge">' + groups[cat].length + ' รายการ</span>' +
+        '<div class="cat-group-sticky">' +
+          '<span id="cat-icon-' + gKey + '" style="color:#f7941d; margin-right:8px;">' + (isCollapsed ? '▶' : '▼') + '</span>' +
+          '<span>หมวดหมู่ : ' + cat + '</span>' +
+          '<span class="cat-group-badge">' + groups[cat].length + ' รายการ</span>' +
+        '</div>' +
       '</td>';
     tb.appendChild(trHead);
 
