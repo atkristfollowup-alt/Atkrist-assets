@@ -77,10 +77,10 @@ function renderPhotoPreviews() {
   capturedPhotos.forEach(function(p, idx) {
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative; border:2px solid #f7941d; border-radius:4px; padding:2px; background:#fff;';
-    const isHeicData = /^data:image\/(heic|heif)/i.test(p.base64) || /\.(heic|heif)$/i.test(p.name || '');
-    const previewHtml = isHeicData
-      ? '<div style="height:100px; width:92px; background:#1e293b; color:#38bdf8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:12px; border-radius:2px;"><span>HEIC #' + (idx + 1) + '</span><span style="color:#fbbf24; font-size:10px; margin-top:4px;">พร้อมส่งตรง</span></div>'
-      : '<img src="' + p.base64 + '" style="height:100px; width:auto; display:block;">';
+    const imgSrc = p.thumbUrl || p.base64 || '';
+    const previewHtml = imgSrc && !/^data:image\/(heic|heif)/i.test(imgSrc)
+      ? '<img src="' + imgSrc + '" style="height:100px; width:auto; max-width:140px; object-fit:cover; display:block;">'
+      : '<div style="height:100px; width:92px; background:#1e293b; color:#38bdf8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:12px; border-radius:2px;"><span>HEIC #' + (idx + 1) + '</span><span style="color:#fbbf24; font-size:10px; margin-top:4px;">พร้อมส่ง</span></div>';
     wrap.innerHTML =
       previewHtml +
       '<button type="button" onclick="removeCapturedPhoto(' + idx + ')" style="position:absolute; top:2px; right:2px; background:#dc2626; color:#fff; border:none; border-radius:3px; cursor:pointer; font-size:11px; padding:1px 5px;">X</button>';
