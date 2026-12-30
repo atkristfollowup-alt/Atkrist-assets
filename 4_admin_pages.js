@@ -263,10 +263,13 @@ function renderAdminAssets() {
     trHead.onclick = function() { toggleAdminAssetGroup(gKey); };
     trHead.innerHTML =
       '<td colspan="11">' +
-        '<span id="adm-cat-icon-' + gKey + '" style="color:#f7941d; margin-right:8px;">' + (isCollapsed ? '▶' : '▼') + '</span>' +
-        '<span>หมวดหมู่ : ' + escapeHtmlAsset(cat) + '</span>' +
-        '<span class="cat-group-badge">' + groups[cat].length + ' รายการ</span>' +
+        '<div class="cat-group-sticky">' +
+          '<span id="adm-cat-icon-' + gKey + '" style="color:#f7941d; margin-right:8px;">' + (isCollapsed ? '▶' : '▼') + '</span>' +
+          '<span>หมวดหมู่ : ' + escapeHtmlAsset(cat) + '</span>' +
+          '<span class="cat-group-badge">' + groups[cat].length + ' รายการ</span>' +
+        '</div>' +
       '</td>';
+
     tb.appendChild(trHead);
 
     groups[cat].forEach(function(r) {
