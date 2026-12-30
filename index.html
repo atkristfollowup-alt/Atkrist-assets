@@ -723,6 +723,7 @@
                 <button type="button" class="btn" style="background:#2563eb; border-color:#1d4ed8; padding:5px 12px; font-size:12px;" onclick="printAssetQRLabels()">🏷️ พิมพ์สติกเกอร์ QR</button>
                 <button type="button" class="btn" style="background:#059669; border-color:#047857; padding:5px 12px; font-size:12px;" onclick="exportAssetsExcel()">📊 Export Excel (.xlsx)</button>
                 <button type="button" class="btn btn-scan" style="padding:5px 12px; font-size:12px;" onclick="exportAssetsPdfA4()">📄 Export PDF (A4)</button>
+                <button type="button" class="btn" style="background:#dc2626; border-color:#991b1b; padding:5px 12px; font-size:12px;" onclick="openCleanupTestModal()">🧹 ล้างข้อมูลทดสอบ &amp; รันเลขใหม่</button>
               </div>
             </div>
 
@@ -1040,7 +1041,46 @@
   </div>
 </div>
 
+<div id="cleanup-test-modal" onclick="if(event.target===this) closeCleanupTestModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:9998; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
+  <div style="background:#ffffff; border:2px solid #dc2626; border-radius:6px; max-width:540px; width:100%; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+    <div style="background:#2c2e33; color:#ffffff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #dc2626;">
+      <b style="color:#f87171; font-size:14px;">🧹 ล้างข้อมูลทดสอบระบบ &amp; รันเลขรหัสทรัพย์สินใหม่</b>
+      <button type="button" class="btn-modal-close" onclick="closeCleanupTestModal()">ปิด [X]</button>
+    </div>
+    <div style="padding:16px; line-height:1.7; font-size:13px;">
+      <div style="background:#fef2f2; border:1px solid #fecaca; padding:8px 12px; border-radius:4px; margin-bottom:12px; color:#991b1b;">
+        <b>คำเตือน:</b> รายการที่ถูกลบจะถูกนำออกจาก Google Sheets ทันที กรุณาเลือกรายการที่ต้องการดำเนินการด้านล่าง:
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:8px;">
+        <input type="checkbox" id="cln-chk-ticked" checked style="width:16px; height:16px;">
+        <span>ลบรายการทรัพย์สินที่ติ๊กเลือกไว้ในตาราง (<b id="cln-ticked-count">0</b> รายการ)</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:8px;">
+        <input type="checkbox" id="cln-chk-assets" checked style="width:16px; height:16px;">
+        <span>ลบทรัพย์สินที่มีคำว่า <b>"ทดสอบ"</b> หรือ <b>"Test"</b> อัตโนมัติ</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:8px;">
+        <input type="checkbox" id="cln-chk-pr" checked style="width:16px; height:16px;">
+        <span>ลบใบเสนอขอซื้อ (PR) ที่เป็นข้อมูลทดสอบ (มีคำว่า "ทดสอบ")</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:8px;">
+        <input type="checkbox" id="cln-chk-reindex" checked style="width:16px; height:16px;">
+        <span><b>รันเลขรหัสทรัพย์สินใหม่ให้เรียงต่อเนื่อง</b> (IT-001, IT-002...) พร้อมเปลี่ยนชื่อโฟลเดอร์ Drive</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="cln-chk-logs" style="width:16px; height:16px;">
+        <span>ล้างประวัติทดสอบในชีท Audit_Logs ด้วย</span>
+      </label>
+      <div style="margin-top:16px; text-align:right; display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" style="background:#6b7280;" onclick="closeCleanupTestModal()">ยกเลิก</button>
+        <button type="button" class="btn" id="btn-run-cleanup" style="background:#dc2626; border-color:#991b1b;" onclick="submitCleanupTestData()">ยืนยันดำเนินการทันที</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="pr-receive-modal" onclick="if(event.target===this) closePRReceiveModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:9998; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
+
   <div style="background:#ffffff; border:2px solid #f7941d; border-radius:6px; max-width:920px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
     <div style="background:#2c2e33; color:#ffffff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f7941d;">
       <b style="color:#f7941d; font-size:14px;">📥 ยืนยันการรับเข้าทะเบียนทรัพย์สิน (Asset Receiving) : <span id="rcv-pr-title"></span></b>
