@@ -88,13 +88,19 @@ function renderAdminAuditLogs() {
     [r.at(0), r.at(1), r.at(2), r.at(3), r.at(4), r.at(5), r.at(6)].forEach(function(val, idx) {
       const td = document.createElement('td');
       td.innerText = val || '-';
-      if (idx === 0 || idx === 1 || idx === 3 || idx === 6) td.style.whiteSpace = 'nowrap';
-      if (idx === 2 || idx === 6) td.style.fontWeight = 'bold';
+      td.style.fontSize = '12px';
+      td.style.verticalAlign = 'top';
+      if (idx === 0 || idx === 1 || idx === 3) td.style.whiteSpace = 'nowrap';
+      if (idx === 2) { td.style.fontWeight = 'bold'; td.style.minWidth = '130px'; td.style.color = '#d95d14'; }
+      if (idx === 4) { td.style.minWidth = '210px'; td.style.lineHeight = '1.4'; }
+      if (idx === 5) { td.style.minWidth = '140px'; td.style.lineHeight = '1.4'; }
+      if (idx === 6) { td.style.fontWeight = 'bold'; td.style.whiteSpace = 'nowrap'; }
       tr.appendChild(td);
     });
     tb.appendChild(tr);
   });
 }
+
 
 
 
@@ -207,6 +213,17 @@ function toggleAllAdminAssetChecks(checked) {
   });
 }
 
+const collapsedAdminGroups = {};
+
+function toggleAdminAssetGroup(gKey) {
+  collapsedAdminGroups[gKey] = !collapsedAdminGroups[gKey];
+  const rows = document.querySelectorAll('tr[data-adm-group="' + gKey + '"]');
+  const icon = document.getElementById('adm-cat-icon-' + gKey);
+  const isHidden = Boolean(collapsedAdminGroups[gKey]);
+  rows.forEach(function(tr) { tr.style.display = isHidden ? 'none' : ''; });
+  if (icon) icon.innerText = isHidden ? '▶' : '▼';
+}
+
 function renderAdminAssets() {
   const tb = document.getElementById('tb-admin-assets');
   if (!tb) return;
@@ -217,73 +234,156 @@ function renderAdminAssets() {
 
   tb.innerHTML = '';
   if (!filtered.length) { tb.innerHTML = '<tr><td colspan="11" align="center">ไม่พบรายการทรัพย์สิน</td></tr>'; return; }
-  filtered.forEach(function(r) {
-    const tr = document.createElement('tr');
-    const tdChk = document.createElement('td');
-    tdChk.style.textAlign = 'center';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.className = 'adm-asset-chk';
-    cb.value = r.at(0) || '';
-    tdChk.appendChild(cb);
-    tr.appendChild(tdChk);
 
-    const costNum = Number(String(r.at(5) || '0').replace(/,/g, '')) || 0;
-    const costFmt = costNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const statusText = r.at(10) || '-';
-    const stClassMap = {
-      'ใช้งานอยู่': 'st-active',
-      'ว่าง': 'st-free',
-      'รอตรวจสอบ': 'st-wait',
-      'รอซ่อม': 'st-repair',
-      'ตัดจำหน่าย': 'st-dispose'
-    };
-    const stClass = stClassMap[statusText] || 'st-wait';
+  const catOrder = ['IT', 'เฟอร์นิเจอร์', 'เครื่องมือ/อุปกรณ์', 'ยานพาหนะ', 'อื่นๆ'];
+  const sorted = filtered.slice().sort(function(a, b) {
+    const cA = a.at(1) || 'อื่นๆ';
+    const cB = b.at(1) || 'อื่นๆ';
+    const idxA = catOrder.indexOf(cA) !== -1 ? catOrder.indexOf(cA) : 99;
+    const idxB = catOrder.indexOf(cB) !== -1 ? catOrder.indexOf(cB) : 99;
+    if (idxA !== idxB) return idxA - idxB;
+    return String(a.at(0) || '').localeCompare(String(b.at(0) || ''), undefined, { numeric: true, sensitivity: 'base' });
+  });
 
-    const cols = [
-      { text: r.at(0) || '', cls: 'col-id', align: 'left' },
-      { text: r.at(1) || '', cls: '', align: 'center' },
-      { text: r.at(2) || '', cls: 'col-name', align: 'left' },
-      { text: r.at(3) || '-', cls: 'col-sn', align: 'left' },
-      { text: r.at(7) || '-', cls: '', align: 'left' },
-      { text: costFmt, cls: 'col-cost', align: 'right' },
-      { text: r.at(6) || '3', cls: '', align: 'center' }
-    ];
+  const groups = {};
+  const groupKeys = [];
+  sorted.forEach(function(r) {
+    const cat = r.at(1) || 'อื่นๆ';
+    if (!groups[cat]) { groups[cat] = []; groupKeys.push(cat); }
+    groups[cat].push(r);
+  });
 
-    cols.forEach(function(c) {
-      const td = document.createElement('td');
-      td.innerText = c.text;
-      if (c.cls) td.className = c.cls;
-      td.style.textAlign = c.align;
-      tr.appendChild(td);
+  const stClassMap = { 'ใช้งานอยู่': 'st-active', 'ว่าง': 'st-free', 'รอตรวจสอบ': 'st-wait', 'รอซ่อม': 'st-repair', 'ตัดจำหน่าย': 'st-dispose' };
+
+  groupKeys.forEach(function(cat, gIdx) {
+    const gKey = 'adm_grp_' + gIdx;
+    const isCollapsed = Boolean(collapsedAdminGroups[gKey]);
+    const trHead = document.createElement('tr');
+    trHead.className = 'cat-group-header';
+    trHead.onclick = function() { toggleAdminAssetGroup(gKey); };
+    trHead.innerHTML =
+      '<td colspan="11">' +
+        '<span id="adm-cat-icon-' + gKey + '" style="color:#f7941d; margin-right:8px;">' + (isCollapsed ? '▶' : '▼') + '</span>' +
+        '<span>หมวดหมู่ : ' + escapeHtmlAsset(cat) + '</span>' +
+        '<span class="cat-group-badge">' + groups[cat].length + ' รายการ</span>' +
+      '</td>';
+    tb.appendChild(trHead);
+
+    groups[cat].forEach(function(r) {
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-adm-group', gKey);
+      if (isCollapsed) tr.style.display = 'none';
+
+      const tdChk = document.createElement('td');
+      tdChk.style.textAlign = 'center';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'adm-asset-chk';
+      cb.value = r.at(0) || '';
+      tdChk.appendChild(cb);
+      tr.appendChild(tdChk);
+
+      const costNum = Number(String(r.at(5) || '0').replace(/,/g, '')) || 0;
+      const costFmt = costNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const statusText = r.at(10) || '-';
+      const stClass = stClassMap[statusText] || 'st-wait';
+
+      const cols = [
+        { text: r.at(0) || '', cls: 'col-id', align: 'left' },
+        { text: r.at(1) || '', cls: '', align: 'center' },
+        { text: r.at(2) || '', cls: 'col-name', align: 'left' },
+        { text: r.at(3) || '-', cls: 'col-sn', align: 'left' },
+        { text: r.at(7) || '-', cls: '', align: 'left' },
+        { text: costFmt, cls: 'col-cost', align: 'right' },
+        { text: r.at(6) || '3', cls: '', align: 'center' }
+      ];
+
+      cols.forEach(function(c) {
+        const td = document.createElement('td');
+        td.innerText = c.text;
+        if (c.cls) td.className = c.cls;
+        td.style.textAlign = c.align;
+        tr.appendChild(td);
+      });
+
+      const tdSt = document.createElement('td');
+      tdSt.style.textAlign = 'center';
+      tdSt.innerHTML = '<span class="st-badge ' + stClass + '">' + escapeHtmlAsset(statusText) + '</span>';
+      tr.appendChild(tdSt);
+
+      const tdPic = buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || ''));
+      tdPic.style.textAlign = 'center';
+      tr.appendChild(tdPic);
+
+      const tdAct = document.createElement('td');
+      tdAct.style.cssText = 'white-space:nowrap; text-align:center;';
+      const btnEd = document.createElement('button');
+      btnEd.className = 'btn'; btnEd.style.cssText = 'padding:4px 8px; font-size:11.5px; margin-right:3px;';
+      btnEd.innerText = 'แก้ไข';
+      btnEd.onclick = function() { openEditAssetModal(r); };
+
+      const btnDel = document.createElement('button');
+      btnDel.className = 'btn'; btnDel.style.cssText = 'padding:4px 8px; font-size:11.5px; background:#dc2626; border-color:#991b1b;';
+      btnDel.innerText = 'ลบ';
+      btnDel.onclick = function() { promptDeleteAsset(r.at(0), r.at(2)); };
+
+      tdAct.appendChild(btnEd); tdAct.appendChild(btnDel);
+      tr.appendChild(tdAct);
+      tb.appendChild(tr);
     });
-
-    const tdSt = document.createElement('td');
-    tdSt.style.textAlign = 'center';
-    tdSt.innerHTML = '<span class="st-badge ' + stClass + '">' + escapeHtmlAsset(statusText) + '</span>';
-    tr.appendChild(tdSt);
-
-    const tdPic = buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || ''));
-    tdPic.style.textAlign = 'center';
-    tr.appendChild(tdPic);
-
-    const tdAct = document.createElement('td');
-    tdAct.style.cssText = 'white-space:nowrap; text-align:center;';
-    const btnEd = document.createElement('button');
-    btnEd.className = 'btn'; btnEd.style.cssText = 'padding:4px 10px; font-size:12px; margin-right:4px;';
-    btnEd.innerText = 'แก้ไข';
-    btnEd.onclick = function() { openEditAssetModal(r); };
-
-    const btnDel = document.createElement('button');
-    btnDel.className = 'btn'; btnDel.style.cssText = 'padding:4px 10px; font-size:12px; background:#dc2626; border-color:#991b1b;';
-    btnDel.innerText = 'ลบ';
-    btnDel.onclick = function() { promptDeleteAsset(r.at(0), r.at(2)); };
-
-    tdAct.appendChild(btnEd); tdAct.appendChild(btnDel);
-    tr.appendChild(tdAct);
-    tb.appendChild(tr);
   });
 }
+
+function openCleanupTestModal() {
+  const checkedIds = Array.from(document.querySelectorAll('.adm-asset-chk:checked')).map(function(cb) { return cb.value; });
+  const cntEl = document.getElementById('cln-ticked-count');
+  const chkTicked = document.getElementById('cln-chk-ticked');
+  if (cntEl) cntEl.innerText = checkedIds.length;
+  if (chkTicked) chkTicked.checked = checkedIds.length > 0;
+  document.getElementById('cleanup-test-modal').style.display = 'flex';
+}
+
+function closeCleanupTestModal() {
+  const m = document.getElementById('cleanup-test-modal');
+  if (m) m.style.display = 'none';
+}
+
+async function submitCleanupTestData() {
+  const checkedIds = Array.from(document.querySelectorAll('.adm-asset-chk:checked')).map(function(cb) { return cb.value; });
+  const options = {
+    selectedAssetIds: document.getElementById('cln-chk-ticked')?.checked ? checkedIds : [],
+    deleteTestAssets: Boolean(document.getElementById('cln-chk-assets')?.checked),
+    deleteTestPR: Boolean(document.getElementById('cln-chk-pr')?.checked),
+    reindexAssets: Boolean(document.getElementById('cln-chk-reindex')?.checked),
+    deleteTestLogs: Boolean(document.getElementById('cln-chk-logs')?.checked)
+  };
+  if (!confirm('⚠️ ยืนยันการล้างข้อมูลทดสอบและรันเลขรหัสทรัพย์สินใหม่ตามรายการที่เลือกใช่หรือไม่?')) return;
+
+  const btn = document.getElementById('btn-run-cleanup');
+  btn.disabled = true;
+  btn.innerText = 'กำลังล้างข้อมูลและรันเลขใหม่...';
+  try {
+    const res = await apiPost({ action: 'cleanupTestData', options: options, token: adminToken });
+    btn.disabled = false;
+    btn.innerText = 'ยืนยันดำเนินการทันที';
+    closeCleanupTestModal();
+    alert('✅ ดำเนินการเรียบร้อย!\n' + (res.message || ''));
+    genNextId();
+    loadAdminAuditLogs();
+    if (typeof loadPurchaseRequests === 'function') loadPurchaseRequests();
+    apiGet({ action: 'getAssets' }).then(function(data) {
+      allAssets = data || [];
+      renderAssets(allAssets);
+      renderAdminAssets();
+      if (typeof renderCalibrationAlerts === 'function') renderCalibrationAlerts(allAssets);
+    });
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerText = 'ยืนยันดำเนินการทันที';
+    alert(err.message);
+  }
+}
+
 
 
 function openEditAssetModal(r) {
