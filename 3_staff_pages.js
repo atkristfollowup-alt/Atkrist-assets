@@ -454,21 +454,92 @@ function buildPhotoCell(rawStr, assetLabel) {
 }
 
 
+const collapsedAssetGroups = {};
+
+function toggleAssetCategoryGroup(catKey) {
+  collapsedAssetGroups[catKey] = !collapsedAssetGroups[catKey];
+  const rows = document.querySelectorAll('tr[data-cat-group="' + catKey + '"]');
+  const icon = document.getElementById('cat-icon-' + catKey);
+  const isHidden = Boolean(collapsedAssetGroups[catKey]);
+  rows.forEach(function(tr) { tr.style.display = isHidden ? 'none' : ''; });
+  if (icon) icon.innerText = isHidden ? '▶' : '▼';
+}
+
 function renderAssets(list) {
   const tb = document.getElementById('tb-assets');
   tb.innerHTML = '';
   if (!list.length) { tb.innerHTML = '<tr><td colspan="9" align="center">ไม่พบข้อมูลทรัพย์สิน</td></tr>'; return; }
-  list.forEach(function(r) {
-    const tr = document.createElement('tr');
-    [r.at(0), r.at(1), r.at(2), r.at(3), r.at(7), r.at(13), r.at(9), r.at(10)].forEach(function(val) {
-      const td = document.createElement('td');
-      td.innerText = val || '';
-      tr.appendChild(td);
+
+  const catOrder = ['IT', 'เฟอร์นิเจอร์', 'เครื่องมือ/อุปกรณ์', 'ยานพาหนะ', 'อื่นๆ'];
+  const sorted = list.slice().sort(function(a, b) {
+    const cA = a.at(1) || 'อื่นๆ';
+    const cB = b.at(1) || 'อื่นๆ';
+    const idxA = catOrder.indexOf(cA) !== -1 ? catOrder.indexOf(cA) : 99;
+    const idxB = catOrder.indexOf(cB) !== -1 ? catOrder.indexOf(cB) : 99;
+    if (idxA !== idxB) return idxA - idxB;
+    return String(a.at(0) || '').localeCompare(String(b.at(0) || ''), undefined, { numeric: true, sensitivity: 'base' });
+  });
+
+  const groups = {};
+  const groupKeys = [];
+  sorted.forEach(function(r) {
+    const cat = r.at(1) || 'อื่นๆ';
+    if (!groups[cat]) { groups[cat] = []; groupKeys.push(cat); }
+    groups[cat].push(r);
+  });
+
+  const stClassMap = { 'ใช้งานอยู่': 'st-active', 'ว่าง': 'st-free', 'รอตรวจสอบ': 'st-wait', 'รอซ่อม': 'st-repair', 'ตัดจำหน่าย': 'st-dispose' };
+
+  groupKeys.forEach(function(cat, gIdx) {
+    const gKey = 'grp_' + gIdx;
+    const isCollapsed = Boolean(collapsedAssetGroups[gKey]);
+    const trHead = document.createElement('tr');
+    trHead.className = 'cat-group-header';
+    trHead.onclick = function() { toggleAssetCategoryGroup(gKey); };
+    trHead.innerHTML =
+      '<td colspan="9">' +
+        '<span id="cat-icon-' + gKey + '" style="color:#f7941d; margin-right:8px;">' + (isCollapsed ? '▶' : '▼') + '</span>' +
+        '<span>หมวดหมู่ : ' + cat + '</span>' +
+        '<span class="cat-group-badge">' + groups[cat].length + ' รายการ</span>' +
+      '</td>';
+    tb.appendChild(trHead);
+
+    groups[cat].forEach(function(r) {
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-cat-group', gKey);
+      if (isCollapsed) tr.style.display = 'none';
+
+      const cols = [
+        { val: r.at(0), nowrap: true, bold: true },
+        { val: r.at(1), nowrap: true },
+        { val: r.at(2), nowrap: false },
+        { val: r.at(3), nowrap: true },
+        { val: r.at(7), nowrap: false },
+        { val: r.at(13), nowrap: true },
+        { val: r.at(9), nowrap: false }
+      ];
+      cols.forEach(function(c) {
+        const td = document.createElement('td');
+        td.innerText = c.val || '';
+        if (c.nowrap) td.className = 'col-nowrap';
+        if (c.bold) td.style.fontWeight = 'bold';
+        tr.appendChild(td);
+      });
+
+      const tdSt = document.createElement('td');
+      tdSt.className = 'col-nowrap';
+      const stTxt = r.at(10) || '-';
+      tdSt.innerHTML = '<span class="st-badge ' + (stClassMap[stTxt] || 'st-wait') + '">' + stTxt + '</span>';
+      tr.appendChild(tdSt);
+
+      const tdPic = buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || ''));
+      tdPic.className = 'col-nowrap';
+      tr.appendChild(tdPic);
+      tb.appendChild(tr);
     });
-    tr.appendChild(buildPhotoCell(r.at(14), (r.at(0) || '') + ' - ' + (r.at(2) || '')));
-    tb.appendChild(tr);
   });
 }
+
 
 function filterAssets() {
   const cat = document.getElementById('s-cat').value.toLowerCase();
