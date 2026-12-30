@@ -67,21 +67,43 @@ function showPage(pageId, el) {
   if (pageId === 'page-status') loadRequests();
 }
 
+let scannerTorchOn = false;
+let scannerZoomLevel = 1;
+
+function cleanScannedSerial(raw) {
+  return String(raw || "")
+    .replace(/^(S\/N|SN|SERIAL\s*NO\.?|SERIAL)\s*[:\-]?\s*/i, "")
+    .trim()
+    .toUpperCase();
+}
+
 function handleScanSuccess(decodedText, targetInputId, autoSearch) {
   stopScanner();
+  const cleaned = cleanScannedSerial(decodedText);
   if (autoSearch) {
-    document.getElementById(targetInputId).value = decodedText;
+    document.getElementById(targetInputId).value = cleaned;
     searchAssets();
   } else {
-    const verified = prompt("ตรวจสอบความถูกต้องของรหัส S/N ที่สแกนได้ (แก้ไขได้หากมีตัวอักษรนำหน้าเกิน):", decodedText);
+    const verified = prompt("ตรวจสอบความถูกต้องของรหัส S/N ที่สแกนได้ (แก้ไขได้หากมีตัวอักษรนำหน้าเกิน):", cleaned);
     if (verified !== null && verified.trim() !== "") {
-      document.getElementById(targetInputId).value = verified.trim();
+      document.getElementById(targetInputId).value = verified.trim().toUpperCase();
     }
   }
 }
 
+function getAllSupportedBarcodeFormats() {
+  if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
+  const F = Html5QrcodeSupportedFormats;
+  return [
+    F.QR_CODE, F.DATA_MATRIX, F.CODE_128, F.CODE_39, F.CODE_93,
+    F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.ITF, F.CODABAR, F.AZTEC, F.PDF_417
+  ].filter(function(x) { return x !== undefined; });
+}
+
 function toggleScanner(targetInputId, autoSearch) {
   stopScanner();
+  scannerTorchOn = false;
+  scannerZoomLevel = 1;
   if (!autoSearch) activeRegScanTarget = targetInputId;
   const isSearch = targetInputId === 's-id';
   const wrapId = isSearch ? 'scanner-wrapper' : 'scanner-reg-wrapper';
@@ -89,10 +111,19 @@ function toggleScanner(targetInputId, autoSearch) {
   document.getElementById(wrapId).style.display = 'flex';
   document.getElementById(readerId).style.display = 'block';
 
-  html5QrScanner = new Html5Qrcode(readerId);
+  const formats = getAllSupportedBarcodeFormats();
+  const cfg = { experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
+  if (formats) cfg.formatsToSupport = formats;
+
+  html5QrScanner = new Html5Qrcode(readerId, cfg);
   html5QrScanner.start(
     { facingMode: "environment" },
-    { fps: 10, qrbox: { width: 650, height: 160 } },
+    {
+      fps: 15,
+      qrbox: function(vw, vh) {
+        return { width: Math.min(Math.round(vw * 0.85), 520), height: Math.min(Math.round(vh * 0.45), 180) };
+      }
+    },
     function(decodedText) {
       handleScanSuccess(decodedText, targetInputId, autoSearch);
     }
@@ -100,6 +131,29 @@ function toggleScanner(targetInputId, autoSearch) {
     document.getElementById(readerId).style.display = 'none';
   });
 }
+
+function toggleScannerTorch() {
+  if (!html5QrScanner) return;
+  scannerTorchOn = !scannerTorchOn;
+  try {
+    html5QrScanner.applyVideoConstraints({ advanced: [{ torch: scannerTorchOn }] });
+  } catch (e) {
+    scannerTorchOn = false;
+    alert("อุปกรณ์นี้ไม่รองรับการเปิดไฟฉายผ่านเบราว์เซอร์");
+  }
+}
+
+function toggleScannerZoom() {
+  if (!html5QrScanner) return;
+  scannerZoomLevel = scannerZoomLevel === 1 ? 2 : 1;
+  try {
+    html5QrScanner.applyVideoConstraints({ advanced: [{ zoom: scannerZoomLevel }] });
+  } catch (e) {
+    scannerZoomLevel = 1;
+    alert("กล้องของอุปกรณ์นี้ไม่รองรับการซูมผ่านเบราว์เซอร์");
+  }
+}
+
 
 function scanFromFile(input, targetInputId, autoSearch) {
   const file = input.files.item(0);
