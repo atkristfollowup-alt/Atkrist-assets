@@ -325,7 +325,21 @@ async function previewPRFiles(input) {
       });
     });
     if (res.b64) {
-      prCapturedPhotos.push({ base64: res.b64, name: res.fname });
+      const isHeicData = /^data:image\/(heic|heif)/i.test(res.b64) || /\.(heic|heif)$/i.test(res.fname || '');
+      if (isHeicData) {
+        try {
+          const up = await apiPost({ action: "uploadTempPhoto", photoBase64: res.b64, photoName: res.fname });
+          if (up && up.success && up.thumbUrl) {
+            prCapturedPhotos.push({ base64: res.b64, thumbUrl: up.thumbUrl, name: res.fname });
+          } else {
+            prCapturedPhotos.push({ base64: res.b64, name: res.fname });
+          }
+        } catch (e) {
+          prCapturedPhotos.push({ base64: res.b64, name: res.fname });
+        }
+      } else {
+        prCapturedPhotos.push({ base64: res.b64, name: res.fname });
+      }
       renderPRPhotoPreview();
     }
   }
@@ -333,9 +347,6 @@ async function previewPRFiles(input) {
   try { input.value = ''; } catch (e) {}
   renderPRPhotoPreview();
 }
-
-
-
 
 function renderPRPhotoPreview() {
   const box = document.getElementById('pr-photo-preview');
@@ -346,15 +357,16 @@ function renderPRPhotoPreview() {
   prCapturedPhotos.forEach(function(p, idx) {
     const div = document.createElement('div');
     div.style.cssText = 'position:relative; border:2px solid #f7941d; border-radius:4px; padding:2px; background:#fff;';
-    const isHeicData = /^data:image\/(heic|heif)/i.test(p.base64) || /\.(heic|heif)$/i.test(p.name || '');
-    const previewHtml = isHeicData
-      ? '<div style="height:85px; width:82px; background:#1e293b; color:#38bdf8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:11.5px; border-radius:2px;"><span>HEIC #' + (idx + 1) + '</span><span style="color:#fbbf24; font-size:9.5px; margin-top:3px;">พร้อมส่งตรง</span></div>'
-      : '<img src="' + p.base64 + '" style="height:85px; display:block;">';
+    const imgSrc = p.thumbUrl || p.base64 || '';
+    const previewHtml = imgSrc && !/^data:image\/(heic|heif)/i.test(imgSrc)
+      ? '<img src="' + imgSrc + '" style="height:85px; width:auto; max-width:120px; object-fit:cover; display:block;">'
+      : '<div style="height:85px; width:82px; background:#1e293b; color:#38bdf8; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:11.5px; border-radius:2px;"><span>HEIC #' + (idx + 1) + '</span><span style="color:#fbbf24; font-size:9.5px; margin-top:3px;">พร้อมส่ง</span></div>';
     div.innerHTML = previewHtml +
       '<button type="button" onclick="prCapturedPhotos.splice(' + idx + ',1);renderPRPhotoPreview();" style="position:absolute; top:2px; right:2px; background:#dc2626; color:#fff; border:none; border-radius:3px; cursor:pointer; font-size:11px; padding:1px 5px;">X</button>';
     box.appendChild(div);
   });
 }
+
 
 
 
