@@ -391,8 +391,10 @@ function buildAssetFinancialRows(list, meta) {
 
       if (effectiveEnd >= pDate) {
         const totalDays = Math.max(0, Math.floor((effectiveEnd - pDate) / msPerDay) + 1);
-        accumDep = Math.min(cost, totalDays * dailyDep);
-        nbv = Math.max(0, cost - accumDep);
+        const maxDep = cost > 1 ? cost - 1 : cost;
+        accumDep = Math.min(maxDep, totalDays * dailyDep);
+        nbv = Math.max(cost > 0 ? 1 : 0, cost - accumDep);
+
 
         const pStart = pDate > meta.start ? pDate : meta.start;
         if (effectiveEnd >= pStart) {
