@@ -144,14 +144,19 @@
         <div id="scanner-wrapper" class="scanner-modal">
           <div class="scanner-modal-card">
             <div class="scanner-modal-header">
-              <b>เล็งกรอบสีส้มให้ตรงเฉพาะแท่งบาร์โค้ด S/N</b>
+              <b>เล็งกรอบสีส้มให้ตรงแท่งบาร์โค้ด S/N หรือ QR</b>
               <button type="button" class="btn-close-scan" onclick="stopScanner()">ปิดกล้อง [X]</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:10px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn" id="btn-torch-search" onclick="toggleScannerTorch()">🔦 เปิดไฟฉาย</button>
+              <button type="button" class="btn" id="btn-zoom-search" onclick="toggleScannerZoom()">🔍 ซูม 2.0x</button>
             </div>
             <div id="qr-reader" style="width:100%;"></div>
             <input type="file" id="qr-file-search" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(this, 's-id', true)">
             <button type="button" class="btn btn-scan btn-capture-scan" onclick="document.getElementById('qr-file-search').click()">📷 เปิดกล้องถ่ายรูปบาร์โค้ดเพื่อสแกน</button>
           </div>
         </div>
+
 
         <table class="erp-table">
           <thead><tr><th>รหัส</th><th>หมวดหมู่</th><th>ชื่อทรัพย์สิน</th><th>Serial No.</th><th>ผู้ถือครอง</th><th>รหัสพนักงาน</th><th>สถานที่</th><th>สถานะ</th><th>รูปภาพ</th></tr></thead>
@@ -264,14 +269,19 @@
           <div id="scanner-reg-wrapper" class="scanner-modal">
             <div class="scanner-modal-card">
               <div class="scanner-modal-header">
-                <b>เล็งกรอบสีส้มให้ตรงเฉพาะแท่งบาร์โค้ด S/N</b>
+                <b>เล็งกรอบสีส้มให้ตรงแท่งบาร์โค้ด S/N หรือ QR</b>
                 <button type="button" class="btn-close-scan" onclick="stopScanner()">ปิดกล้อง [X]</button>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:10px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn" id="btn-torch-reg" onclick="toggleScannerTorch()">🔦 เปิดไฟฉาย</button>
+                <button type="button" class="btn" id="btn-zoom-reg" onclick="toggleScannerZoom()">🔍 ซูม 2.0x</button>
               </div>
               <div id="qr-reader-reg" style="width:100%;"></div>
               <input type="file" id="qr-file-reg" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(this, activeRegScanTarget, false)">
               <button type="button" class="btn btn-scan btn-capture-scan" onclick="document.getElementById('qr-file-reg').click()">📷 เปิดกล้องถ่ายรูปบาร์โค้ดเพื่อสแกน</button>
             </div>
           </div>
+
 
           <div class="form-actions-aligned">
             <button type="button" class="btn" id="btn-staff-reg" onclick="submitStaffReg()">บันทึกข้อมูลทรัพย์สินเข้าระบบ</button>
