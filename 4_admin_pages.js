@@ -589,14 +589,27 @@ function escapeHtmlAsset(str) {
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function sortAssetsByCategoryAndId(list) {
+  const catOrder = ['IT', 'เฟอร์นิเจอร์', 'เครื่องมือ/อุปกรณ์', 'ยานพาหนะ', 'อื่นๆ'];
+  return (list || []).slice().sort(function(a, b) {
+    const cA = a.at(1) || 'อื่นๆ';
+    const cB = b.at(1) || 'อื่นๆ';
+    const idxA = catOrder.indexOf(cA) !== -1 ? catOrder.indexOf(cA) : 99;
+    const idxB = catOrder.indexOf(cB) !== -1 ? catOrder.indexOf(cB) : 99;
+    if (idxA !== idxB) return idxA - idxB;
+    return String(a.at(0) || '').localeCompare(String(b.at(0) || ''), undefined, { numeric: true, sensitivity: 'base' });
+  });
+}
+
 function exportAssetsExcel() {
   if (typeof XLSX === 'undefined') { alert('กำลังโหลดโมดูลสร้างไฟล์ Excel กรุณารอสักครู่แล้วกดใหม่อีกครั้ง'); return; }
-  const filtered = getAdminFilteredAssets();
+  const filtered = sortAssetsByCategoryAndId(getAdminFilteredAssets());
   if (!filtered.length) { alert('ไม่พบข้อมูลทรัพย์สินตามเงื่อนไขที่กรอง'); return; }
   const meta = getAdminReportPeriodMeta();
   const finRows = buildAssetFinancialRows(filtered, meta);
   const catSummary = summarizeAssetRowsByKey(finRows, 'category');
   const deptSummary = summarizeAssetRowsByKey(finRows, 'department');
+
 
   const wb = XLSX.utils.book_new();
   const r2 = function(n) { return Math.round((Number(n) || 0) * 100) / 100; };
@@ -660,8 +673,7 @@ function exportAssetsExcel() {
 }
 
 function exportAssetsPdfA4() {
-
-  const filtered = getAdminFilteredAssets();
+  const filtered = sortAssetsByCategoryAndId(getAdminFilteredAssets());
   if (!filtered.length) {
     alert('ไม่พบข้อมูลทรัพย์สินตามเงื่อนไขที่กรอง');
     return;
@@ -669,6 +681,7 @@ function exportAssetsPdfA4() {
   const meta = getAdminReportPeriodMeta();
   const finRows = buildAssetFinancialRows(filtered, meta);
   const catSummary = summarizeAssetRowsByKey(finRows, 'category');
+
 
   const logoImg = document.querySelector('#logo-container img');
   const logoSrc = logoImg ? logoImg.src : '';
@@ -695,7 +708,16 @@ function exportAssetsPdfA4() {
   });
 
   let itemRowsHtml = '';
+  let lastCat = '';
   finRows.forEach(function(it, idx) {
+    if (it.category !== lastCat) {
+      lastCat = it.category;
+      const catCount = finRows.filter(function(x) { return x.category === lastCat; }).length;
+      itemRowsHtml +=
+        '<tr style="background:#e5e7eb; font-weight:bold;">' +
+          '<td colspan="9" style="padding:5px 8px; border:1px solid #9ca3af; color:#111827;">หมวดหมู่ : ' + escapeHtmlAsset(lastCat) + ' (' + catCount + ' รายการ)</td>' +
+        '</tr>';
+    }
     itemRowsHtml +=
       '<tr>' +
         '<td align="center" style="padding:5px 6px; border:1px solid #9ca3af;">' + (idx + 1) + '</td>' +
@@ -709,6 +731,7 @@ function exportAssetsPdfA4() {
         '<td align="right" style="padding:5px 6px; border:1px solid #9ca3af;"><b>' + fmtMoney(it.nbv) + '</b></td>' +
       '</tr>';
   });
+
 
   const win = window.open('', '_blank', 'width=1120,height=900');
   if (!win) {
