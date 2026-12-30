@@ -410,6 +410,12 @@ tr.cat-group-header td {
   cursor: pointer;
   user-select: none;
 }
+.cat-group-sticky {
+  position: sticky;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+}
 tr.cat-group-header:hover td {
   background: linear-gradient(90deg, #3c3f46 0%, #565a62 100%) !important;
 }
