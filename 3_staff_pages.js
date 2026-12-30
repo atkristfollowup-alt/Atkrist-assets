@@ -23,7 +23,22 @@ async function previewSelectedFiles(input) {
         });
       });
       if (res.b64) {
-        capturedPhotos.push({ base64: res.b64, name: res.fname });
+        const isHeicData = /^data:image\/(heic|heif)/i.test(res.b64) || /\.(heic|heif)$/i.test(res.fname || '');
+        if (isHeicData) {
+          if (lbl) lbl.innerText = '⚡ กำลังดึงภาพจริงรูปที่ ' + (i + 1) + '/' + files.length + '...';
+          try {
+            const up = await apiPost({ action: "uploadTempPhoto", photoBase64: res.b64, photoName: res.fname });
+            if (up && up.success && up.fileId) {
+              capturedPhotos.push({ base64: "", thumbUrl: up.thumbUrl, fileId: up.fileId, name: res.fname });
+            } else {
+              capturedPhotos.push({ base64: res.b64, name: res.fname });
+            }
+          } catch (e) {
+            capturedPhotos.push({ base64: res.b64, name: res.fname });
+          }
+        } else {
+          capturedPhotos.push({ base64: res.b64, name: res.fname });
+        }
         renderPhotoPreviews();
       } else {
         failed.push(files[i].name || ('รูปที่ ' + (i + 1)));
